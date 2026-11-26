@@ -108,17 +108,17 @@
 
     {{-- ══ SECCIÓN 1: MIS CITAS AGENDADAS (REQUERIMIENTO PRINCIPAL) ══ --}}
     <div class="space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
             <div>
-                <h2 class="text-xl font-bold text-[#001229] flex items-center gap-2" style="font-family: var(--font-display);">
-                    <span class="material-symbols-outlined text-[#0051d5]">event</span>
+                <h2 class="text-xl font-bold text-[#001229] dark:text-white flex items-center gap-2" style="font-family: var(--font-display);">
+                    <span class="material-symbols-outlined text-[#0051d5] dark:text-blue-400">event</span>
                     <span>Mis Citas Agendadas</span>
                 </h2>
-                <p class="text-xs text-slate-500 mt-0.5">
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Historial de citas telemáticas y presenciales. Las citas pasadas no atendidas se cancelan automáticamente conforme a normativa.
                 </p>
             </div>
-            <a href="{{ route('citas.create') }}" class="inline-flex items-center gap-1.5 text-xs text-[#0051d5] font-semibold hover:underline">
+            <a href="{{ route('citas.create') }}" class="inline-flex items-center gap-1.5 text-xs text-[#0051d5] dark:text-blue-400 font-semibold hover:underline">
                 <span class="material-symbols-outlined text-sm">add</span>
                 <span>Agendar otra cita</span>
             </a>
@@ -247,17 +247,17 @@
 
     {{-- ══ SECCIÓN 2: MIS EXPEDIENTES RECIENTES ══ --}}
     <div class="space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
             <div>
-                <h2 class="text-xl font-bold text-[#001229] flex items-center gap-2" style="font-family: var(--font-display);">
-                    <span class="material-symbols-outlined text-[#0051d5]">folder_managed</span>
+                <h2 class="text-xl font-bold text-[#001229] dark:text-white flex items-center gap-2" style="font-family: var(--font-display);">
+                    <span class="material-symbols-outlined text-[#0051d5] dark:text-blue-400">folder_managed</span>
                     <span>Mis Expedientes de Trámites</span>
                 </h2>
-                <p class="text-xs text-slate-500 mt-0.5">
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Expedientes telemáticos con trazabilidad de dictámenes y resoluciones oficiales.
                 </p>
             </div>
-            <a href="{{ route('expedientes.index') }}" class="inline-flex items-center gap-1.5 text-xs text-[#0051d5] font-semibold hover:underline">
+            <a href="{{ route('expedientes.index') }}" class="inline-flex items-center gap-1.5 text-xs text-[#0051d5] dark:text-blue-400 font-semibold hover:underline">
                 <span>Ver todos mis expedientes</span>
                 <span class="material-symbols-outlined text-sm">arrow_forward</span>
             </a>

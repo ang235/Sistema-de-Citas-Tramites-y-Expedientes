@@ -22,7 +22,7 @@
             </div>
             <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="font-mono font-bold text-xs px-2.5 py-1 rounded-md bg-[#eff4ff] text-[#0051d5]">
+                    <span class="font-mono font-bold text-xs px-2.5 py-1 rounded-md bg-[#eff4ff] dark:bg-blue-950/60 text-[#0051d5] dark:text-blue-300">
                         {{ $solicitud->folio?->Codigo_Folio ?? 'EXP-' . str_pad($solicitud->ID_Solicitud, 5, '0', STR_PAD_LEFT) }}
                     </span>
                     <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold">
@@ -34,7 +34,7 @@
                             Solo Lectura / Inmutable
                         </span>
                     @else
-                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                             En Calificacion Tecnica
                         </span>
@@ -43,7 +43,7 @@
                 <h1 class="text-xl lg:text-2xl font-bold tracking-tight text-[#001229] dark:text-white" style="font-family: var(--font-display);">
                     Mesa de Dictamen y Calificacion Juridica
                 </h1>
-                <p class="text-xs text-slate-500">
+                <p class="text-xs text-slate-500 dark:text-slate-400">
                     Solicitante: <span class="font-semibold text-slate-800 dark:text-slate-200">{{ $solicitud->solicitante?->Nombre ?? 'Ciudadano Registrado' }}</span>
                     &bull; Correo: {{ $solicitud->solicitante?->Email ?? 'N/A' }}
                     &bull; Fecha de Ingreso: {{ $solicitud->Fecha_Creacion_Solicitud ? $solicitud->Fecha_Creacion_Solicitud->format('d/m/Y H:i') : now()->format('d/m/Y H:i') }}
@@ -59,14 +59,14 @@
             @if($solicitud->resoluciones->isNotEmpty() && (auth()->user()?->esAdministrador() || auth()->user()?->esSupervisor()))
                 <a href="{{ route('portal.resoluciones.pdf', $solicitud->ID_Solicitud) }}"
                    target="_blank"
-                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#001229] hover:bg-[#00224d] text-white text-xs font-semibold transition-colors shadow-xs">
+                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#001229] dark:bg-blue-600 hover:bg-[#00224d] dark:hover:bg-blue-700 text-white text-xs font-semibold transition-colors shadow-xs">
                     <span class="material-symbols-outlined text-base">picture_as_pdf</span>
                     <span>Resolución PDF</span>
                 </a>
             @endif
             @if(auth()->user()?->esAdministrador() || auth()->user()?->esSupervisor())
-                <a href="{{ route('portal.auditoria') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white dark:bg-[#0a1626] border border-slate-200 dark:border-slate-700 hover:bg-slate-50 text-slate-700 dark:text-slate-200 text-xs font-semibold shadow-xs transition-colors">
-                    <span class="material-symbols-outlined text-base text-purple-600">policy</span>
+                <a href="{{ route('portal.auditoria') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white dark:bg-[#0a1626] border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold shadow-xs transition-colors">
+                    <span class="material-symbols-outlined text-base text-purple-600 dark:text-purple-400">policy</span>
                     <span>Bitacora</span>
                 </a>
             @endif

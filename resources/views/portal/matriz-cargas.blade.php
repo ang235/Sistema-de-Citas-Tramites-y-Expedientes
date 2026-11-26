@@ -18,34 +18,34 @@
 }">
 
 {{-- ═══════════════════════════════════ HEADER / TÍTULO ══ --}}
-<div class="mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white rounded-xl border border-slate-200/80 shadow-xs p-6">
+<div class="mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white dark:bg-[#111f33] rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs p-6">
     <div>
         <div class="flex flex-wrap items-center gap-2 mb-2">
-            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse"></span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 animate-pulse"></span>
                 Algoritmo Heurístico L2 Activo
             </span>
-            <span class="text-slate-400 text-xs">•</span>
-            <span class="text-slate-500 text-xs font-medium">Turno Ordinario (08:00 – 17:00)</span>
+            <span class="text-slate-400 dark:text-slate-500 text-xs">•</span>
+            <span class="text-slate-500 dark:text-slate-400 text-xs font-medium">Turno Ordinario (08:00 – 17:00)</span>
         </div>
-        <h1 class="text-2xl lg:text-3xl font-bold text-[#0b1c30] tracking-tight" style="font-family: var(--font-display);">
+        <h1 class="text-2xl lg:text-3xl font-bold text-[#0b1c30] dark:text-white tracking-tight" style="font-family: var(--font-display);">
             Matriz de Distribución de Carga y Asignación
         </h1>
-        <p class="text-sm text-slate-500 mt-1 max-w-3xl">
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-3xl">
             Balanceo de carga técnica, gestión de expedientes en cola y asignación pericial para Revisores Jurídicos L1/L2.
         </p>
     </div>
     <div class="flex flex-wrap items-center gap-2.5 shrink-0">
         <form method="POST" action="{{ route('portal.asignaciones.auto') }}" class="inline">
             @csrf
-            <button type="submit" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-all shadow-xs cursor-pointer">
-                <span class="material-symbols-outlined text-base text-slate-500">sync_alt</span>
+            <button type="submit" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-xs cursor-pointer">
+                <span class="material-symbols-outlined text-base text-slate-500 dark:text-slate-400">sync_alt</span>
                 <span>Rebalancear Cola Activa</span>
             </button>
         </form>
         <form method="POST" action="{{ route('portal.asignaciones.auto') }}" class="inline">
             @csrf
-            <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#001229] hover:bg-[#0f2744] rounded-lg transition-all shadow-sm cursor-pointer">
+            <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#001229] hover:bg-[#0f2744] dark:bg-blue-600 dark:hover:bg-blue-700 rounded-lg transition-all shadow-sm cursor-pointer">
                 <span class="material-symbols-outlined text-base">bolt</span>
                 <span>Asignación Inteligente</span>
                 <span class="ml-1 px-2 py-0.5 rounded bg-blue-500/40 text-[10px] font-bold">Autobalance</span>

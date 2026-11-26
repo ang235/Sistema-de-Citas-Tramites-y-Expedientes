@@ -70,20 +70,20 @@
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3">
             <div class="w-2.5 h-2.5 rounded-full bg-[#0051d5] animate-pulse"></div>
-            <span class="text-xs text-[#44474d] uppercase font-semibold tracking-wider">Expediente Telemático Unificado</span>
-            <span class="text-slate-300">•</span>
-            <span class="text-xs font-mono font-bold text-[#001229] bg-[#eff4ff] px-2.5 py-1 rounded-md border border-[#dce9ff]">
+            <span class="text-xs text-[#44474d] dark:text-slate-300 uppercase font-semibold tracking-wider">Expediente Telemático Unificado</span>
+            <span class="text-slate-300 dark:text-slate-600">•</span>
+            <span class="text-xs font-mono font-bold text-[#001229] dark:text-blue-300 bg-[#eff4ff] dark:bg-blue-950/60 px-2.5 py-1 rounded-md border border-[#dce9ff] dark:border-blue-800">
                 {{ $folioCodigo }}
             </span>
         </div>
         <div class="flex items-center gap-2">
             <button onclick="navigator.clipboard.writeText('{{ $folioCodigo }}'); alert('Folio copiado al portapapeles');"
-                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-[#0b1c30] text-xs font-semibold transition-colors shadow-xs">
+                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#111f33] border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-[#0b1c30] dark:text-slate-200 text-xs font-semibold transition-colors shadow-xs cursor-pointer">
                 <span class="material-symbols-outlined text-sm">content_copy</span>
                 <span>Copiar Folio</span>
             </button>
             <button onclick="window.print();"
-                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-[#0b1c30] text-xs font-semibold transition-colors shadow-xs">
+                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#111f33] border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-[#0b1c30] dark:text-slate-200 text-xs font-semibold transition-colors shadow-xs cursor-pointer">
                 <span class="material-symbols-outlined text-sm">print</span>
                 <span>Imprimir Resumen</span>
             </button>
@@ -91,38 +91,38 @@
     </div>
 
     {{-- ══════════════════════════════════════════ HEADER EXPEDIENTE ══ --}}
-    <div class="relative overflow-hidden bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 lg:p-8">
-        <div class="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-[#eff4ff] pointer-events-none blur-3xl"></div>
+    <div class="relative overflow-hidden bg-white dark:bg-[#111f33] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs p-6 lg:p-8">
+        <div class="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-[#eff4ff] dark:bg-blue-950/20 pointer-events-none blur-3xl"></div>
 
         <div class="relative z-10 flex flex-col lg:flex-row lg:items-start justify-between gap-8">
             <div class="space-y-4 max-w-3xl">
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#eff4ff] text-[#0051d5] text-xs font-semibold">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#eff4ff] dark:bg-blue-950/60 text-[#0051d5] dark:text-blue-300 text-xs font-semibold">
                         <span class="material-symbols-outlined text-sm">description</span>
                         {{ $solicitud->versionTramite?->No_Version ? 'Versión ' . $solicitud->versionTramite->No_Version : 'Norma Activa' }}
                     </span>
                     @if ($tieneResolucion)
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ecfdf5] text-[#065f46] text-xs font-semibold">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ecfdf5] dark:bg-emerald-950/60 text-[#065f46] dark:text-emerald-300 text-xs font-semibold">
                             <span class="w-2 h-2 rounded-full bg-[#10b981]"></span>
                             Resolución Final: {{ $ultimaResolucion->Tipo_Resolucion }}
                         </span>
                     @elseif ($hayRechazo)
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-900 border border-rose-200 text-xs font-semibold">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-900 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-semibold">
                             <span class="w-2 h-2 rounded-full bg-rose-600"></span>
                             Solicitud Rechazada
                         </span>
                     @elseif ($hayObsAbiertas)
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200/60 text-xs font-semibold">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800 text-xs font-semibold">
                             <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
                             En proceso de subsanación técnica
                         </span>
                     @elseif ($haySubsanacionesPorRevisar)
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-900 border border-blue-200/60 text-xs font-semibold">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-900 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800 text-xs font-semibold">
                             <span class="w-2 h-2 rounded-full bg-[#0051d5] animate-pulse"></span>
                             Subsanación recibida &mdash; En reevaluación técnica
                         </span>
                     @else
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#eff4ff] text-[#0051d5] text-xs font-semibold">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#eff4ff] dark:bg-blue-950/60 text-[#0051d5] dark:text-blue-300 text-xs font-semibold">
                             <span class="w-2 h-2 rounded-full bg-[#0051d5] animate-pulse"></span>
                             En revisión técnica L1/L2
                         </span>
@@ -130,10 +130,10 @@
                 </div>
 
                 <div>
-                    <h1 class="text-2xl lg:text-3xl font-bold tracking-tight text-[#001229]" style="font-family: var(--font-display);">
+                    <h1 class="text-2xl lg:text-3xl font-bold tracking-tight text-[#001229] dark:text-white" style="font-family: var(--font-display);">
                         {{ $tramiteNombre }}
                     </h1>
-                    <p class="text-sm text-[#44474d] mt-1.5">
+                    <p class="text-sm text-[#44474d] dark:text-slate-300 mt-1.5">
                         Titular: <span class="font-semibold text-[#0b1c30] dark:text-white">{{ $solicitud->solicitante?->Nombre ?? 'Ciudadano Registrado' }}</span>
                         <span class="text-xs text-slate-400">({{ $solicitud->solicitante?->Email }})</span>
                     </p>

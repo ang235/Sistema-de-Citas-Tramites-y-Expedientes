@@ -72,7 +72,7 @@ APP_DEBUG=false
 APP_PORT=80
 APP_UID=1000
 APP_GID=1000
-APP_KEY=\$(openssl rand -base64 32)
+APP_KEY=base64:$(openssl rand -base64 32)
 APP_URL=http://$PUBLIC_IP
 APP_TIMEZONE=America/Mexico_City
 APP_LOCALE=es
@@ -95,13 +95,20 @@ else
     sed -i 's/APP_PORT=.*/APP_PORT=80/' .env.docker
     sed -i 's/APP_DEBUG=.*/APP_DEBUG=false/' .env.docker
     sed -i "s|APP_URL=.*|APP_URL=http://$PUBLIC_IP|" .env.docker
+    if ! grep -q '^APP_KEY=base64:' .env.docker; then
+        NEW_APP_KEY="base64:$(openssl rand -base64 32)"
+        sed -i "s|^APP_KEY=.*|APP_KEY=$NEW_APP_KEY|" .env.docker
+    fi
 fi
+
+# Sincronizar .env para interpolación de variables en docker-compose.yaml
+cp .env.docker .env
 
 # 7. Construcción y levantamiento de los contenedores
 echo ">> Construyendo y levantando contenedores SETC..."
-sudo docker compose down --remove-orphans || true
-sudo docker compose build app
-sudo docker compose up -d
+sudo docker compose --env-file .env.docker down --remove-orphans || true
+sudo docker compose --env-file .env.docker build app
+sudo docker compose --env-file .env.docker up -d
 
 # 8. Esperar a que el contenedor esté listo y ejecutar migraciones / seeders
 echo ">> Esperando a que el servicio inicialice la base de datos..."

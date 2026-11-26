@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
@@ -12,6 +14,7 @@
     /* ── Fuentes ── */
     --font-sans:        'Inter', ui-sans-serif, system-ui, sans-serif;
     --font-display:     'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-headline-sm: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 
     /* ── Colores — Superficies ── */
     --color-surface:                    #f8f9ff;
@@ -143,208 +146,348 @@ html.dark {
     --color-on-primary:                 #001229;
     --color-primary-container:          #162740;
     --color-on-primary-container:       #93c5fd;
+    --color-primary-fixed:              rgba(37, 99, 235, 0.25);
+    --color-on-primary-fixed:           #bfdbfe;
+
+    --color-secondary-fixed:            rgba(37, 99, 235, 0.25);
+    --color-on-secondary-fixed:         #bfdbfe;
+
+    --color-success-bg:                 rgba(5, 150, 105, 0.22);
+    --color-success-text:               #6ee7b7;
+    --color-warning-bg:                 rgba(217, 119, 6, 0.22);
+    --color-warning-text:               #fcd34d;
+    --color-danger-bg:                  rgba(225, 29, 72, 0.22);
+    --color-danger-text:                #fda4af;
+
+    --shadow-header:                    0 1px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* ── Alternancia Fiable del Botón Modo Oscuro / Claro ── */
+html:not(.dark) .theme-toggle-dark {
+    display: inline-flex !important;
+}
+html:not(.dark) .theme-toggle-light {
+    display: none !important;
+}
+html.dark .theme-toggle-dark {
+    display: none !important;
+}
+html.dark .theme-toggle-light {
+    display: inline-flex !important;
 }
 
 /* ── REGLAS GLOBALES MODO OSCURO PARA EVITAR BLOQUES BLANCOS Y TEXTO DESAPARECIDO ── */
+/* Se excluyen elementos con clases explícitas dark:* para respetar overrides específicos */
 html.dark {
-    /* Superficie principal */
-    background-color: #070e17 !important;
+    background-color: #070e17;
     color: #f1f5f9;
 }
 
 html.dark body {
-    background-color: #070e17 !important;
-    color: #f1f5f9 !important;
+    background-color: #070e17;
+    color: #f1f5f9;
 }
 
 /* 1. Contenedores y Tarjetas: Transición de bg-white a navy institucional profundo */
-html.dark .bg-white {
-    background-color: #0e1c2e !important;
+html.dark .bg-white:not([class*="dark:bg-"]),
+html.dark .bg-white\/80:not([class*="dark:bg-"]),
+html.dark .bg-white\/92:not([class*="dark:bg-"]),
+html.dark .bg-white\/95:not([class*="dark:bg-"]) {
+    background-color: #0e1c2e;
     color: #f1f5f9;
 }
 
 /* 2. Fondos secundarios y terciarios */
-html.dark .bg-slate-50,
-html.dark .bg-gray-50 {
-    background-color: #0a1626 !important;
+html.dark .bg-slate-50:not([class*="dark:bg-"]),
+html.dark .bg-slate-50\/50:not([class*="dark:bg-"]),
+html.dark .bg-slate-50\/60:not([class*="dark:bg-"]),
+html.dark .bg-slate-50\/70:not([class*="dark:bg-"]),
+html.dark .bg-slate-50\/80:not([class*="dark:bg-"]),
+html.dark .bg-gray-50:not([class*="dark:bg-"]) {
+    background-color: #0a1626;
 }
 
-html.dark .bg-slate-100,
-html.dark .bg-gray-100 {
-    background-color: #162740 !important;
+html.dark .bg-slate-100:not([class*="dark:bg-"]),
+html.dark .bg-slate-100\/80:not([class*="dark:bg-"]),
+html.dark .bg-gray-100:not([class*="dark:bg-"]) {
+    background-color: #162740;
 }
 
-html.dark .bg-slate-200,
-html.dark .bg-gray-200 {
-    background-color: #1e3557 !important;
+html.dark .bg-slate-200:not([class*="dark:bg-"]),
+html.dark .bg-gray-200:not([class*="dark:bg-"]) {
+    background-color: #1e3557;
 }
 
 /* Fondos tintados suaves adaptados a oscuro */
-html.dark .bg-blue-50,
-html.dark .bg-sky-50,
-html.dark .bg-\[\#eff4ff\],
-html.dark .bg-\[\#e5eeff\],
-html.dark .bg-\[\#dce9ff\] {
-    background-color: rgba(0, 81, 213, 0.22) !important;
+html.dark .bg-blue-50:not([class*="dark:bg-"]),
+html.dark .bg-blue-50\/30:not([class*="dark:bg-"]),
+html.dark .bg-blue-50\/40:not([class*="dark:bg-"]),
+html.dark .bg-blue-50\/60:not([class*="dark:bg-"]),
+html.dark .bg-blue-50\/70:not([class*="dark:bg-"]),
+html.dark .bg-blue-100:not([class*="dark:bg-"]),
+html.dark .bg-sky-50:not([class*="dark:bg-"]),
+html.dark .bg-sky-100:not([class*="dark:bg-"]),
+html.dark .bg-\[\#eff4ff\]:not([class*="dark:bg-"]),
+html.dark .bg-\[\#eff4ff\]\/60:not([class*="dark:bg-"]),
+html.dark .bg-\[\#eff4ff\]\/70:not([class*="dark:bg-"]),
+html.dark .bg-\[\#e5eeff\]:not([class*="dark:bg-"]),
+html.dark .bg-\[\#dce9ff\]:not([class*="dark:bg-"]) {
+    background-color: rgba(0, 81, 213, 0.22);
 }
 
-html.dark .bg-emerald-50,
-html.dark .bg-green-50 {
-    background-color: rgba(5, 150, 105, 0.22) !important;
+html.dark .bg-emerald-50:not([class*="dark:bg-"]),
+html.dark .bg-emerald-50\/30:not([class*="dark:bg-"]),
+html.dark .bg-emerald-50\/60:not([class*="dark:bg-"]),
+html.dark .bg-emerald-50\/80:not([class*="dark:bg-"]),
+html.dark .bg-emerald-100:not([class*="dark:bg-"]),
+html.dark .bg-\[\#ecfdf5\]:not([class*="dark:bg-"]),
+html.dark .bg-green-50:not([class*="dark:bg-"]),
+html.dark .bg-teal-50:not([class*="dark:bg-"]) {
+    background-color: rgba(5, 150, 105, 0.22);
 }
 
-html.dark .bg-amber-50,
-html.dark .bg-yellow-50 {
-    background-color: rgba(217, 119, 6, 0.22) !important;
+html.dark .bg-amber-50:not([class*="dark:bg-"]),
+html.dark .bg-amber-50\/40:not([class*="dark:bg-"]),
+html.dark .bg-amber-100:not([class*="dark:bg-"]),
+html.dark .bg-yellow-50:not([class*="dark:bg-"]) {
+    background-color: rgba(217, 119, 6, 0.22);
 }
 
-html.dark .bg-rose-50,
-html.dark .bg-red-50 {
-    background-color: rgba(225, 29, 72, 0.22) !important;
+html.dark .bg-rose-50:not([class*="dark:bg-"]),
+html.dark .bg-rose-100:not([class*="dark:bg-"]),
+html.dark .bg-rose-200:not([class*="dark:bg-"]),
+html.dark .bg-red-50:not([class*="dark:bg-"]) {
+    background-color: rgba(225, 29, 72, 0.22);
 }
 
-html.dark .bg-purple-50,
-html.dark .bg-indigo-50 {
-    background-color: rgba(99, 102, 241, 0.22) !important;
+html.dark .bg-purple-50:not([class*="dark:bg-"]),
+html.dark .bg-purple-50\/20:not([class*="dark:bg-"]),
+html.dark .bg-purple-50\/30:not([class*="dark:bg-"]),
+html.dark .bg-purple-50\/40:not([class*="dark:bg-"]),
+html.dark .bg-purple-100:not([class*="dark:bg-"]),
+html.dark .bg-indigo-50:not([class*="dark:bg-"]),
+html.dark .bg-indigo-100:not([class*="dark:bg-"]) {
+    background-color: rgba(99, 102, 241, 0.22);
+}
+
+/* Estados hover de botones/filas sin clase dark:hover:bg-* */
+html.dark .hover\:bg-slate-50:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-slate-50\/70:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-slate-100:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-slate-200:not([class*="dark:hover:bg-"]):hover {
+    background-color: rgba(30, 41, 59, 0.7);
+}
+html.dark .hover\:bg-blue-50:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-blue-100:not([class*="dark:hover:bg-"]):hover {
+    background-color: rgba(37, 99, 235, 0.3);
+}
+html.dark .hover\:bg-emerald-100:not([class*="dark:hover:bg-"]):hover {
+    background-color: rgba(5, 150, 105, 0.32);
+}
+html.dark .hover\:bg-amber-50:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-amber-100:not([class*="dark:hover:bg-"]):hover {
+    background-color: rgba(217, 119, 6, 0.32);
+}
+html.dark .hover\:bg-rose-50:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-rose-100:not([class*="dark:hover:bg-"]):hover {
+    background-color: rgba(225, 29, 72, 0.32);
+}
+html.dark .hover\:bg-purple-100:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-indigo-50:not([class*="dark:hover:bg-"]):hover {
+    background-color: rgba(99, 102, 241, 0.32);
 }
 
 /* 3. Corrección universal de textos para que nunca desaparezcan */
-html.dark .text-\[\#001229\],
-html.dark .text-\[\#0b1c30\],
-html.dark .text-\[\#0f2744\],
-html.dark .text-slate-900,
-html.dark .text-slate-800,
-html.dark .text-gray-900,
-html.dark .text-gray-800 {
-    color: #f8fafc !important;
+html.dark .text-\[\#001229\]:not([class*="dark:text-"]),
+html.dark .text-\[\#0b1c30\]:not([class*="dark:text-"]),
+html.dark .text-\[\#0f2744\]:not([class*="dark:text-"]),
+html.dark .text-slate-900:not([class*="dark:text-"]),
+html.dark .text-slate-800:not([class*="dark:text-"]),
+html.dark .text-gray-900:not([class*="dark:text-"]),
+html.dark .text-gray-800:not([class*="dark:text-"]) {
+    color: #f8fafc;
 }
 
-html.dark .text-slate-700,
-html.dark .text-slate-600,
-html.dark .text-\[\#44474d\],
-html.dark .text-gray-700,
-html.dark .text-gray-600 {
-    color: #cbd5e1 !important;
+html.dark .text-slate-700:not([class*="dark:text-"]),
+html.dark .text-slate-600:not([class*="dark:text-"]),
+html.dark .text-\[\#44474d\]:not([class*="dark:text-"]),
+html.dark .text-gray-700:not([class*="dark:text-"]),
+html.dark .text-gray-600:not([class*="dark:text-"]) {
+    color: #cbd5e1;
 }
 
-html.dark .text-slate-500,
-html.dark .text-gray-500 {
-    color: #94a3b8 !important;
+html.dark .text-slate-500:not([class*="dark:text-"]),
+html.dark .text-gray-500:not([class*="dark:text-"]) {
+    color: #94a3b8;
 }
 
-html.dark .text-slate-400,
-html.dark .text-gray-400 {
-    color: #64748b !important;
+html.dark .text-slate-400:not([class*="dark:text-"]),
+html.dark .text-gray-400:not([class*="dark:text-"]) {
+    color: #94a3b8;
+}
+
+html.dark .hover\:text-slate-700:not([class*="dark:hover:text-"]):hover,
+html.dark .hover\:text-slate-800:not([class*="dark:hover:text-"]):hover,
+html.dark .hover\:text-slate-900:not([class*="dark:hover:text-"]):hover {
+    color: #f8fafc;
 }
 
 /* Acentos coloreados en modo oscuro para alta legibilidad */
-html.dark .text-\[\#0051d5\],
-html.dark .text-blue-600,
-html.dark .text-blue-700 {
-    color: #60a5fa !important;
+html.dark .text-\[\#0051d5\]:not([class*="dark:text-"]),
+html.dark .text-blue-600:not([class*="dark:text-"]),
+html.dark .text-blue-700:not([class*="dark:text-"]),
+html.dark .text-blue-800:not([class*="dark:text-"]),
+html.dark .text-blue-900:not([class*="dark:text-"]),
+html.dark .text-sky-700:not([class*="dark:text-"]),
+html.dark .text-sky-800:not([class*="dark:text-"]) {
+    color: #60a5fa;
 }
 
-html.dark .text-emerald-700,
-html.dark .text-emerald-800,
-html.dark .text-green-700,
-html.dark .text-green-800 {
-    color: #34d399 !important;
+html.dark .text-indigo-700:not([class*="dark:text-"]),
+html.dark .text-indigo-800:not([class*="dark:text-"]),
+html.dark .text-purple-600:not([class*="dark:text-"]),
+html.dark .text-purple-700:not([class*="dark:text-"]),
+html.dark .text-purple-800:not([class*="dark:text-"]) {
+    color: #a5b4fc;
 }
 
-html.dark .text-amber-700,
-html.dark .text-amber-800,
-html.dark .text-yellow-700,
-html.dark .text-yellow-800 {
-    color: #fbbf24 !important;
+html.dark .text-\[\#065f46\]:not([class*="dark:text-"]),
+html.dark .text-\[\#059669\]:not([class*="dark:text-"]),
+html.dark .text-emerald-700:not([class*="dark:text-"]),
+html.dark .text-emerald-800:not([class*="dark:text-"]),
+html.dark .text-emerald-900:not([class*="dark:text-"]),
+html.dark .text-emerald-950:not([class*="dark:text-"]),
+html.dark .text-green-700:not([class*="dark:text-"]),
+html.dark .text-green-800:not([class*="dark:text-"]),
+html.dark .text-teal-700:not([class*="dark:text-"]) {
+    color: #34d399;
 }
 
-html.dark .text-rose-700,
-html.dark .text-rose-800,
-html.dark .text-red-700,
-html.dark .text-red-800 {
-    color: #f87171 !important;
+html.dark .text-amber-700:not([class*="dark:text-"]),
+html.dark .text-amber-800:not([class*="dark:text-"]),
+html.dark .text-amber-900:not([class*="dark:text-"]),
+html.dark .text-yellow-700:not([class*="dark:text-"]),
+html.dark .text-yellow-800:not([class*="dark:text-"]) {
+    color: #fbbf24;
+}
+
+html.dark .text-rose-700:not([class*="dark:text-"]),
+html.dark .text-rose-800:not([class*="dark:text-"]),
+html.dark .text-rose-900:not([class*="dark:text-"]),
+html.dark .text-red-700:not([class*="dark:text-"]),
+html.dark .text-red-800:not([class*="dark:text-"]) {
+    color: #fb7185;
 }
 
 /* 4. Bordes tenues en modo oscuro */
-html.dark .border-slate-100,
-html.dark .border-slate-200,
-html.dark .border-slate-200\/60,
-html.dark .border-slate-200\/80,
-html.dark .border-slate-200\/90,
-html.dark .border-slate-300,
-html.dark .border-gray-200,
-html.dark .border-gray-300,
-html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
-html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
-    border-color: rgba(51, 65, 85, 0.6) !important;
+html.dark .border-slate-100:not([class*="dark:border-"]),
+html.dark .border-slate-200:not([class*="dark:border-"]),
+html.dark .border-slate-200\/60:not([class*="dark:border-"]),
+html.dark .border-slate-200\/80:not([class*="dark:border-"]),
+html.dark .border-slate-200\/90:not([class*="dark:border-"]),
+html.dark .border-slate-300:not([class*="dark:border-"]),
+html.dark .border-gray-200:not([class*="dark:border-"]),
+html.dark .border-gray-300:not([class*="dark:border-"]),
+html.dark .border-\[\#dce9ff\]:not([class*="dark:border-"]),
+html.dark .border-blue-100:not([class*="dark:border-"]),
+html.dark .border-blue-200:not([class*="dark:border-"]),
+html.dark .border-blue-200\/80:not([class*="dark:border-"]),
+html.dark .border-purple-200:not([class*="dark:border-"]),
+html.dark .border-purple-200\/80:not([class*="dark:border-"]),
+html.dark .divide-slate-100:not([class*="dark:divide-"]) > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-slate-200:not([class*="dark:divide-"]) > :not([hidden]) ~ :not([hidden]) {
+    border-color: rgba(51, 65, 85, 0.65);
+}
+
+html.dark .border-amber-200:not([class*="dark:border-"]),
+html.dark .border-amber-200\/60:not([class*="dark:border-"]),
+html.dark .border-amber-200\/80:not([class*="dark:border-"]) {
+    border-color: rgba(217, 119, 6, 0.45);
+}
+
+html.dark .border-emerald-200:not([class*="dark:border-"]) {
+    border-color: rgba(16, 185, 129, 0.45);
+}
+
+html.dark .border-rose-200:not([class*="dark:border-"]),
+html.dark .border-rose-300:not([class*="dark:border-"]) {
+    border-color: rgba(244, 63, 94, 0.45);
 }
 
 /* 5. Botones oscuros institucionales: que resalten contra el fondo oscuro */
-html.dark button.bg-\[\#001229\],
-html.dark a.bg-\[\#001229\],
-html.dark .bg-\[\#001229\]:not(header):not(aside) {
-    background-color: #1a365d !important;
-    color: #ffffff !important;
-    border: 1px solid rgba(96, 165, 250, 0.35) !important;
+html.dark button.bg-\[\#001229\]:not([class*="dark:bg-"]),
+html.dark a.bg-\[\#001229\]:not([class*="dark:bg-"]),
+html.dark .bg-\[\#001229\]:not(header):not(aside):not(footer):not([class*="dark:bg-"]) {
+    background-color: #1a365d;
+    color: #ffffff;
+    border: 1px solid rgba(96, 165, 250, 0.35);
 }
 
-html.dark button.bg-\[\#001229\]:hover,
-html.dark a.bg-\[\#001229\]:hover {
-    background-color: #0051d5 !important;
-    border-color: rgba(147, 197, 253, 0.6) !important;
+html.dark button.bg-\[\#001229\]:not([class*="dark:hover:bg-"]):hover,
+html.dark a.bg-\[\#001229\]:not([class*="dark:hover:bg-"]):hover {
+    background-color: #0051d5;
+    border-color: rgba(147, 197, 253, 0.6);
 }
 
 /* 6. Controles de formulario: Inputs, selects, textareas */
-html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]):not([type="button"]):not([type="hidden"]),
-html.dark select,
-html.dark textarea {
-    background-color: #0b1624 !important;
-    color: #f8fafc !important;
-    border-color: #334155 !important;
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]):not([type="button"]):not([type="hidden"]):not(.bg-transparent),
+html.dark select:not(.bg-transparent),
+html.dark textarea:not(.bg-transparent) {
+    background-color: #0b1624;
+    color: #f8fafc;
+    border-color: #334155;
 }
 
 html.dark input::placeholder,
 html.dark textarea::placeholder {
-    color: #64748b !important;
+    color: #64748b;
 }
 
 html.dark select option {
-    background-color: #0e1c2e !important;
-    color: #f8fafc !important;
+    background-color: #0e1c2e;
+    color: #f8fafc;
 }
 
 /* 7. Tablas institucionales */
-html.dark table thead,
-html.dark table thead th {
-    background-color: #0a1626 !important;
-    color: #94a3b8 !important;
-    border-color: #1e293b !important;
+html.dark table thead:not([class*="dark:bg-"]),
+html.dark table thead th:not([class*="dark:text-"]) {
+    background-color: #0a1626;
+    color: #94a3b8;
+    border-color: #1e293b;
 }
 
-html.dark table tbody tr {
-    border-color: #1e293b !important;
-    background-color: transparent !important;
+html.dark table tbody tr:not([class*="dark:bg-"]) {
+    border-color: #1e293b;
 }
 
-html.dark table tbody tr:hover,
-html.dark .hover\:bg-slate-50:hover,
-html.dark .hover\:bg-slate-50\/70:hover {
-    background-color: rgba(30, 41, 59, 0.55) !important;
+html.dark table tbody tr:not([class*="dark:hover:bg-"]):hover {
+    background-color: rgba(30, 41, 59, 0.55);
 }
 
-html.dark table tbody td {
-    color: #e2e8f0 !important;
+html.dark table tbody td:not([class*="dark:text-"]) {
+    color: #e2e8f0;
 }
 
 /* 8. Modales, paneles flotantes y dropdowns */
 html.dark .dropdown-menu,
 html.dark [role="dialog"],
-html.dark .modal,
-html.dark .shadow-xl,
-html.dark .shadow-2xl {
+html.dark .modal {
     background-color: #0e1c2e;
     border-color: #334155;
     color: #f1f5f9;
+}
+
+html.dark .btn-secondary {
+    color: #f1f5f9;
+    background-color: #111f33;
+    border-color: #334155;
+}
+html.dark .btn-secondary:hover {
+    background-color: #162740;
+}
+
+html.dark .select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────

@@ -46,13 +46,11 @@
     $padding = $compact ? 'p-6' : 'p-8';
 @endphp
 
-<div class="relative overflow-hidden rounded-xl {{ $padding }} shadow-sm"
-     style="background-color: var(--color-surface-container-lowest);">
+<div class="relative overflow-hidden rounded-xl {{ $padding }} shadow-sm bg-white dark:bg-[#111f33] border border-slate-200/80 dark:border-slate-800">
 
     {{-- Glow decorativo --}}
     @if($glow)
-        <div class="absolute -right-20 -top-20 w-80 h-80 rounded-full pointer-events-none"
-             style="background-color: rgba(49,107,243,0.08); filter: blur(64px);" aria-hidden="true"></div>
+        <div class="absolute -right-20 -top-20 w-80 h-80 rounded-full pointer-events-none bg-blue-500/10 dark:bg-blue-500/15 blur-3xl" aria-hidden="true"></div>
     @endif
 
     <div class="relative z-10 flex flex-col {{ $compact ? 'lg:flex-row lg:items-center' : 'lg:flex-row lg:items-start' }} justify-between gap-6">
@@ -64,19 +62,17 @@
             @if($tag || $tagFolio)
                 <div class="flex flex-wrap items-center gap-2">
                     @if($tag)
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-label-sm"
-                             style="background-color: var(--color-surface-container); color: var(--color-on-surface);">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-label-sm bg-[#e5eeff] dark:bg-blue-950/60 text-[#0b1c30] dark:text-blue-200 border border-blue-200/60 dark:border-blue-800/60">
                             @if($icon)
                                 <span class="material-symbols-outlined text-xs" aria-hidden="true">{{ $icon }}</span>
                             @else
-                                <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(--color-on-tertiary-fixed-variant);"></span>
+                                <span class="w-1.5 h-1.5 rounded-full shrink-0 bg-emerald-600 dark:bg-emerald-400"></span>
                             @endif
                             <span>{{ $tag }}</span>
                         </div>
                     @endif
                     @if($tagFolio)
-                        <span class="text-code-sm font-medium px-2 py-0.5 rounded"
-                              style="background-color: var(--color-surface-container-high); color: var(--color-secondary);">
+                        <span class="text-code-sm font-medium px-2 py-0.5 rounded bg-[#d3e4fe] dark:bg-slate-800 text-[#0051d5] dark:text-blue-300">
                             {{ $tagFolio }}
                         </span>
                     @endif
@@ -85,15 +81,15 @@
 
             {{-- Título --}}
             @if($title)
-                <h1 class="{{ $compact ? 'text-headline-md' : 'text-headline-xl' }} tracking-tight"
-                    style="font-family: var(--font-display); color: var(--color-primary);">
+                <h1 class="{{ $compact ? 'text-headline-md' : 'text-headline-xl' }} tracking-tight text-[#001229] dark:text-white"
+                    style="font-family: var(--font-display);">
                     {{ $title }}
                 </h1>
             @endif
 
             {{-- Descripción --}}
             @if($description)
-                <p class="text-body-md" style="color: var(--color-on-surface-variant); max-width: 65ch;">
+                <p class="text-body-md text-[#44474d] dark:text-slate-300" style="max-width: 65ch;">
                     {{ $description }}
                 </p>
             @endif

@@ -21,30 +21,30 @@
 
 {{-- ═══════════════════════════════════ HEADER ══ --}}
 <div class="mb-6 space-y-2">
-    <nav class="flex items-center gap-1.5 text-xs text-slate-400 font-medium">
-        <a class="hover:text-slate-700 transition-colors flex items-center gap-1" href="{{ route('portal.dashboard') }}">
+    <nav class="flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-400 font-medium">
+        <a class="hover:text-slate-700 dark:hover:text-slate-200 transition-colors flex items-center gap-1" href="{{ route('portal.dashboard') }}">
             <span class="material-symbols-outlined text-base">home</span>
             <span>Inicio</span>
         </a>
         <span class="material-symbols-outlined text-sm">chevron_right</span>
-        <span class="hover:text-slate-700 transition-colors">Administración Central</span>
+        <span class="hover:text-slate-700 dark:hover:text-slate-200 transition-colors">Administración Central</span>
         <span class="material-symbols-outlined text-sm">chevron_right</span>
-        <span class="text-slate-800 font-semibold">Gestión de Usuarios y Permisos RBAC</span>
+        <span class="text-slate-800 dark:text-white font-semibold">Gestión de Usuarios y Permisos RBAC</span>
     </nav>
 
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-1">
         <div>
-            <h1 class="font-bold text-2xl lg:text-3xl text-[#0f2744] tracking-tight" style="font-family: var(--font-display);">
+            <h1 class="font-bold text-2xl lg:text-3xl text-[#0f2744] dark:text-white tracking-tight" style="font-family: var(--font-display);">
                 Gestión de Usuarios y Control de Accesos
             </h1>
-            <p class="text-sm text-slate-500 mt-1 max-w-3xl leading-relaxed">
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-3xl leading-relaxed">
                 Supervise el padrón de identidades institucionales, delegación jerárquica de roles (Ciudadano, Revisor L1/L2, Supervisor y Administrador) y auditoría de firmas digitales institucionales.
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
             <button @click="showCreateModal = true"
                     type="button"
-                    class="inline-flex items-center gap-2 px-4 py-2 bg-[#001229] hover:bg-[#0f2744] text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-[#001229] hover:bg-[#0f2744] dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer">
                 <span class="material-symbols-outlined text-lg">person_add</span>
                 <span>Nuevo Usuario</span>
             </button>
@@ -199,14 +199,14 @@
                             @php
                                 $rolNombre = $usuario->role_label;
                                 $rolColors = [
-                                    'Administrador' => 'bg-[#001229] text-white',
-                                    'Supervisor' => 'bg-amber-100 text-amber-800 border border-amber-200',
-                                    'Supervisor / Dictaminador' => 'bg-amber-100 text-amber-800 border border-amber-200',
-                                    'Revisor Técnico' => 'bg-blue-100 text-blue-800 border border-blue-200',
-                                    'Revisor L2' => 'bg-indigo-100 text-indigo-800 border border-indigo-200',
-                                    'Revisor L1' => 'bg-sky-100 text-sky-800 border border-sky-200',
-                                    'Solicitante / Ciudadano' => 'bg-slate-100 text-slate-700',
-                                    'Ciudadano' => 'bg-slate-100 text-slate-700',
+                                    'Administrador' => 'bg-[#001229] dark:bg-blue-600 text-white',
+                                    'Supervisor' => 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800',
+                                    'Supervisor / Dictaminador' => 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800',
+                                    'Revisor Técnico' => 'bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800',
+                                    'Revisor L2' => 'bg-indigo-100 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800',
+                                    'Revisor L1' => 'bg-sky-100 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800',
+                                    'Solicitante / Ciudadano' => 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300',
+                                    'Ciudadano' => 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300',
                                 ];
                             @endphp
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold {{ $rolColors[$rolNombre] ?? 'bg-slate-100 text-slate-700' }}">

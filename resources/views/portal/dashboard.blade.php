@@ -13,39 +13,39 @@
 <div class="space-y-8 max-w-7xl mx-auto">
 
     {{-- ══════════════════════════════════════════ CABECERA DE SALA ══ --}}
-    <div class="bg-white rounded-2xl border border-slate-200/80 p-6 lg:p-8 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+    <div class="bg-white dark:bg-[#111f33] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 lg:p-8 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div class="space-y-2">
             <div class="flex items-center gap-2">
-                <span class="px-3 py-1 rounded-full bg-[#eff4ff] text-[#0051d5] text-xs font-semibold">
+                <span class="px-3 py-1 rounded-full bg-[#eff4ff] dark:bg-blue-950/60 text-[#0051d5] dark:text-blue-300 text-xs font-semibold">
                     Turno Ordinario • Ventanilla Metropolitana
                 </span>
-                <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#065f46] text-xs font-semibold flex items-center gap-1">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-[#065f46] dark:text-emerald-300 text-xs font-semibold flex items-center gap-1">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#10b981] animate-pulse"></span>
                     En línea
                 </span>
             </div>
-            <h1 class="text-2xl lg:text-3xl font-bold tracking-tight text-[#001229]" style="font-family: var(--font-display);">
+            <h1 class="text-2xl lg:text-3xl font-bold tracking-tight text-[#001229] dark:text-white" style="font-family: var(--font-display);">
                 Mesa Técnica de Operación y Despacho
             </h1>
-            <p class="text-xs text-[#44474d]">
+            <p class="text-xs text-[#44474d] dark:text-slate-300">
                 Monitoreo de SLAs, expedientes en cola de dictamen y cumplimiento de turnos ciudadanos.
             </p>
         </div>
 
         <div class="flex items-center gap-3 shrink-0">
             @if(auth()->check() && auth()->user()->esSupervisor() && !auth()->user()->esAdministrador())
-                <a href="{{ route('portal.matriz-cargas') }}" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0b1c30] text-xs font-semibold transition-all flex items-center gap-2">
+                <a href="{{ route('portal.matriz-cargas') }}" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[#0b1c30] dark:text-slate-200 text-xs font-semibold transition-all flex items-center gap-2">
                     <span class="material-symbols-outlined text-base">balance</span>
                     <span>Matriz de Cargas</span>
                 </a>
             @endif
             @if(auth()->check() && auth()->user()->esRevisor())
-                <a href="{{ route('portal.mesa-dictamen') }}" class="px-4 py-2.5 rounded-xl bg-[#001229] hover:bg-[#0f2744] text-white text-xs font-semibold transition-all flex items-center gap-2 shadow-xs">
+                <a href="{{ route('portal.mesa-dictamen') }}" class="px-4 py-2.5 rounded-xl bg-[#001229] dark:bg-blue-600 hover:bg-[#0f2744] dark:hover:bg-blue-700 text-white text-xs font-semibold transition-all flex items-center gap-2 shadow-xs">
                     <span class="material-symbols-outlined text-base">gavel</span>
                     <span>Mesa de Dictamen</span>
                 </a>
             @else
-                <a href="{{ route('portal.metricas') }}" class="px-4 py-2.5 rounded-xl bg-[#001229] hover:bg-[#0f2744] text-white text-xs font-semibold transition-all flex items-center gap-2 shadow-xs">
+                <a href="{{ route('portal.metricas') }}" class="px-4 py-2.5 rounded-xl bg-[#001229] dark:bg-blue-600 hover:bg-[#0f2744] dark:hover:bg-blue-700 text-white text-xs font-semibold transition-all flex items-center gap-2 shadow-xs">
                     <span class="material-symbols-outlined text-base">monitoring</span>
                     <span>Métricas Globales</span>
                 </a>

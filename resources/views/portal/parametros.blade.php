@@ -25,26 +25,26 @@
 }">
 
 {{-- ═══════════════════════════════════ HEADER / TITULAR ══ --}}
-<div class="mb-6 bg-white rounded-xl border border-slate-200/90 shadow-xs p-6 relative overflow-hidden">
-    <div class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-blue-500/5 pointer-events-none blur-3xl"></div>
-    <nav class="flex items-center gap-1.5 text-xs text-slate-500 mb-4">
-        <a class="hover:text-blue-700 transition-colors" href="{{ route('portal.dashboard') }}">Inicio</a>
+<div class="mb-6 bg-white dark:bg-[#111f33] rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-6 relative overflow-hidden">
+    <div class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-blue-500/5 dark:bg-blue-500/10 pointer-events-none blur-3xl"></div>
+    <nav class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mb-4">
+        <a class="hover:text-blue-700 dark:hover:text-blue-300 transition-colors" href="{{ route('portal.dashboard') }}">Inicio</a>
         <span class="material-symbols-outlined text-sm text-slate-400">chevron_right</span>
-        <a class="hover:text-blue-700 transition-colors" href="#">Administración Central</a>
+        <a class="hover:text-blue-700 dark:hover:text-blue-300 transition-colors" href="#">Administración Central</a>
         <span class="material-symbols-outlined text-sm text-slate-400">chevron_right</span>
-        <span class="text-blue-900 font-semibold">Gestion de tramites y requisitos</span>
+        <span class="text-blue-900 dark:text-blue-300 font-semibold">Gestion de tramites y requisitos</span>
     </nav>
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="max-w-3xl">
             <div class="flex items-start gap-3.5">
-                <div class="w-11 h-11 rounded-lg bg-[#0f2744] text-white flex items-center justify-center shadow-sm shrink-0 mt-0.5">
+                <div class="w-11 h-11 rounded-lg bg-[#0f2744] dark:bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0 mt-0.5">
                     <span class="material-symbols-outlined text-xl">account_tree</span>
                 </div>
                 <div>
-                    <h1 class="text-2xl lg:text-[26px] font-bold text-slate-900 tracking-tight leading-snug" style="font-family: var(--font-display);">
+                    <h1 class="text-2xl lg:text-[26px] font-bold text-slate-900 dark:text-white tracking-tight leading-snug" style="font-family: var(--font-display);">
                         Gestion de tramites y requisitos
                     </h1>
-                    <p class="text-xs lg:text-sm text-slate-600 mt-1 leading-relaxed">
+                    <p class="text-xs lg:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
                         Administración del catálogo normativo, parametrización de recaudos admisibles, tiempos de SLA y gestión de requisitos por versión. Haz clic en cualquier trámite para visualizar sus requisitos.
                     </p>
                 </div>
@@ -52,13 +52,13 @@
         </div>
         <div class="flex items-center flex-wrap gap-2.5 self-start lg:self-center">
             <a href="{{ route('portal.parametros', ['tab' => 'versiones']) }}"
-               class="px-4 py-2 rounded-lg {{ ($tab ?? 'activos') === 'versiones' ? 'bg-purple-700 text-white' : 'bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200' }} font-semibold text-xs flex items-center gap-1.5 shadow-xs transition-all cursor-pointer">
+               class="px-4 py-2 rounded-lg {{ ($tab ?? 'activos') === 'versiones' ? 'bg-purple-700 text-white' : 'bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800' }} font-semibold text-xs flex items-center gap-1.5 shadow-xs transition-all cursor-pointer">
                 <span class="material-symbols-outlined text-base">history_edu</span>
                 <span>Historial de Versiones</span>
             </a>
             <button type="button"
                     @click="showNewTramiteModal = true"
-                    class="px-4 py-2 rounded-lg bg-[#001229] hover:bg-[#0f2744] text-white font-semibold text-xs flex items-center gap-1.5 shadow-sm hover:shadow transition-all cursor-pointer">
+                    class="px-4 py-2 rounded-lg bg-[#001229] hover:bg-[#0f2744] dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-sm hover:shadow transition-all cursor-pointer">
                 <span class="material-symbols-outlined text-base">add_circle</span>
                 <span>+ Nuevo Trámite</span>
             </button>
@@ -68,76 +68,76 @@
 
 {{-- ═══════════════════════════════════ KPIS RIBBON ══ --}}
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-    <div class="bg-white p-4 rounded-xl border border-slate-200/90 shadow-xs flex items-center justify-between hover:border-slate-300 transition-all">
+    <div class="bg-white dark:bg-[#111f33] p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-xs flex items-center justify-between hover:border-slate-300 dark:hover:border-slate-700 transition-all">
         <div class="flex flex-col">
-            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Trámites Catalogados</span>
+            <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Trámites Catalogados</span>
             <div class="flex items-baseline gap-2 mt-1">
-                <span class="text-2xl font-bold text-slate-900">{{ $kpis['total_tramites'] ?? 47 }}</span>
-                <span class="text-xs text-slate-400">/ 50 límite institucional</span>
+                <span class="text-2xl font-bold text-slate-900 dark:text-white">{{ $kpis['total_tramites'] ?? 47 }}</span>
+                <span class="text-xs text-slate-400 dark:text-slate-400">/ 50 límite institucional</span>
             </div>
         </div>
-        <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
+        <div class="w-9 h-9 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined text-lg">list_alt</span>
         </div>
     </div>
 
     <a href="{{ route('portal.parametros', ['tab' => 'versiones']) }}"
-       class="bg-white p-4 rounded-xl border {{ ($tab ?? 'activos') === 'versiones' ? 'border-purple-400 ring-2 ring-purple-100' : 'border-slate-200/90' }} shadow-xs flex items-center justify-between hover:border-purple-400 hover:shadow-xs transition-all group cursor-pointer">
+       class="bg-white dark:bg-[#111f33] p-4 rounded-xl border {{ ($tab ?? 'activos') === 'versiones' ? 'border-purple-400 ring-2 ring-purple-100 dark:ring-purple-900/40' : 'border-slate-200/90 dark:border-slate-800' }} shadow-xs flex items-center justify-between hover:border-purple-400 hover:shadow-xs transition-all group cursor-pointer">
         <div class="flex flex-col">
-            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider group-hover:text-purple-700 transition-colors">Historial de Versiones</span>
+            <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">Historial de Versiones</span>
             <div class="flex items-baseline gap-2 mt-1">
-                <span class="text-2xl font-bold text-emerald-700">{{ $kpis['versiones_activas'] ?? 12 }}</span>
-                <span class="text-xs text-purple-600 font-semibold group-hover:underline">Ver todas ({{ $totalVersiones ?? 0 }}) →</span>
+                <span class="text-2xl font-bold text-emerald-700 dark:text-emerald-400">{{ $kpis['versiones_activas'] ?? 12 }}</span>
+                <span class="text-xs text-purple-600 dark:text-purple-300 font-semibold group-hover:underline">Ver todas ({{ $totalVersiones ?? 0 }}) →</span>
             </div>
         </div>
-        <div class="w-9 h-9 rounded-lg bg-purple-50 text-purple-700 flex items-center justify-center shrink-0">
+        <div class="w-9 h-9 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined text-lg">history_edu</span>
         </div>
     </a>
 
-    <div class="bg-white p-4 rounded-xl border border-slate-200/90 shadow-xs flex items-center justify-between hover:border-slate-300 transition-all">
+    <div class="bg-white dark:bg-[#111f33] p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-xs flex items-center justify-between hover:border-slate-300 dark:hover:border-slate-700 transition-all">
         <div class="flex flex-col">
-            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Requisitos Registrados</span>
+            <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Requisitos Registrados</span>
             <div class="flex items-baseline gap-2 mt-1">
-                <span class="text-2xl font-bold text-slate-900">{{ $kpis['total_requisitos'] ?? 183 }}</span>
+                <span class="text-2xl font-bold text-slate-900 dark:text-white">{{ $kpis['total_requisitos'] ?? 183 }}</span>
             </div>
         </div>
-        <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+        <div class="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined text-lg">checklist</span>
         </div>
     </div>
 
-    <div class="bg-white p-4 rounded-xl border border-slate-200/90 shadow-xs flex items-center justify-between hover:border-slate-300 transition-all">
+    <div class="bg-white dark:bg-[#111f33] p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-xs flex items-center justify-between hover:border-slate-300 dark:hover:border-slate-700 transition-all">
         <div class="flex flex-col">
-            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pendientes Revisión</span>
+            <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Pendientes Revisión</span>
             <div class="flex items-baseline gap-2 mt-1">
-                <span class="text-2xl font-bold text-amber-700">{{ $kpis['pendientes_revision'] ?? 5 }}</span>
-                <span class="text-xs text-amber-600">por aprobar</span>
+                <span class="text-2xl font-bold text-amber-700 dark:text-amber-400">{{ $kpis['pendientes_revision'] ?? 5 }}</span>
+                <span class="text-xs text-amber-600 dark:text-amber-300">por aprobar</span>
             </div>
         </div>
-        <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+        <div class="w-9 h-9 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined text-lg">pending_actions</span>
         </div>
     </div>
 </div>
 
 {{-- ═══════════════════════════════════ TABLA CATÁLOGO DE TRÁMITES ══ --}}
-<div class="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">
+<div class="bg-white dark:bg-[#111f33] rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
     {{-- Pestañas de estado: Activos vs Inactivos --}}
-    <div class="px-6 pt-4 border-b border-slate-100 flex items-center justify-between gap-4 flex-wrap">
+    <div class="px-6 pt-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4 flex-wrap">
         <div class="flex items-center gap-1 border-b-2 border-transparent -mb-px">
             <a href="{{ route('portal.parametros', ['tab' => 'activos']) }}"
-               class="pb-3 px-3 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 {{ ($tab ?? 'activos') === 'activos' ? 'border-[#0051d5] text-[#0051d5]' : 'border-transparent text-slate-500 hover:text-slate-800' }}">
+               class="pb-3 px-3 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 {{ ($tab ?? 'activos') === 'activos' ? 'border-[#0051d5] dark:border-blue-400 text-[#0051d5] dark:text-blue-400' : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white' }}">
                 <span class="material-symbols-outlined text-sm">task_alt</span>
                 <span>Trámites Activos ({{ $totalActivos ?? 0 }})</span>
             </a>
             <a href="{{ route('portal.parametros', ['tab' => 'inactivos']) }}"
-               class="pb-3 px-3 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 {{ ($tab ?? 'activos') === 'inactivos' ? 'border-amber-600 text-amber-700' : 'border-transparent text-slate-500 hover:text-slate-800' }}">
+               class="pb-3 px-3 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 {{ ($tab ?? 'activos') === 'inactivos' ? 'border-amber-600 dark:border-amber-400 text-amber-700 dark:text-amber-400' : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white' }}">
                 <span class="material-symbols-outlined text-sm">block</span>
                 <span>Trámites Inactivos / Deshabilitados ({{ $totalInactivos ?? 0 }})</span>
             </a>
             <a href="{{ route('portal.parametros', ['tab' => 'versiones']) }}"
-               class="pb-3 px-3 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 {{ ($tab ?? 'activos') === 'versiones' ? 'border-purple-600 text-purple-700' : 'border-transparent text-slate-500 hover:text-slate-800' }}">
+               class="pb-3 px-3 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 {{ ($tab ?? 'activos') === 'versiones' ? 'border-purple-600 dark:border-purple-400 text-purple-700 dark:text-purple-300' : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white' }}">
                 <span class="material-symbols-outlined text-sm">history_edu</span>
                 <span>Historial de Versiones ({{ $totalVersiones ?? 0 }})</span>
             </a>

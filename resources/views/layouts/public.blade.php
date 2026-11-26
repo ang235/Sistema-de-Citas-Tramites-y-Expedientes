@@ -41,238 +41,13 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>[x-cloak] { display: none !important; }</style>
 
-    {{-- Tailwind Stitch Civic Scheme Engine --}}
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "inverse-surface": "#213145",
-                        "on-tertiary": "#ffffff",
-                        "primary-fixed": "#d4e3ff",
-                        "on-secondary-fixed": "#00174b",
-                        "on-primary": "#ffffff",
-                        "secondary-container": "#316bf3",
-                        "on-tertiary-fixed": "#002114",
-                        "on-tertiary-fixed-variant": "#005137",
-                        "on-secondary-fixed-variant": "#003ea8",
-                        "on-surface-variant": "#44474d",
-                        "surface-container-low": "#eff4ff",
-                        "surface-container-high": "#dce9ff",
-                        "secondary-fixed": "#dbe1ff",
-                        "error-container": "#ffdad6",
-                        "secondary-fixed-dim": "#b4c5ff",
-                        "on-primary-fixed": "#021c39",
-                        "surface-bright": "#f8f9ff",
-                        "on-primary-container": "#798fb1",
-                        "background": "#f8f9ff",
-                        "on-background": "#0b1c30",
-                        "error": "#ba1a1a",
-                        "on-error": "#ffffff",
-                        "tertiary-fixed": "#85f8c4",
-                        "on-secondary-container": "#fefcff",
-                        "surface": "#f8f9ff",
-                        "primary": "#001229",
-                        "secondary": "#0051d5",
-                        "on-error-container": "#93000a",
-                        "tertiary-fixed-dim": "#68dba9",
-                        "outline": "#74777e",
-                        "on-surface": "#0b1c30",
-                        "on-tertiary-container": "#1fa072",
-                        "on-primary-fixed-variant": "#324866",
-                        "primary-fixed-dim": "#b2c8ed",
-                        "surface-dim": "#cbdbf5",
-                        "surface-container-highest": "#d3e4fe",
-                        "surface-container": "#e5eeff",
-                        "surface-container-lowest": "#ffffff",
-                        "outline-variant": "#c4c6ce",
-                        "inverse-primary": "#b2c8ed",
-                        "inverse-on-surface": "#eaf1ff",
-                        "surface-tint": "#4a5f7f",
-                        "on-secondary": "#ffffff",
-                        "primary-container": "#0f2744",
-                        "surface-variant": "#d3e4fe",
-                        "tertiary-container": "#002d1d",
-                        "tertiary": "#00160c"
-                    },
-                    fontFamily: {
-                        "headline-xl": ["Plus Jakarta Sans"],
-                        "headline-lg": ["Plus Jakarta Sans"],
-                        "headline-md": ["Plus Jakarta Sans"],
-                        "headline-sm": ["Plus Jakarta Sans"],
-                        "body-lg": ["Inter"],
-                        "body-md": ["Inter"],
-                        "body-sm": ["Inter"],
-                        "label-md": ["Inter"],
-                        "label-sm": ["Inter"],
-                        "code-sm": ["Inter"]
-                    },
-                    fontSize: {
-                        "code-sm": ["13px", { lineHeight: "18px", fontWeight: "500" }],
-                        "label-sm": ["12px", { lineHeight: "16px", fontWeight: "600" }],
-                        "headline-xl": ["36px", { lineHeight: "44px", fontWeight: "700" }],
-                        "headline-lg": ["30px", { lineHeight: "38px", fontWeight: "600" }],
-                        "body-sm": ["14px", { lineHeight: "20px", fontWeight: "400" }],
-                        "label-md": ["14px", { lineHeight: "20px", fontWeight: "500" }],
-                        "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
-                        "body-lg": ["18px", { lineHeight: "28px", fontWeight: "400" }],
-                        "headline-md": ["22px", { lineHeight: "28px", fontWeight: "600" }],
-                        "headline-sm": ["18px", { lineHeight: "24px", fontWeight: "600" }]
-                    }
-                }
-            }
-        };
-    </script>
-
-    <style>
-        /* ── Reglas Globales de Modo Oscuro para todo el Portal Público ── */
-        html.dark {
-            color-scheme: dark;
-        }
-        html.dark body {
-            background-color: #070e17 !important;
-            color: #f1f5f9 !important;
-        }
-        html.dark .bg-white {
-            background-color: #0e1c2e !important;
-            color: #f1f5f9;
-        }
-        html.dark .bg-slate-50,
-        html.dark .bg-gray-50 {
-            background-color: #0a1626 !important;
-        }
-        html.dark .bg-slate-100,
-        html.dark .bg-gray-100 {
-            background-color: #162740 !important;
-        }
-        html.dark .bg-slate-200,
-        html.dark .bg-gray-200 {
-            background-color: #1e3557 !important;
-        }
-        html.dark .bg-blue-50,
-        html.dark .bg-sky-50,
-        html.dark .bg-\[\#eff4ff\],
-        html.dark .bg-\[\#e5eeff\],
-        html.dark .bg-\[\#dce9ff\] {
-            background-color: rgba(0, 81, 213, 0.22) !important;
-        }
-        html.dark .bg-emerald-50,
-        html.dark .bg-green-50 {
-            background-color: rgba(5, 150, 105, 0.22) !important;
-        }
-        html.dark .bg-amber-50,
-        html.dark .bg-yellow-50 {
-            background-color: rgba(217, 119, 6, 0.22) !important;
-        }
-        html.dark .bg-rose-50,
-        html.dark .bg-red-50 {
-            background-color: rgba(225, 29, 72, 0.22) !important;
-        }
-        html.dark .bg-purple-50,
-        html.dark .bg-indigo-50 {
-            background-color: rgba(99, 102, 241, 0.22) !important;
-        }
-        html.dark .text-\[\#001229\],
-        html.dark .text-\[\#0b1c30\],
-        html.dark .text-\[\#0f2744\],
-        html.dark .text-slate-900,
-        html.dark .text-slate-800,
-        html.dark .text-gray-900,
-        html.dark .text-gray-800 {
-            color: #f8fafc !important;
-        }
-        html.dark .text-slate-700,
-        html.dark .text-slate-600,
-        html.dark .text-\[\#44474d\],
-        html.dark .text-gray-700,
-        html.dark .text-gray-600 {
-            color: #cbd5e1 !important;
-        }
-        html.dark .text-slate-500,
-        html.dark .text-gray-500 {
-            color: #94a3b8 !important;
-        }
-        html.dark .text-slate-400,
-        html.dark .text-gray-400 {
-            color: #64748b !important;
-        }
-        html.dark .text-\[\#0051d5\],
-        html.dark .text-blue-600,
-        html.dark .text-blue-700 {
-            color: #60a5fa !important;
-        }
-        html.dark .border-slate-100,
-        html.dark .border-slate-200,
-        html.dark .border-slate-200\/60,
-        html.dark .border-slate-200\/80,
-        html.dark .border-slate-200\/90,
-        html.dark .border-slate-300,
-        html.dark .border-gray-200,
-        html.dark .border-gray-300,
-        html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
-        html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
-            border-color: rgba(51, 65, 85, 0.6) !important;
-        }
-        html.dark button.bg-\[\#001229\],
-        html.dark a.bg-\[\#001229\],
-        html.dark .bg-\[\#001229\]:not(header):not(aside) {
-            background-color: #1a365d !important;
-            color: #ffffff !important;
-            border: 1px solid rgba(96, 165, 250, 0.35) !important;
-        }
-        html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]):not([type="button"]):not([type="hidden"]),
-        html.dark select,
-        html.dark textarea {
-            background-color: #0b1624 !important;
-            color: #f8fafc !important;
-            border-color: #334155 !important;
-        }
-        html.dark input::placeholder,
-        html.dark textarea::placeholder {
-            color: #64748b !important;
-        }
-        html.dark select option {
-            background-color: #0e1c2e !important;
-            color: #f8fafc !important;
-        }
-        html.dark table thead,
-        html.dark table thead th {
-            background-color: #0a1626 !important;
-            color: #94a3b8 !important;
-            border-color: #1e293b !important;
-        }
-        html.dark table tbody tr {
-            border-color: #1e293b !important;
-            background-color: transparent !important;
-        }
-        html.dark table tbody tr:hover,
-        html.dark .hover\:bg-slate-50:hover,
-        html.dark .hover\:bg-slate-50\/70:hover {
-            background-color: rgba(30, 41, 59, 0.55) !important;
-        }
-        html.dark table tbody td {
-            color: #e2e8f0 !important;
-        }
-        html.dark .dropdown-menu,
-        html.dark [role="dialog"],
-        html.dark .modal,
-        html.dark .shadow-xl,
-        html.dark .shadow-2xl {
-            background-color: #0e1c2e;
-            border-color: #334155;
-            color: #f1f5f9;
-        }
-    </style>
-
     {{-- Slots de head adicionales --}}
     @stack('head')
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 dark:bg-[#070e17] text-slate-900 dark:text-slate-100 transition-colors">
 
     {{-- ═══════════════════════════════════════════════════════ HEADER PÚBLICO ══ --}}
-    <header id="main-header" class="fixed top-0 left-0 right-0 z-50 bg-white/92 dark:bg-[#0a1626]/92 border-b border-slate-200/80 dark:border-slate-800 transition-colors"
+    <header id="main-header" class="fixed top-0 left-0 right-0 z-50 bg-white/95 dark:bg-[#0a1626]/95 border-b border-slate-200/80 dark:border-slate-800 transition-colors"
             style="backdrop-filter: blur(16px); box-shadow: var(--shadow-header);">
         <div class="h-16 sm:h-20 max-w-screen-xl mx-auto px-3.5 sm:px-6 lg:px-12 flex items-center justify-between gap-2 sm:gap-4">
 
@@ -288,8 +63,7 @@
             {{-- Buscador (desktop) funcional --}}
             <form action="{{ route('tramites.index') }}" method="GET" class="hidden xl:flex flex-1 max-w-md mx-6" role="search">
                 <div class="relative w-full">
-                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-sm pointer-events-none"
-                          style="color: var(--color-on-surface-variant);">search</span>
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400 dark:text-slate-400 pointer-events-none">search</span>
                     <input type="text"
                            name="buscar"
                            value="{{ request('buscar') }}"
@@ -302,10 +76,10 @@
             {{-- Navegación principal (desktop) --}}
             <nav class="hidden lg:flex items-center gap-1 shrink-0" role="navigation" aria-label="Navegación principal">
                 @foreach ($publicNav ?? [] as $item)
+                    @php $isActiveNav = Request::is($item['match'] ?? $item['url']); @endphp
                     <a href="{{ $item['url'] }}"
-                       class="px-3 py-2 rounded-lg text-label-md transition-colors"
-                       style="{{ Request::is($item['match'] ?? $item['url']) ? 'background-color: var(--color-surface-container); color: var(--color-on-surface); font-weight:600;' : 'color: var(--color-on-surface-variant);' }}"
-                       @if(Request::is($item['match'] ?? $item['url'])) aria-current="page" @endif>
+                       class="px-3 py-2 rounded-lg text-label-md transition-colors {{ $isActiveNav ? 'bg-[#e5eeff] dark:bg-[#162740] text-[#0b1c30] dark:text-white font-semibold' : 'text-[#44474d] dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-[#0b1c30] dark:hover:text-white' }}"
+                       @if($isActiveNav) aria-current="page" @endif>
                         {{ $item['label'] }}
                     </a>
                 @endforeach
@@ -327,10 +101,10 @@
                         ['label'=>'Mesa de Ayuda',       'url'=>'/ayuda',       'match'=>'ayuda*',     'soloPublico'=>false],
                     ] as $item)
                         @if(!$item['soloPublico'] || !$esInstitucional)
+                            @php $isActiveNav = Request::is($item['match']); @endphp
                             <a href="{{ $item['url'] }}"
-                               class="px-3 py-2 rounded-lg text-label-md transition-colors"
-                               style="{{ Request::is($item['match']) ? 'background-color: var(--color-surface-container); color: var(--color-on-surface); font-weight:600;' : 'color: var(--color-on-surface-variant);' }}"
-                               @if(Request::is($item['match'])) aria-current="page" @endif>
+                               class="px-3 py-2 rounded-lg text-label-md transition-colors {{ $isActiveNav ? 'bg-[#e5eeff] dark:bg-[#162740] text-[#0b1c30] dark:text-white font-semibold' : 'text-[#44474d] dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-[#0b1c30] dark:hover:text-white' }}"
+                               @if($isActiveNav) aria-current="page" @endif>
                                 {{ $item['label'] }}
                             </a>
                         @endif
@@ -344,11 +118,11 @@
                 {{-- Botón Modo Oscuro --}}
                 <button type="button"
                         onclick="toggleDarkMode()"
-                        class="p-1.5 sm:p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+                        class="p-1.5 sm:p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0 flex items-center justify-center"
                         title="Cambiar modo oscuro / claro"
                         aria-label="Alternar tema de color">
-                    <span class="material-symbols-outlined block dark:hidden text-amber-500 text-xl">dark_mode</span>
-                    <span class="material-symbols-outlined hidden dark:block text-yellow-300 text-xl">light_mode</span>
+                    <span class="material-symbols-outlined theme-toggle-dark text-amber-500 text-xl">dark_mode</span>
+                    <span class="material-symbols-outlined theme-toggle-light text-yellow-300 text-xl">light_mode</span>
                 </button>
 
                 {{-- Notificaciones — solo para ciudadanos; roles institucionales usan su panel --}}
@@ -365,55 +139,55 @@
                             $totalAvisos = $userCitasProximas->count() + $userBitacoras->count();
                         @endphp
                         <div class="relative" x-data="{ openNotif: false }">
-                            <button @click="openNotif = !openNotif" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors relative cursor-pointer" aria-label="Notificaciones" id="btn-notifications">
+                            <button @click="openNotif = !openNotif" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors relative cursor-pointer" aria-label="Notificaciones" id="btn-notifications">
                                 <span class="material-symbols-outlined text-xl">notifications</span>
                                 @if($totalAvisos > 0)
-                                    <span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-[#0051d5] ring-2 ring-white"></span>
+                                    <span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-[#0051d5] ring-2 ring-white dark:ring-[#0a1626]"></span>
                                 @endif
                             </button>
 
                             <div x-show="openNotif" @click.outside="openNotif = false" x-cloak
-                                 x-transition class="absolute right-0 top-full mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200/90 py-2 z-50">
-                                <div class="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
-                                    <span class="text-xs font-bold text-[#001229]">Buzón de Notificaciones</span>
+                                 x-transition class="dropdown-menu absolute right-0 top-full mt-2 w-80 bg-white dark:bg-[#0e1c2e] rounded-2xl shadow-xl border border-slate-200/90 dark:border-slate-700/80 py-2 z-50">
+                                <div class="px-4 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                                    <span class="text-xs font-bold text-[#001229] dark:text-white">Buzón de Notificaciones</span>
                                     @if($totalAvisos > 0)
-                                        <span class="text-[10px] font-semibold text-[#0051d5] bg-blue-50 px-2 py-0.5 rounded-full">{{ $totalAvisos }} Avisos</span>
+                                        <span class="text-[10px] font-semibold text-[#0051d5] dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-full">{{ $totalAvisos }} Avisos</span>
                                     @endif
                                 </div>
-                                <div class="divide-y divide-slate-100 max-h-72 overflow-y-auto">
+                                <div class="divide-y divide-slate-100 dark:divide-slate-800 max-h-72 overflow-y-auto">
                                     @forelse ($userCitasProximas as $cita)
-                                        <a href="{{ route('citas.pase', $cita->ID_Citas) }}" class="p-3 hover:bg-slate-50 transition-colors flex items-start gap-2.5 block">
-                                            <span class="material-symbols-outlined text-[#0051d5] text-lg mt-0.5">calendar_month</span>
+                                        <a href="{{ route('citas.pase', $cita->ID_Citas) }}" class="p-3 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors flex items-start gap-2.5 block">
+                                            <span class="material-symbols-outlined text-[#0051d5] dark:text-blue-400 text-lg mt-0.5">calendar_month</span>
                                             <div class="flex-1 min-w-0">
-                                                <p class="text-xs font-bold text-slate-800 truncate">Turno Programado</p>
-                                                <p class="text-[11px] text-slate-500">Cita para el {{ $cita->Fecha->format('d/m/Y') }} a las {{ $cita->Hora }} hrs.</p>
-                                                <span class="text-[10px] text-[#0051d5] font-semibold mt-1 block">Ver pase digital →</span>
+                                                <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">Turno Programado</p>
+                                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Cita para el {{ $cita->Fecha->format('d/m/Y') }} a las {{ $cita->Hora }} hrs.</p>
+                                                <span class="text-[10px] text-[#0051d5] dark:text-blue-400 font-semibold mt-1 block">Ver pase digital →</span>
                                             </div>
                                         </a>
                                     @empty
                                     @endforelse
 
                                     @forelse ($userBitacoras as $bit)
-                                        <div class="p-3 hover:bg-slate-50 transition-colors flex items-start gap-2.5">
-                                            <span class="material-symbols-outlined text-emerald-600 text-lg mt-0.5">info</span>
+                                        <div class="p-3 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors flex items-start gap-2.5">
+                                            <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-lg mt-0.5">info</span>
                                             <div class="flex-1 min-w-0">
-                                                <p class="text-xs font-bold text-slate-800 truncate">{{ $bit->Accion }}</p>
-                                                <p class="text-[11px] text-slate-500 line-clamp-2">{{ $bit->Descripcion }}</p>
-                                                <span class="text-[10px] text-slate-400 mt-0.5 block">{{ $bit->Fecha_Hora ? \Carbon\Carbon::parse($bit->Fecha_Hora)->diffForHumans() : '' }}</span>
+                                                <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{{ $bit->Accion }}</p>
+                                                <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">{{ $bit->Descripcion }}</p>
+                                                <span class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 block">{{ $bit->Fecha_Hora ? \Carbon\Carbon::parse($bit->Fecha_Hora)->diffForHumans() : '' }}</span>
                                             </div>
                                         </div>
                                     @empty
                                     @endforelse
 
                                     @if($totalAvisos === 0)
-                                        <div class="p-6 text-center text-xs text-slate-400">
+                                        <div class="p-6 text-center text-xs text-slate-400 dark:text-slate-400">
                                             <span class="material-symbols-outlined text-2xl block mb-1 opacity-30">notifications_none</span>
                                             No tienes notificaciones pendientes
                                         </div>
                                     @endif
                                 </div>
-                                <div class="p-2 border-t border-slate-100 text-center">
-                                    <a href="{{ route('expedientes.index') }}" class="text-[11px] font-semibold text-[#0051d5] hover:underline">
+                                <div class="p-2 border-t border-slate-100 dark:border-slate-800 text-center">
+                                    <a href="{{ route('expedientes.index') }}" class="text-[11px] font-semibold text-[#0051d5] dark:text-blue-400 hover:underline">
                                         Ver todos mis expedientes y trámites
                                     </a>
                                 </div>
@@ -426,32 +200,32 @@
                 @auth
                     <div class="relative" x-data="{ open: false }">
                         <button @click="open = !open"
-                                class="flex items-center gap-2.5 pl-2 rounded-lg py-1.5 pr-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-colors cursor-pointer"
+                                class="flex items-center gap-2.5 pl-2 rounded-lg py-1.5 pr-3 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
                                 id="btn-user-menu"
                                 aria-haspopup="true"
                                 :aria-expanded="open">
-                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-xs bg-[#001229] shrink-0">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-xs bg-[#001229] dark:bg-[#0051d5] shrink-0">
                                 {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                             </div>
                             <div class="hidden sm:flex flex-col text-left">
-                                <span class="text-xs font-bold text-slate-900 leading-none">
+                                <span class="text-xs font-bold text-slate-900 dark:text-white leading-none">
                                     {{ Str::limit(auth()->user()->name, 18) }}
                                 </span>
-                                <span class="text-[11px] text-slate-500 leading-tight">
+                                <span class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
                                     {{ auth()->user()->email ? Str::limit(auth()->user()->email, 20) : 'Ciudadano' }}
                                 </span>
                             </div>
-                            <span class="material-symbols-outlined text-sm text-slate-400">expand_more</span>
+                            <span class="material-symbols-outlined text-sm text-slate-400 dark:text-slate-400">expand_more</span>
                         </button>
 
                         {{-- Dropdown usuario con formato y x-cloak --}}
                         <div x-show="open" @click.outside="open = false" x-cloak
                              x-transition
-                             class="absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-200/90 py-2 z-50"
+                             class="dropdown-menu absolute right-0 top-full mt-2 w-56 bg-white dark:bg-[#0e1c2e] rounded-2xl shadow-xl border border-slate-200/90 dark:border-slate-700/80 py-2 z-50"
                              role="menu" aria-labelledby="btn-user-menu">
-                            <div class="px-4 py-2 border-b border-slate-100">
-                                <p class="text-xs font-bold text-slate-900 truncate">{{ auth()->user()->name }}</p>
-                                <p class="text-[11px] text-slate-400 truncate">{{ auth()->user()->email }}</p>
+                            <div class="px-4 py-2 border-b border-slate-100 dark:border-slate-800">
+                                <p class="text-xs font-bold text-slate-900 dark:text-white truncate">{{ auth()->user()->name }}</p>
+                                <p class="text-[11px] text-slate-400 dark:text-slate-400 truncate">{{ auth()->user()->email }}</p>
                             </div>
 
                             <div class="py-1">
@@ -466,43 +240,43 @@
                                 @if($esInstitucionalDropdown)
                                     {{-- Usuario institucional: solo link a su panel --}}
                                     @if(auth()->user()->esRevisor())
-                                        <a href="{{ route('portal.revisor-dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-amber-700 hover:bg-amber-50 transition-colors" role="menuitem">
-                                            <span class="material-symbols-outlined text-base text-amber-500">fact_check</span>
+                                        <a href="{{ route('portal.revisor-dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/50 transition-colors" role="menuitem">
+                                            <span class="material-symbols-outlined text-base text-amber-500 dark:text-amber-400">fact_check</span>
                                             <span>Panel de Revisión Técnica</span>
                                         </a>
                                     @elseif(auth()->user()->esSupervisor())
-                                        <a href="{{ route('portal.supervisor-dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-blue-700 hover:bg-blue-50 transition-colors" role="menuitem">
-                                            <span class="material-symbols-outlined text-base text-blue-500">dashboard_customize</span>
+                                        <a href="{{ route('portal.supervisor-dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-colors" role="menuitem">
+                                            <span class="material-symbols-outlined text-base text-blue-500 dark:text-blue-400">dashboard_customize</span>
                                             <span>Panel de Supervisión</span>
                                         </a>
                                     @elseif(auth()->user()->esAdministrador())
-                                        <a href="{{ route('portal.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-indigo-700 hover:bg-indigo-50 transition-colors" role="menuitem">
-                                            <span class="material-symbols-outlined text-base text-indigo-500">admin_panel_settings</span>
+                                        <a href="{{ route('portal.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition-colors" role="menuitem">
+                                            <span class="material-symbols-outlined text-base text-indigo-500 dark:text-indigo-400">admin_panel_settings</span>
                                             <span>Panel Administrativo</span>
                                         </a>
                                     @endif
                                 @else
                                     {{-- Usuario ciudadano: links ciudadanos completos --}}
-                                    <a href="{{ route('profile.show') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-blue-50 hover:text-[#0051d5] transition-colors" role="menuitem">
+                                    <a href="{{ route('profile.show') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-[#0051d5] dark:hover:text-blue-300 transition-colors" role="menuitem">
                                         <span class="material-symbols-outlined text-base text-slate-400">person</span>
                                         <span>Mi Perfil</span>
                                     </a>
-                                    <a href="{{ route('expedientes.index') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-blue-50 hover:text-[#0051d5] transition-colors" role="menuitem">
+                                    <a href="{{ route('expedientes.index') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-[#0051d5] dark:hover:text-blue-300 transition-colors" role="menuitem">
                                         <span class="material-symbols-outlined text-base text-slate-400">folder_open</span>
                                         <span>Mis Expedientes</span>
                                     </a>
-                                    <a href="{{ route('citas.index') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-blue-50 hover:text-[#0051d5] transition-colors" role="menuitem">
+                                    <a href="{{ route('citas.index') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-[#0051d5] dark:hover:text-blue-300 transition-colors" role="menuitem">
                                         <span class="material-symbols-outlined text-base text-slate-400">calendar_month</span>
                                         <span>Mis Citas</span>
                                     </a>
                                 @endif
                             </div>
 
-                            <div class="border-t border-slate-100 pt-1">
+                            <div class="border-t border-slate-100 dark:border-slate-800 pt-1">
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
-                                    <button type="submit" class="w-full text-left flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors" role="menuitem">
-                                        <span class="material-symbols-outlined text-base text-rose-500">logout</span>
+                                    <button type="submit" class="w-full text-left flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer" role="menuitem">
+                                        <span class="material-symbols-outlined text-base text-rose-500 dark:text-rose-400">logout</span>
                                         <span>Cerrar Sesión</span>
                                     </button>
                                 </form>
