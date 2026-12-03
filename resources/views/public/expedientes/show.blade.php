@@ -345,14 +345,8 @@
                     Línea de Tiempo y Trazabilidad del Expediente
                 </h2>
                 <p class="text-xs text-slate-500 mt-0.5">
-                    Estado en tiempo real de las 5 fases procedimentales de su trámite institucional.
+                    Seguimiento de las 5 fases procedimentales de su trámite institucional.
                 </p>
-            </div>
-            <div class="flex items-center gap-2">
-                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    Sincronizado en Vivo
-                </span>
             </div>
         </div>
 
@@ -597,18 +591,6 @@
                 @endforeach
             </div>
             @endif
-        </div>
-    @elseif ($haySubsanacionesPorRevisar && ! $tieneResolucion && $solicitud->Estado_Solicitud === 'En_Revision')
-        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-5 flex items-start sm:items-center gap-4">
-            <div class="w-10 h-10 rounded-xl bg-blue-100 text-[#0051d5] flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-2xl animate-pulse">hourglass_top</span>
-            </div>
-            <div>
-                <h3 class="text-sm font-bold text-[#001229]">Subsanación enviada — En reevaluación técnica</h3>
-                <p class="text-xs text-slate-600 mt-0.5">
-                    Sus respuestas y documentos corregidos han sido recibidos con éxito y están en proceso de calificación por el especialista. No requiere realizar ninguna acción hasta que se emita un nuevo dictamen.
-                </p>
-            </div>
         </div>
     @endif
 
