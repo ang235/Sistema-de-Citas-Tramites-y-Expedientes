@@ -146,7 +146,7 @@
                        class="pl-9 pr-4 py-1.5 border border-slate-200 rounded-lg text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20 w-56"
                        placeholder="Buscar revisor..." type="text">
             </div>
-            <select name="nivel" onchange="this.form.submit()"
+            <select name="nivel" data-auto-submit
                     class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600/20 cursor-pointer bg-white">
                 <option value="Todos los niveles" {{ request('nivel') === 'Todos los niveles' ? 'selected' : '' }}>Todos los revisores</option>
                 <option value="Revisor" {{ request('nivel') === 'Revisor' ? 'selected' : '' }}>Revisor Técnico</option>

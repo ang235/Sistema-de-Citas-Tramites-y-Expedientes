@@ -146,7 +146,7 @@
                    class="pl-9 pr-4 py-1.5 border border-slate-200 rounded-lg text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20 w-64"
                    placeholder="Buscar por nombre o correo institucional..." type="text">
         </div>
-        <select name="rol" onchange="this.form.submit()" class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600/20 cursor-pointer bg-white">
+        <select name="rol" data-auto-submit class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600/20 cursor-pointer bg-white">
             <option value="">Todos los roles institucionales</option>
             @foreach($roles ?? [] as $r)
                 <option value="{{ $r->Nombre }}" {{ request('rol') === $r->Nombre ? 'selected' : '' }}>{{ $r->Nombre }}</option>
@@ -252,7 +252,7 @@
                                         <span class="material-symbols-outlined text-xs">manage_accounts</span> Rol
                                     </button>
                                     @if(auth()->id() !== $usuario->ID_Usuarios)
-                                        <form method="POST" action="{{ route('portal.usuarios.destroy', $usuario->ID_Usuarios) }}" onsubmit="return confirm('¿Está seguro de {{ $usuario->Activo ? 'deshabilitar' : 'habilitar' }} este usuario? La información se conserva de forma íntegra en el sistema.');" class="inline">
+                                        <form method="POST" action="{{ route('portal.usuarios.destroy', $usuario->ID_Usuarios) }}" data-confirm="¿Está seguro de {{ $usuario->Activo ? 'deshabilitar' : 'habilitar' }} este usuario? La información se conserva de forma íntegra en el sistema." class="inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit"

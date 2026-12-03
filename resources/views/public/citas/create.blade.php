@@ -109,7 +109,7 @@
                     <span>Ver Mi Pase Digital Actual</span>
                 </a>
                 <form action="{{ route('citas.cancelar', $citaActiva->ID_Citas) }}" method="POST"
-                      onsubmit="return confirm('¿Confirmas que deseas cancelar esta cita para poder agendar una nueva?');">
+                      data-confirm="¿Confirmas que deseas cancelar esta cita para poder agendar una nueva?">
                     @csrf
                     <button type="submit" class="px-4 py-2 rounded-xl border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold transition-colors">
                         Cancelar Turno y Reagendar

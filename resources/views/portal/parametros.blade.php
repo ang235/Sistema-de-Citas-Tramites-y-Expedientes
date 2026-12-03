@@ -469,7 +469,7 @@
                                         <span>+ Requisito</span>
                                     </button>
                                 @endif
-                                <form method="POST" action="{{ route('portal.tipo-tramites.destroy', $tipo->ID_Tipo_Tramite) }}" onsubmit="return confirm('¿Está seguro de {{ $esInactivo ? 'reactivar' : 'deshabilitar' }} este trámite del catálogo? No se eliminarán sus registros históricos.');" class="inline">
+                                <form method="POST" action="{{ route('portal.tipo-tramites.destroy', $tipo->ID_Tipo_Tramite) }}" data-confirm="¿Está seguro de {{ $esInactivo ? 'reactivar' : 'deshabilitar' }} este trámite del catálogo? No se eliminarán sus registros históricos." class="inline">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit"
@@ -536,7 +536,7 @@
                                                     </div>
                                                 </div>
 
-                                                <form method="POST" action="{{ route('portal.requisitos.destroy', $req->ID_Requisitos) }}" onsubmit="return confirm('¿Desea eliminar este requisito normativo?');" class="shrink-0">
+                                                <form method="POST" action="{{ route('portal.requisitos.destroy', $req->ID_Requisitos) }}" data-confirm="¿Desea eliminar este requisito normativo?" class="shrink-0">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="p-1 text-slate-400 hover:text-rose-600 rounded transition-colors" title="Eliminar requisito">

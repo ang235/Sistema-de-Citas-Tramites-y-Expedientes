@@ -5,16 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
 
-    {{-- Dark mode script inicial para evitar parpadeo --}}
-    <script>
-        const savedTheme = localStorage.getItem('theme');
-        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-        }
-    </script>
-
     {{-- SEO --}}
     <title>@yield('title', 'Portal Ciudadano') — SETC</title>
     <meta name="description" content="@yield('meta_description', 'Sistema de Expedientes de Trámites y Citas (SETC). Realiza tus trámites de forma digital, rápida y segura.')">
@@ -117,7 +107,7 @@
 
                 {{-- Botón Modo Oscuro --}}
                 <button type="button"
-                        onclick="toggleDarkMode()"
+                        data-toggle-dark-mode
                         class="p-1.5 sm:p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0 flex items-center justify-center"
                         title="Cambiar modo oscuro / claro"
                         aria-label="Alternar tema de color">
@@ -470,40 +460,6 @@
 
     {{-- ═══════════════════════════════════════════════════════ ASISTENTE VIRTUAL IA ══ --}}
     @include('public.partials.chatbot')
-
-    {{-- ═══════════════════════════════════════════════════════ SCRIPTS ═════════ --}}
-    <script>
-        // ── Modo Oscuro Toggle ──────────────────────────────────────────
-        function toggleDarkMode() {
-            if (document.documentElement.classList.contains('dark')) {
-                document.documentElement.classList.remove('dark');
-                localStorage.setItem('theme', 'light');
-            } else {
-                document.documentElement.classList.add('dark');
-                localStorage.setItem('theme', 'dark');
-            }
-        }
-
-        // ── Toggle menú mobile ──────────────────────────────────────────
-        const btnMenu   = document.getElementById('btn-mobile-menu');
-        const mobileNav = document.getElementById('mobile-menu');
-        if (btnMenu && mobileNav) {
-            btnMenu.addEventListener('click', () => {
-                const isOpen = mobileNav.classList.toggle('hidden');
-                btnMenu.setAttribute('aria-expanded', String(!isOpen));
-            });
-        }
-
-        // ── Auto-ocultar flash messages ─────────────────────────────────
-        setTimeout(() => {
-            const flash = document.getElementById('flash-messages');
-            if (flash) {
-                flash.style.transition = 'opacity 400ms ease';
-                flash.style.opacity    = '0';
-                setTimeout(() => flash?.remove(), 400);
-            }
-        }, 5000);
-    </script>
 
     @stack('scripts')
 </body>

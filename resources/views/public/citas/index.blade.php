@@ -91,7 +91,7 @@
                             <span>PDF</span>
                         </a>
 
-                        <form action="{{ route('citas.cancelar', $cita->ID_Citas) }}" method="POST" onsubmit="return confirm('¿Confirmas que deseas cancelar esta cita?');">
+                        <form action="{{ route('citas.cancelar', $cita->ID_Citas) }}" method="POST" data-confirm="¿Confirmas que deseas cancelar esta cita?">
                             @csrf
                             <button type="submit" class="px-3 py-2 rounded-lg text-xs font-semibold text-[#ba1a1a] dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors">
                                 Cancelar

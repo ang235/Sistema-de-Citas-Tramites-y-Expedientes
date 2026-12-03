@@ -293,7 +293,7 @@
                                 <td class="py-3.5 px-4 text-right">
                                     <div class="inline-flex items-center gap-1.5">
                                         @if($cita->Estado_Citas === 'Programada' && $puedeModificar)
-                                            <form action="{{ route('portal.citas.estado', $cita->ID_Citas) }}" method="POST" class="inline" onsubmit="return confirm('¿Marcar como Atendida?');">
+                                            <form action="{{ route('portal.citas.estado', $cita->ID_Citas) }}" method="POST" class="inline" data-confirm="¿Marcar como Atendida?">
                                                 @csrf
                                                 @method('PATCH')
                                                 <input type="hidden" name="estado_citas" value="Atendida">
@@ -302,7 +302,7 @@
                                                 </button>
                                             </form>
 
-                                            <form action="{{ route('portal.citas.estado', $cita->ID_Citas) }}" method="POST" class="inline" onsubmit="return confirm('¿Marcar como No Asistió?');">
+                                            <form action="{{ route('portal.citas.estado', $cita->ID_Citas) }}" method="POST" class="inline" data-confirm="¿Marcar como No Asistió?">
                                                 @csrf
                                                 @method('PATCH')
                                                 <input type="hidden" name="estado_citas" value="No asistió">

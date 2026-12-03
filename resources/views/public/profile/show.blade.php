@@ -224,7 +224,7 @@
                                                 <span>Pase</span>
                                             </a>
                                             @if ($esProgramada)
-                                                <form action="{{ route('citas.cancelar', $cita->ID_Citas) }}" method="POST" onsubmit="return confirm('¿Confirmas que deseas cancelar esta cita?');" class="inline">
+                                                <form action="{{ route('citas.cancelar', $cita->ID_Citas) }}" method="POST" data-confirm="¿Confirmas que deseas cancelar esta cita?" class="inline">
                                                     @csrf
                                                     <button type="submit"
                                                             class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition-colors"

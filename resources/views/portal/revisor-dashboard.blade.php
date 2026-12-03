@@ -263,7 +263,7 @@
                                         <span>Detalles</span>
                                     </button>
 
-                                    <form action="{{ route('portal.citas.estado', $cita->ID_Citas) }}" method="POST" class="inline" onsubmit="return confirm('¿Confirmar que la cita ha sido Atendida?');">
+                                    <form action="{{ route('portal.citas.estado', $cita->ID_Citas) }}" method="POST" class="inline" data-confirm="¿Confirmar que la cita ha sido Atendida?">
                                         @csrf
                                         @method('PATCH')
                                         <input type="hidden" name="estado_citas" value="Atendida">
@@ -385,7 +385,7 @@
                     <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Actualizar Estado Operativo</span>
                         <div class="grid grid-cols-2 gap-2">
-                            <form :action="citaSeleccionada?.estado_url" method="POST" onsubmit="return confirm('¿Confirmar que la cita fue Atendida?');">
+                            <form :action="citaSeleccionada?.estado_url" method="POST" data-confirm="¿Confirmar que la cita fue Atendida?">
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="estado_citas" value="Atendida">
@@ -394,7 +394,7 @@
                                     <span>Marcar Atendida</span>
                                 </button>
                             </form>
-                            <form :action="citaSeleccionada?.estado_url" method="POST" onsubmit="return confirm('¿Marcar que el ciudadano No Asistió?');">
+                            <form :action="citaSeleccionada?.estado_url" method="POST" data-confirm="¿Marcar que el ciudadano No Asistió?">
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="estado_citas" value="No asistió">

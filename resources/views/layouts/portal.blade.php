@@ -10,18 +10,6 @@
     <meta name="description" content="@yield('meta_description', 'Panel operativo interno del Sistema de Expedientes de Trámites y Citas (SETC).')">
     <meta name="robots" content="noindex, nofollow">
 
-    {{-- Detección inmediata de modo oscuro para evitar destello --}}
-    <script>
-        (function() {
-            const savedTheme = localStorage.getItem('theme');
-            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                document.documentElement.classList.add('dark');
-            } else {
-                document.documentElement.classList.remove('dark');
-            }
-        })();
-    </script>
-
     {{-- Fuentes del sistema SETC --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -201,7 +189,7 @@
                     </div>
                 </div>
                 {{-- Botón cerrar sidebar en móvil --}}
-                <button type="button" onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors shrink-0 cursor-pointer" aria-label="Cerrar menú">
+                <button type="button" data-toggle-sidebar class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors shrink-0 cursor-pointer" aria-label="Cerrar menú">
                     <span class="material-symbols-outlined text-xl">close</span>
                 </button>
             </div>
@@ -513,7 +501,7 @@
 
                 {{-- BOTÓN MODO OSCURO / CLARO --}}
                 <button type="button"
-                        onclick="toggleDarkMode()"
+                        data-toggle-dark-mode
                         class="p-1.5 sm:p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0 cursor-pointer flex items-center justify-center"
                         title="Alternar Modo Oscuro / Claro"
                         aria-label="Alternar Modo Oscuro">
@@ -717,54 +705,6 @@
             </main>
         </div>
     </div>
-
-    {{-- ════════════════════════════════════════════════════════ SCRIPTS ═════════ --}}
-    <script>
-        // ── Alternar Modo Oscuro / Claro ───────────────────────────────────────
-        function toggleDarkMode() {
-            if (document.documentElement.classList.contains('dark')) {
-                document.documentElement.classList.remove('dark');
-                localStorage.setItem('theme', 'light');
-            } else {
-                document.documentElement.classList.add('dark');
-                localStorage.setItem('theme', 'dark');
-            }
-        }
-
-        // ── Toggle sidebar mobile ──────────────────────────────────────────────
-        const btnSidebar = document.getElementById('btn-sidebar-toggle');
-        const sidebar    = document.getElementById('sidebar');
-        const overlay    = document.getElementById('sidebar-overlay');
-
-        function toggleSidebar() {
-            if (!sidebar) return;
-            const isClosed = sidebar.classList.contains('-translate-x-full');
-            if (isClosed) {
-                sidebar.classList.remove('-translate-x-full');
-                if (overlay) overlay.classList.remove('hidden');
-            } else {
-                sidebar.classList.add('-translate-x-full');
-                if (overlay) overlay.classList.add('hidden');
-            }
-        }
-
-        if (btnSidebar) {
-            btnSidebar.addEventListener('click', toggleSidebar);
-        }
-        if (overlay) {
-            overlay.addEventListener('click', toggleSidebar);
-        }
-
-        // ── Auto-ocultar flash messages ────────────────────────────────────────
-        setTimeout(() => {
-            const flash = document.getElementById('flash-messages');
-            if (flash) {
-                flash.style.transition = 'opacity 400ms ease';
-                flash.style.opacity    = '0';
-                setTimeout(() => flash?.remove(), 400);
-            }
-        }, 5000);
-    </script>
 
     @stack('scripts')
 </body>

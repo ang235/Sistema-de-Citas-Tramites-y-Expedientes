@@ -63,7 +63,7 @@
                                    maxlength="60"
                                    pattern="[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]+"
                                    title="Solo se permiten letras y espacios, sin números ni símbolos"
-                                   oninput="this.value = this.value.replace(/[^\p{L}\s]/gu, '')"
+                                   data-only-letters
                                    placeholder="Ej. María Elena"
                                    class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b1624] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-[#0051d5] focus:border-transparent transition-all @error('nombres') border-rose-400 ring-1 ring-rose-400 @enderror">
                         </div>
@@ -87,7 +87,7 @@
                                        maxlength="45"
                                        pattern="[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]+"
                                        title="Solo se permiten letras y espacios, sin números ni símbolos"
-                                       oninput="this.value = this.value.replace(/[^\p{L}\s]/gu, '')"
+                                       data-only-letters
                                        placeholder="Ej. Morales"
                                        class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b1624] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-[#0051d5] focus:border-transparent transition-all @error('apellido_paterno') border-rose-400 ring-1 ring-rose-400 @enderror">
                             </div>
@@ -110,7 +110,7 @@
                                        maxlength="45"
                                        pattern="[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]+"
                                        title="Solo se permiten letras y espacios, sin números ni símbolos"
-                                       oninput="this.value = this.value.replace(/[^\p{L}\s]/gu, '')"
+                                       data-only-letters
                                        placeholder="Ej. Castro"
                                        class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b1624] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-[#0051d5] focus:border-transparent transition-all @error('apellido_materno') border-rose-400 ring-1 ring-rose-400 @enderror">
                             </div>

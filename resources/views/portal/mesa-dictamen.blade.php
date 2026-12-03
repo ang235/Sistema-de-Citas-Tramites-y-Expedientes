@@ -94,7 +94,7 @@
         </div>
         <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
             <span class="material-symbols-outlined text-sm text-slate-400">category</span>
-            <select name="id_tipo_tramite" onchange="this.form.submit()" aria-label="Filtrar por tipo de trámite" class="bg-transparent text-xs text-slate-700 dark:text-slate-300 focus:outline-none cursor-pointer">
+            <select name="id_tipo_tramite" data-auto-submit aria-label="Filtrar por tipo de trámite" class="bg-transparent text-xs text-slate-700 dark:text-slate-300 focus:outline-none cursor-pointer">
                 <option value="">Todos los trámites</option>
                 @foreach ($tiposTramite ?? [] as $tipo)
                     <option value="{{ $tipo->ID_Tipo_Tramite }}" @selected((string) request('id_tipo_tramite') === (string) $tipo->ID_Tipo_Tramite)>
