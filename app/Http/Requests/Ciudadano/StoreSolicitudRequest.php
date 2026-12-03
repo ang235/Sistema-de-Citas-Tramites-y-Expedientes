@@ -29,6 +29,44 @@ class StoreSolicitudRequest extends FormRequest
     }
 
     /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'id_version_tramite.required' => 'No se especificó la versión vigente del trámite.',
+            'id_version_tramite.exists' => 'La versión del trámite seleccionada no es válida.',
+            'documentos.*.file' => 'El archivo cargado para :attribute no es un documento válido.',
+            'documentos.*.uploaded' => 'No se pudo cargar el archivo de :attribute. Verifica que no supere el tamaño permitido ni esté dañado.',
+            'documentos.*.mimes' => 'El archivo de :attribute tiene un formato incorrecto. Solo se permiten documentos en formato PDF.',
+            'documentos.*.max' => 'El archivo de :attribute supera el tamaño máximo permitido de 10 MB.',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        $attributes = [
+            'id_version_tramite' => 'versión del trámite',
+            'descripcion' => 'descripción',
+        ];
+
+        $idVersion = (int) $this->input('id_version_tramite');
+        if ($idVersion > 0) {
+            $version = VersionTramite::with('requisitos')->find($idVersion);
+            if ($version) {
+                foreach ($version->requisitos as $req) {
+                    $attributes["documentos.{$req->ID_Requisitos}"] = "«{$req->Nombre}»";
+                }
+            }
+        }
+
+        return $attributes;
+    }
+
+    /**
      * Valida que todos los requisitos marcados como 'Obligatorio' hayan sido subidos.
      */
     public function after(): array
@@ -48,11 +86,12 @@ class StoreSolicitudRequest extends FormRequest
                 $archivos = $this->file('documentos', []);
 
                 foreach ($version->requisitos as $req) {
-                    if ($req->Prioridad === 'Obligatorio') {
+                    $campo = "documentos.{$req->ID_Requisitos}";
+                    if ($req->Prioridad === 'Obligatorio' && ! $validator->errors()->has($campo)) {
                         if (! isset($archivos[$req->ID_Requisitos]) || ! $archivos[$req->ID_Requisitos]->isValid()) {
                             $validator->errors()->add(
-                                "documentos.{$req->ID_Requisitos}",
-                                "El requisito obligatorio '{$req->Nombre}' debe ser adjuntado en formato PDF."
+                                $campo,
+                                "El requisito obligatorio «{$req->Nombre}» debe ser adjuntado en formato PDF."
                             );
                         }
                     }

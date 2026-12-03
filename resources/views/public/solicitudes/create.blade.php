@@ -24,19 +24,9 @@
         </p>
     </div>
 
-    @if ($errors->any())
-        <div class="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-sm">
-            <span class="font-semibold block">Corrige los siguientes campos:</span>
-            <ul class="list-disc list-inside text-xs mt-1 space-y-0.5">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
     @php
         $reqObligatorios = $versionVigente->requisitos->where('Prioridad', 'Obligatorio')->pluck('ID_Requisitos')->values();
+        $erroresIniciales = $errors->all();
     @endphp
 
     {{-- Formulario de Carga del Expediente --}}
@@ -47,8 +37,46 @@
           x-data="{
               obligatorios: {{ json_encode($reqObligatorios) }},
               cargados: {},
-              onFileChange(e, id) {
-                  this.cargados[id] = e.target.files.length > 0;
+              erroresPorCampo: {},
+              erroresModal: {{ json_encode($erroresIniciales) }},
+              mostrarModalErrores: {{ $errors->any() ? 'true' : 'false' }},
+              onFileChange(e, id, nombreReq) {
+                  const file = e.target.files[0];
+                  if (!file) {
+                      this.cargados[id] = false;
+                      delete this.erroresPorCampo[id];
+                      return;
+                  }
+                  const esPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+                  if (!esPdf) {
+                      const msg = `El archivo cargado para «${nombreReq}» tiene un formato incorrecto. Solo se permiten documentos en formato PDF.`;
+                      e.target.value = '';
+                      this.cargados[id] = false;
+                      this.erroresPorCampo[id] = msg;
+                      this.erroresModal = [msg];
+                      this.mostrarModalErrores = true;
+                      return;
+                  }
+                  if (file.size <= 0) {
+                      const msg = `El archivo cargado para «${nombreReq}» está vacío o dañado.`;
+                      e.target.value = '';
+                      this.cargados[id] = false;
+                      this.erroresPorCampo[id] = msg;
+                      this.erroresModal = [msg];
+                      this.mostrarModalErrores = true;
+                      return;
+                  }
+                  if (file.size > 10 * 1024 * 1024) {
+                      const msg = `El archivo cargado para «${nombreReq}» supera el peso máximo permitido de 10 MB.`;
+                      e.target.value = '';
+                      this.cargados[id] = false;
+                      this.erroresPorCampo[id] = msg;
+                      this.erroresModal = [msg];
+                      this.mostrarModalErrores = true;
+                      return;
+                  }
+                  delete this.erroresPorCampo[id];
+                  this.cargados[id] = true;
               },
               get todosObligatoriosListos() {
                   return this.obligatorios.every(id => this.cargados[id]);
@@ -56,6 +84,55 @@
           }">
         @csrf
         <input type="hidden" name="id_version_tramite" value="{{ $versionVigente->ID_Version_Tramite }}">
+
+        {{-- Ventana emergente de validación de datos/archivos --}}
+        <div x-show="mostrarModalErrores"
+             x-cloak
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="modal-errores-titulo">
+            <div @click.outside="mostrarModalErrores = false"
+                 class="w-full max-w-md bg-white dark:bg-[#0e1c2e] rounded-2xl border border-rose-200 dark:border-rose-800 shadow-2xl overflow-hidden">
+                <div class="px-5 py-4 bg-rose-50 dark:bg-rose-950/60 border-b border-rose-200 dark:border-rose-800 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 text-rose-800 dark:text-rose-200">
+                        <span class="material-symbols-outlined text-rose-600 dark:text-rose-400 text-xl">error</span>
+                        <h3 id="modal-errores-titulo" class="font-bold text-sm">Por favor corrige los siguientes datos:</h3>
+                    </div>
+                    <button type="button" @click="mostrarModalErrores = false" class="text-rose-500 hover:text-rose-700 dark:hover:text-rose-300 cursor-pointer">
+                        <span class="material-symbols-outlined text-lg">close</span>
+                    </button>
+                </div>
+                <div class="p-5 space-y-4">
+                    <ul class="list-disc list-inside text-xs text-rose-800 dark:text-rose-200 space-y-1.5">
+                        <template x-for="(err, idx) in erroresModal" :key="idx">
+                            <li x-text="err"></li>
+                        </template>
+                    </ul>
+                    <div class="flex justify-end pt-1">
+                        <button type="button"
+                                @click="mostrarModalErrores = false"
+                                class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors cursor-pointer">
+                            Entendido
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if ($errors->any())
+            <div class="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-sm flex items-start gap-3">
+                <span class="material-symbols-outlined text-rose-600 dark:text-rose-400 text-lg shrink-0 mt-0.5">error</span>
+                <div>
+                    <span class="font-semibold block">Por favor corrige los siguientes datos:</span>
+                    <ul class="list-disc list-inside text-xs mt-1 space-y-0.5">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        @endif
 
         {{-- Carga de Recaudos Normativos --}}
         <div class="bg-white dark:bg-[#0e1c2e] p-6 sm:p-8 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-6">
@@ -100,9 +177,13 @@
                             <input type="file"
                                    name="documentos[{{ $req->ID_Requisitos }}]"
                                    accept=".pdf,application/pdf"
-                                   @change="onFileChange($event, {{ $req->ID_Requisitos }})"
+                                   @change="onFileChange($event, {{ $req->ID_Requisitos }}, {{ json_encode($req->Nombre) }})"
                                    @if($req->Prioridad === 'Obligatorio') required @endif
                                    class="w-full text-xs text-slate-500 dark:text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#eff4ff] dark:file:bg-slate-700 file:text-[#0051d5] dark:file:text-blue-300 hover:file:bg-[#dce9ff] dark:hover:file:bg-slate-600 cursor-pointer">
+                            @error("documentos.{$req->ID_Requisitos}")
+                                <p class="text-xs text-rose-600 dark:text-rose-400 font-medium mt-1.5">{{ $message }}</p>
+                            @enderror
+                            <p x-show="erroresPorCampo[{{ $req->ID_Requisitos }}]" x-text="erroresPorCampo[{{ $req->ID_Requisitos }}]" x-cloak class="text-xs text-rose-600 dark:text-rose-400 font-medium mt-1.5"></p>
                         </div>
                     </div>
                 @empty

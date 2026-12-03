@@ -64,7 +64,84 @@
 @endsection
 
 @section('content')
-<div class="max-w-7xl mx-auto px-6 lg:px-12 py-8 w-full space-y-8">
+<div class="max-w-7xl mx-auto px-6 lg:px-12 py-8 w-full space-y-8"
+     x-data="{
+         erroresModal: {{ json_encode($errors->all()) }},
+         mostrarModalErrores: {{ $errors->any() ? 'true' : 'false' }},
+         validarArchivoSubsanacion(e) {
+             const file = e.target.files[0];
+             if (!file) return;
+             const ext = file.name.split('.').pop().toLowerCase();
+             const validExts = ['pdf', 'png', 'jpg', 'jpeg'];
+             const validMimes = ['application/pdf', 'image/png', 'image/jpeg'];
+             if (!validExts.includes(ext) && !validMimes.includes(file.type)) {
+                 e.target.value = '';
+                 this.erroresModal = ['El archivo adjunto tiene un formato incorrecto. Solo se permiten archivos PDF, JPG, JPEG o PNG.'];
+                 this.mostrarModalErrores = true;
+                 return;
+             }
+             if (file.size <= 0) {
+                 e.target.value = '';
+                 this.erroresModal = ['El archivo adjunto está vacío o dañado.'];
+                 this.mostrarModalErrores = true;
+                 return;
+             }
+             if (file.size > 10 * 1024 * 1024) {
+                 e.target.value = '';
+                 this.erroresModal = ['El archivo adjunto supera el tamaño máximo permitido de 10 MB.'];
+                 this.mostrarModalErrores = true;
+             }
+         }
+     }">
+
+    {{-- Ventana emergente de errores de validación --}}
+    <div x-show="mostrarModalErrores"
+         x-cloak
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="modal-exp-errores-titulo">
+        <div @click.outside="mostrarModalErrores = false"
+             class="w-full max-w-md bg-white dark:bg-[#0e1c2e] rounded-2xl border border-rose-200 dark:border-rose-800 shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 bg-rose-50 dark:bg-rose-950/60 border-b border-rose-200 dark:border-rose-800 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-rose-800 dark:text-rose-200">
+                    <span class="material-symbols-outlined text-rose-600 dark:text-rose-400 text-xl">error</span>
+                    <h3 id="modal-exp-errores-titulo" class="font-bold text-sm">Por favor corrige los siguientes datos:</h3>
+                </div>
+                <button type="button" @click="mostrarModalErrores = false" class="text-rose-500 hover:text-rose-700 dark:hover:text-rose-300 cursor-pointer">
+                    <span class="material-symbols-outlined text-lg">close</span>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <ul class="list-disc list-inside text-xs text-rose-800 dark:text-rose-200 space-y-1.5">
+                    <template x-for="(err, idx) in erroresModal" :key="idx">
+                        <li x-text="err"></li>
+                    </template>
+                </ul>
+                <div class="flex justify-end pt-1">
+                    <button type="button"
+                            @click="mostrarModalErrores = false"
+                            class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors cursor-pointer">
+                        Entendido
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if ($errors->any())
+        <div class="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-sm flex items-start gap-3">
+            <span class="material-symbols-outlined text-rose-600 dark:text-rose-400 text-lg shrink-0 mt-0.5">error</span>
+            <div>
+                <span class="font-semibold block">Por favor corrige los siguientes datos:</span>
+                <ul class="list-disc list-inside text-xs mt-1 space-y-0.5">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
+    @endif
 
     {{-- ══════════════════════════════════════════ TOP STRIP ══ --}}
     <div class="flex flex-wrap items-center justify-between gap-4">
@@ -497,6 +574,7 @@
                                     <input type="file"
                                            name="archivo"
                                            accept=".pdf,.png,.jpg,.jpeg"
+                                           @change="validarArchivoSubsanacion($event)"
                                            class="text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#eff4ff] file:text-[#0051d5] hover:file:bg-[#dce9ff]">
                                 </div>
                                 <button type="submit" :disabled="enviando" class="px-4 py-2 bg-[#001229] hover:bg-[#0f2744] disabled:opacity-50 text-white rounded-lg text-xs font-semibold transition-colors shrink-0 flex items-center gap-1.5 shadow-xs cursor-pointer">
