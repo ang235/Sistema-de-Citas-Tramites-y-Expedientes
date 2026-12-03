@@ -158,12 +158,26 @@
                 'versiones_count' => $d->versionesDoc->count(),
             ];
         })->values();
+        $docQueryIdEval = request()->query('documento');
+        $initialDocIndexEval = 0;
+        $docsValuesEval = $solicitud->documentos->values();
+        if ($docQueryIdEval) {
+            $foundIdxEval = $docsValuesEval->search(fn ($d) => (string) $d->ID_Documento === (string) $docQueryIdEval);
+            if ($foundIdxEval !== false) {
+                $initialDocIndexEval = $foundIdxEval;
+            }
+        } else {
+            $subIdxEval = $docsValuesEval->search(fn ($d) => $d->Estado_Doc === 'Subsanado');
+            if ($subIdxEval !== false) {
+                $initialDocIndexEval = $subIdxEval;
+            }
+        }
     @endphp
 
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start"
          x-data="{
              docs: {{ json_encode($docsData) }},
-             activeIndex: 0,
+             activeIndex: {{ $initialDocIndexEval }},
              currentIframeUrl: '',
              get activeDoc() { return this.docs[this.activeIndex] || null; },
              selectDoc(idx) {
@@ -182,7 +196,7 @@
         <div class="xl:col-span-7 flex flex-col gap-space-md">
 
             {{-- VISOR INTERACTIVO DE DOCUMENTOS --}}
-            <div class="p-5 bg-white dark:bg-[#111f33] rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col gap-4">
+            <div id="visor-recaudos" class="p-5 bg-white dark:bg-[#111f33] rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col gap-4">
                 {{-- Selector de pestañas de recaudos --}}
                 <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/60 p-2 rounded-xl">
                     <div class="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 sm:pb-0">
@@ -453,10 +467,22 @@
                                                     {{ $resp->Mensaje_Respuesta }}
                                                 </p>
                                                 @if($resp->versionDoc)
-                                                    <div class="flex items-center gap-2 pt-1 text-[11px]">
+                                                    @php
+                                                        $targetDocIdx = $docsValuesEval->search(fn ($d) => (int) $d->ID_Documento === (int) $resp->versionDoc->ID_Documento);
+                                                        $targetVerUrl = route('portal.documentos.archivo', $resp->versionDoc->ID_Documento) . '?version_id=' . $resp->versionDoc->ID_Version_Doc;
+                                                    @endphp
+                                                    <div class="flex flex-wrap items-center gap-2 pt-1 text-[11px]">
                                                         <span class="material-symbols-outlined text-sm text-[#0051d5]">attach_file</span>
                                                         <span class="text-slate-600 dark:text-slate-400">Archivo subsanado adjunto:</span>
                                                         <span class="font-semibold text-[#0051d5] dark:text-blue-400">{{ $resp->versionDoc->Nombre_Original }}</span>
+                                                        @if($targetDocIdx !== false)
+                                                            <button type="button"
+                                                                    @click="selectDoc({{ $targetDocIdx }}); setVersion('{{ $targetVerUrl }}'); document.getElementById('visor-recaudos')?.scrollIntoView({ behavior: 'smooth' });"
+                                                                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-[#0051d5] font-semibold border border-blue-200 transition-colors cursor-pointer">
+                                                                <span class="material-symbols-outlined text-xs">visibility</span>
+                                                                <span>Ver documento subsanado</span>
+                                                            </button>
+                                                        @endif
                                                     </div>
                                                 @endif
                                             </div>

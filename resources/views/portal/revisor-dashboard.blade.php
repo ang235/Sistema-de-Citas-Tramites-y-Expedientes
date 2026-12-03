@@ -498,10 +498,16 @@
                                 </span>
                             </td>
                             <td class="py-3.5 px-4 text-right">
-                                <a href="{{ route('portal.mesa-dictamen', ['expediente' => $sol->ID_Solicitud]) }}"
-                                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#001229] hover:bg-[#0f2744] dark:bg-blue-600 dark:hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-colors">
-                                    <span class="material-symbols-outlined text-sm">fact_check</span>
-                                    <span>Calificar Recaudos</span>
+                                @php
+                                    $docSubsanado = $sol->documentos->firstWhere('Estado_Doc', 'Subsanado');
+                                    $linkRevision = $docSubsanado
+                                        ? route('portal.mesa-dictamen', ['expediente' => $sol->ID_Solicitud, 'documento' => $docSubsanado->ID_Documento]) . '#visor-recaudos'
+                                        : route('portal.mesa-dictamen', ['expediente' => $sol->ID_Solicitud]);
+                                @endphp
+                                <a href="{{ $linkRevision }}"
+                                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg {{ $docSubsanado ? 'bg-[#0051d5] hover:bg-[#0041ab]' : 'bg-[#001229] hover:bg-[#0f2744] dark:bg-blue-600 dark:hover:bg-blue-700' }} text-white text-xs font-semibold shadow-xs transition-colors">
+                                    <span class="material-symbols-outlined text-sm">{{ $docSubsanado ? 'published_with_changes' : 'fact_check' }}</span>
+                                    <span>{{ $docSubsanado ? 'Revisar Subsanación' : 'Calificar Recaudos' }}</span>
                                 </a>
                             </td>
                         </tr>

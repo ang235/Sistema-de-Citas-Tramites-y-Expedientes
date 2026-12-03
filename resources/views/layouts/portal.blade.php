@@ -581,18 +581,25 @@
                                     } elseif ($u->esRevisor()) {
                                         $misAsignaciones = \App\Models\AsignacionRevisor::where('ID_Revisor', $u->ID_Usuarios)
                                             ->where('Estado_Asignacion', 'Activo')
-                                            ->with('solicitud.folio')
+                                            ->with(['solicitud.folio', 'solicitud.documentos'])
                                             ->latest('ID_Asignacion')
                                             ->take(4)
                                             ->get()
-                                            ->map(fn($a) => [
-                                                'icon' => 'assignment_turned_in',
-                                                'color' => 'bg-blue-50 dark:bg-blue-950/60 text-[#0051d5] dark:text-blue-300',
-                                                'title' => 'Expediente Asignado a tu Mesa',
-                                                'desc' => 'Folio: ' . ($a->solicitud?->folio?->Codigo_Folio ?? ('EXP-' . $a->ID_Solicitud)),
-                                                'time' => $a->created_at ? $a->created_at->diffForHumans() : 'Reciente',
-                                                'link' => route('portal.mesa-dictamen'),
-                                            ]);
+                                            ->map(function ($a) {
+                                                $docSub = $a->solicitud?->documentos?->firstWhere('Estado_Doc', 'Subsanado');
+                                                $link = $docSub
+                                                    ? route('portal.mesa-dictamen', ['expediente' => $a->ID_Solicitud, 'documento' => $docSub->ID_Documento]) . '#visor-recaudos'
+                                                    : route('portal.mesa-dictamen', ['expediente' => $a->ID_Solicitud]);
+
+                                                return [
+                                                    'icon' => $docSub ? 'published_with_changes' : 'assignment_turned_in',
+                                                    'color' => 'bg-blue-50 dark:bg-blue-950/60 text-[#0051d5] dark:text-blue-300',
+                                                    'title' => $docSub ? 'Subsanación por Revisar' : 'Expediente Asignado a tu Mesa',
+                                                    'desc' => 'Folio: ' . ($a->solicitud?->folio?->Codigo_Folio ?? ('EXP-' . $a->ID_Solicitud)),
+                                                    'time' => $a->created_at ? $a->created_at->diffForHumans() : 'Reciente',
+                                                    'link' => $link,
+                                                ];
+                                            });
                                         $notificaciones = $misAsignaciones;
                                     }
                                 }

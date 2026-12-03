@@ -132,8 +132,16 @@
                 @php
                     $folio = $sol->folio?->Codigo_Folio ?? 'EXP-' . $sol->ID_Solicitud;
                     $isSelected = $solicitudSeleccionada && $solicitudSeleccionada->ID_Solicitud === $sol->ID_Solicitud;
+                    $docSubsanadoCola = $sol->documentos->firstWhere('Estado_Doc', 'Subsanado');
+                    $colaParams = array_merge(request()->query(), ['expediente' => $sol->ID_Solicitud]);
+                    if ($docSubsanadoCola) {
+                        $colaParams['documento'] = $docSubsanadoCola->ID_Documento;
+                    } else {
+                        unset($colaParams['documento']);
+                    }
+                    $colaUrl = route('portal.mesa-dictamen', $colaParams) . ($docSubsanadoCola ? '#visor-recaudos' : '');
                 @endphp
-                <a href="{{ route('portal.mesa-dictamen', array_merge(request()->query(), ['expediente' => $sol->ID_Solicitud])) }}"
+                <a href="{{ $colaUrl }}"
                    class="p-4 rounded-xl border transition-all cursor-pointer relative overflow-hidden flex flex-col gap-2.5 group {{ $isSelected ? 'bg-blue-50/70 dark:bg-blue-950/40 border-[#0051d5] shadow-sm' : 'bg-white dark:bg-[#111f33] border-slate-200/80 dark:border-slate-800 hover:border-slate-300 shadow-xs' }}">
                     <div class="absolute left-0 top-0 bottom-0 w-1.5 {{ $isSelected ? 'bg-[#0051d5]' : ($sol->Estado_Solicitud === 'Observado' ? 'bg-amber-500' : ($sol->Estado_Solicitud === 'Aprobado' ? 'bg-emerald-500' : 'bg-slate-400')) }}"></div>
                     <div class="flex items-start justify-between gap-2 pl-1">
@@ -193,8 +201,15 @@
                         Correo: {{ $solicitudSeleccionada->solicitante?->Email ?? 'N/A' }} • Fecha de ingreso: {{ $solicitudSeleccionada->Fecha_Creacion_Solicitud ? $solicitudSeleccionada->Fecha_Creacion_Solicitud->format('d/m/Y H:i') : ($solicitudSeleccionada->created_at ? $solicitudSeleccionada->created_at->format('d/m/Y H:i') : '--') }}
                     </p>
                 </div>
+                @php
+                    $docSubsanadoHeader = $solicitudSeleccionada->documentos->firstWhere('Estado_Doc', 'Subsanado');
+                    $evaluarRouteParams = ['idSolicitud' => $solicitudSeleccionada->ID_Solicitud];
+                    if ($docSubsanadoHeader) {
+                        $evaluarRouteParams['documento'] = $docSubsanadoHeader->ID_Documento;
+                    }
+                @endphp
                 <div class="flex items-center gap-2 shrink-0">
-                    <a href="{{ route('portal.expedientes.evaluar', $solicitudSeleccionada->ID_Solicitud) }}"
+                    <a href="{{ route('portal.expedientes.evaluar', $evaluarRouteParams) . ($docSubsanadoHeader ? '#visor-recaudos' : '') }}"
                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0051d5] hover:bg-[#0041ab] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer">
                         <span class="material-symbols-outlined text-base">fullscreen</span>
                         <span>Consola Completa y Versiones</span>
@@ -203,8 +218,24 @@
             </div>
 
             {{-- RECAUDOS Y DOCUMENTOS DEL EXPEDIENTE CON VISOR INTEGRADO --}}
-            <div class="p-5 bg-white dark:bg-[#111f33] rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col gap-4"
-                 x-data="{ activeDocIndex: 0, currentDocUrl: '' }">
+            @php
+                $docQueryIdMesa = request()->query('documento');
+                $initialDocIndexMesa = 0;
+                if ($docQueryIdMesa) {
+                    $foundIdx = $solicitudSeleccionada->documentos->values()->search(fn ($d) => (string) $d->ID_Documento === (string) $docQueryIdMesa);
+                    if ($foundIdx !== false) {
+                        $initialDocIndexMesa = $foundIdx;
+                    }
+                } elseif ($docSubsanadoHeader) {
+                    $subIdx = $solicitudSeleccionada->documentos->values()->search(fn ($d) => $d->Estado_Doc === 'Subsanado');
+                    if ($subIdx !== false) {
+                        $initialDocIndexMesa = $subIdx;
+                    }
+                }
+            @endphp
+            <div id="visor-recaudos"
+                 class="p-5 bg-white dark:bg-[#111f33] rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col gap-4"
+                 x-data="{ activeDocIndex: {{ $initialDocIndexMesa }}, currentDocUrl: '' }">
                 <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                     <div class="flex items-center gap-2">
                         <span class="material-symbols-outlined text-blue-600 text-lg">attachment</span>
@@ -417,10 +448,15 @@
                                                     {{ $resp->Mensaje_Respuesta }}
                                                 </p>
                                                 @if($resp->versionDoc)
-                                                    <div class="flex items-center gap-2 pt-1 text-[11px]">
+                                                    <div class="flex flex-wrap items-center gap-2 pt-1 text-[11px]">
                                                         <span class="material-symbols-outlined text-sm text-[#0051d5]">attach_file</span>
                                                         <span class="text-slate-600 dark:text-slate-400">Archivo subsanado adjunto:</span>
                                                         <span class="font-semibold text-[#0051d5] dark:text-blue-400">{{ $resp->versionDoc->Nombre_Original }}</span>
+                                                        <a href="{{ route('portal.mesa-dictamen', ['expediente' => $solicitudSeleccionada->ID_Solicitud, 'documento' => $resp->versionDoc->ID_Documento]) }}#visor-recaudos"
+                                                           class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-[#0051d5] font-semibold border border-blue-200 transition-colors">
+                                                            <span class="material-symbols-outlined text-xs">visibility</span>
+                                                            <span>Ir al documento subsanado</span>
+                                                        </a>
                                                     </div>
                                                 @endif
                                             </div>
