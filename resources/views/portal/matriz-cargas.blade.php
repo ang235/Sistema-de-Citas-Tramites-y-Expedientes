@@ -148,9 +148,8 @@
             </div>
             <select name="nivel" onchange="this.form.submit()"
                     class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600/20 cursor-pointer bg-white">
-                <option value="Todos los niveles" {{ request('nivel') === 'Todos los niveles' ? 'selected' : '' }}>Todos los niveles</option>
+                <option value="Todos los niveles" {{ request('nivel') === 'Todos los niveles' ? 'selected' : '' }}>Todos los revisores</option>
                 <option value="Revisor" {{ request('nivel') === 'Revisor' ? 'selected' : '' }}>Revisor Técnico</option>
-                <option value="Supervisor" {{ request('nivel') === 'Supervisor' ? 'selected' : '' }}>Supervisor</option>
             </select>
             @if(request('buscar') || request('nivel'))
                 <a href="{{ route('portal.matriz-cargas') }}" class="text-xs text-slate-400 hover:text-slate-600">Limpiar</a>

@@ -38,6 +38,20 @@ class ResolucionController extends Controller
             return back()->with('error', 'El expediente ya cuenta con resolución formal emitida y no puede ser modificado.');
         }
 
+        if ($user->esSupervisor() && ! $user->esAdministrador()) {
+            if (! in_array($solicitud->Estado_Solicitud, ['Aprobado', 'Rechazado'], true)) {
+                return back()->with('error', 'El supervisor no puede aprobar o resolver un expediente sin un dictamen técnico previo emitido por el revisor.');
+            }
+
+            $tipoSolicitado = $request->validated('tipo_resolucion');
+            if ($solicitud->Estado_Solicitud === 'Aprobado' && $tipoSolicitado !== 'Favorable') {
+                return back()->with('error', 'Un expediente dictaminado como Aprobado únicamente puede formalizarse con resolución Favorable.');
+            }
+            if ($solicitud->Estado_Solicitud === 'Rechazado' && $tipoSolicitado === 'Favorable') {
+                return back()->with('error', 'El supervisor no puede emitir una resolución Favorable sobre un expediente rechazado por el revisor.');
+            }
+        }
+
         DB::transaction(function () use ($request, $solicitud, $idSupervisor): void {
             $tipoResolucion = $request->validated('tipo_resolucion');
             $comentarios = $request->validated('comentarios');

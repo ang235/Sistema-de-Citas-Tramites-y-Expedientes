@@ -200,7 +200,8 @@ class MesaDictamenController extends Controller
         $tieneResolucion = $solicitud->resoluciones->isNotEmpty();
         $esConcluido = $tieneResolucion;
         $esRevisorPuro = $usuario->esRevisor() && ! $usuario->esSupervisor() && ! $usuario->esAdministrador();
-        $esSoloLectura = $request->boolean('readonly') || $tieneResolucion || ($esRevisorPuro && ! $asignacionPropia);
+        $esSupervisorSoloFormalizacion = $usuario->esSupervisor() && ! $usuario->esRevisor() && ! $usuario->esAdministrador();
+        $esSoloLectura = $request->boolean('readonly') || $tieneResolucion || ($esRevisorPuro && ! $asignacionPropia) || $esSupervisorSoloFormalizacion;
 
         // Si es revisor y no es supervisor ni admin, verificar asignación obligatoria previa por el supervisor
         // O si ya fue concluido / visto en modo auditoría o solo lectura
@@ -214,7 +215,7 @@ class MesaDictamenController extends Controller
             $asignacionActiva = $solicitud->asignaciones->filter(fn ($a) => in_array($a->Estado_Asignacion, ['Activo', null]))->last()
                 ?? $solicitud->asignaciones->last();
 
-            if (! $asignacionActiva) {
+            if (! $asignacionActiva && $usuario->esAdministrador()) {
                 $asignacionActiva = AsignacionRevisor::firstOrCreate(
                     [
                         'ID_Solicitud' => $solicitud->ID_Solicitud,
@@ -233,6 +234,7 @@ class MesaDictamenController extends Controller
             'asignacionActiva' => $asignacionActiva,
             'tieneResolucion' => $tieneResolucion,
             'esSoloLectura' => $esSoloLectura,
+            'esSupervisorSoloFormalizacion' => $esSupervisorSoloFormalizacion,
             'esConcluido' => $esConcluido,
         ]);
     }
@@ -261,6 +263,10 @@ class MesaDictamenController extends Controller
 
         /** @var Usuario $usuario */
         $usuario = Auth::user();
+        if ($usuario->esSupervisor() && ! $usuario->esRevisor() && ! $usuario->esAdministrador()) {
+            abort(403, 'El supervisor no puede calificar documentos; únicamente realiza la formalización final del expediente.');
+        }
+
         if ($usuario->esRevisor() && ! $usuario->esSupervisor() && ! $usuario->esAdministrador()) {
             $asignado = AsignacionRevisor::where('ID_Solicitud', $documento->ID_Solicitud)
                 ->where('ID_Revisor', $usuario->ID_Usuarios)
@@ -308,6 +314,10 @@ class MesaDictamenController extends Controller
 
         /** @var Usuario $usuario */
         $usuario = Auth::user();
+        if ($usuario->esSupervisor() && ! $usuario->esRevisor() && ! $usuario->esAdministrador()) {
+            abort(403, 'El supervisor no puede calificar documentos; únicamente realiza la formalización final del expediente.');
+        }
+
         if ($usuario->esRevisor() && ! $usuario->esSupervisor() && ! $usuario->esAdministrador()) {
             if ($asignacion->ID_Revisor !== $usuario->ID_Usuarios || ! in_array($asignacion->Estado_Asignacion, ['Activo', null])) {
                 abort(403, 'No tiene autorización para dictaminar sobre esta asignación.');

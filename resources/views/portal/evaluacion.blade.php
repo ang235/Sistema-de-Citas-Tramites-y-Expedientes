@@ -519,21 +519,35 @@
             @endif
 
             {{-- CONSOLA DE DICTAMEN / RESOLUCION --}}
+            @php
+                $soloFormalizacionSupervisor = $esSupervisorSoloFormalizacion ?? false;
+                $tabInicialEval = $soloFormalizacionSupervisor
+                    ? 'resolucion'
+                    : (in_array($solicitud->Estado_Solicitud, ['En_Revision', 'Observado']) || $solicitud->documentos->where('Estado_Doc', 'Subsanado')->isNotEmpty() || !($asignacionActiva && $asignacionActiva->revisiones->where('Resultado', 'Aprobado')->isNotEmpty()) ? 'dictamen' : 'resolucion');
+            @endphp
             <div class="bg-white dark:bg-[#111f33] p-5 lg:p-6 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col gap-5"
                  x-data="{
-                     activeTab: '{{ in_array($solicitud->Estado_Solicitud, ['En_Revision', 'Observado']) || $solicitud->documentos->where('Estado_Doc', 'Subsanado')->isNotEmpty() || !($asignacionActiva && $asignacionActiva->revisiones->where('Resultado', 'Aprobado')->isNotEmpty()) ? 'dictamen' : 'resolucion' }}',
+                     activeTab: '{{ $tabInicialEval }}',
                      decision: 'Aprobado'
                  }">
                 <div class="border-b border-slate-100 dark:border-slate-800 pb-3">
                     <h2 class="text-base font-bold text-[#001229] dark:text-white">
-                        @if ($esSoloLectura ?? false)
+                        @if ($tieneResolucion ?? $solicitud->resoluciones->isNotEmpty())
+                            Registro Inmutable del Dictamen
+                        @elseif ($soloFormalizacionSupervisor)
+                            Formalización Final del Expediente
+                        @elseif ($esSoloLectura ?? false)
                             Registro Inmutable del Dictamen
                         @else
                             Consola de Pronunciamiento
                         @endif
                     </h2>
                     <p class="text-xs text-slate-500 mt-0.5">
-                        @if ($esSoloLectura ?? false)
+                        @if ($tieneResolucion ?? $solicitud->resoluciones->isNotEmpty())
+                            El expediente esta cerrado. Se muestra el historial oficial de dictamenes y resoluciones.
+                        @elseif ($soloFormalizacionSupervisor)
+                            El supervisor únicamente realiza la formalización final con base en el dictamen técnico emitido por el revisor.
+                        @elseif ($esSoloLectura ?? false)
                             El expediente esta cerrado. Se muestra el historial oficial de dictamenes y resoluciones.
                         @else
                             El dictamen suscrito emitira la cedula vinculante con sello institucional.
@@ -616,67 +630,96 @@
                     @endforeach
 
                     @if (auth()->check() && (auth()->user()->esSupervisor() || auth()->user()->esAdministrador()))
-                        {{-- Pestañas para Supervisor / Administrador --}}
-                        <div class="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
-                            <button type="button"
-                                    @click="activeTab = 'dictamen'"
-                                    :class="activeTab === 'dictamen' ? 'bg-white dark:bg-slate-700 text-[#0051d5] dark:text-blue-400 font-bold shadow-xs' : 'text-slate-600 dark:text-slate-400'"
-                                    class="flex-1 py-1.5 px-3 rounded-md text-xs transition-all cursor-pointer text-center">
-                                Dictamen Técnico
-                            </button>
-                            <button type="button"
-                                    @click="activeTab = 'resolucion'"
-                                    :class="activeTab === 'resolucion' ? 'bg-white dark:bg-slate-700 text-[#0051d5] dark:text-blue-400 font-bold shadow-xs' : 'text-slate-600 dark:text-slate-400'"
-                                    class="flex-1 py-1.5 px-3 rounded-md text-xs transition-all cursor-pointer text-center">
-                                Resolución Final
-                            </button>
-                        </div>
+                        @if(!$soloFormalizacionSupervisor)
+                            {{-- Pestañas para Administrador / usuario con rol dual --}}
+                            <div class="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
+                                <button type="button"
+                                        @click="activeTab = 'dictamen'"
+                                        :class="activeTab === 'dictamen' ? 'bg-white dark:bg-slate-700 text-[#0051d5] dark:text-blue-400 font-bold shadow-xs' : 'text-slate-600 dark:text-slate-400'"
+                                        class="flex-1 py-1.5 px-3 rounded-md text-xs transition-all cursor-pointer text-center">
+                                    Dictamen Técnico
+                                </button>
+                                <button type="button"
+                                        @click="activeTab = 'resolucion'"
+                                        :class="activeTab === 'resolucion' ? 'bg-white dark:bg-slate-700 text-[#0051d5] dark:text-blue-400 font-bold shadow-xs' : 'text-slate-600 dark:text-slate-400'"
+                                        class="flex-1 py-1.5 px-3 rounded-md text-xs transition-all cursor-pointer text-center">
+                                    Resolución Final
+                                </button>
+                            </div>
+                        @endif
 
                         {{-- Panel Resolución Final --}}
                         <div x-show="activeTab === 'resolucion'" class="space-y-4" x-cloak>
-                            <form action="{{ route('portal.resoluciones.store', $solicitud->ID_Solicitud) }}" method="POST" class="space-y-4">
-                                @csrf
-                                <div class="p-3 bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-xl space-y-1">
-                                    <span class="font-bold text-xs text-[#001229] dark:text-white flex items-center gap-1.5">
-                                        <span class="material-symbols-outlined text-[#0051d5] text-base">gavel</span>
-                                        Emisión de Resolución Oficial
-                                    </span>
-                                    <p class="text-[11px] text-slate-600 dark:text-slate-400">
-                                        Como autoridad resolutiva, usted suscribe el acto administrativo que concluye formalmente el expediente ciudadano.
+                            @if($soloFormalizacionSupervisor && !in_array($solicitud->Estado_Solicitud, ['Aprobado', 'Rechazado'], true))
+                                <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 space-y-1.5">
+                                    <div class="flex items-center gap-2 font-bold">
+                                        <span class="material-symbols-outlined text-amber-600 text-lg">hourglass_top</span>
+                                        <span>Pendiente de dictamen técnico del revisor</span>
+                                    </div>
+                                    <p class="text-[11px] text-amber-800 dark:text-amber-300">
+                                        El supervisor no puede aprobar ni dictaminar recaudos. La formalización final se habilitará únicamente cuando el revisor técnico emita su dictamen.
                                     </p>
                                 </div>
+                            @else
+                                <form action="{{ route('portal.resoluciones.store', $solicitud->ID_Solicitud) }}" method="POST" class="space-y-4">
+                                    @csrf
+                                    <div class="p-3 bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-xl space-y-1">
+                                        <span class="font-bold text-xs text-[#001229] dark:text-white flex items-center gap-1.5">
+                                            <span class="material-symbols-outlined text-[#0051d5] text-base">gavel</span>
+                                            Formalización de Resolución Oficial
+                                        </span>
+                                        <p class="text-[11px] text-slate-600 dark:text-slate-400">
+                                            Como autoridad resolutiva, usted formaliza el acto administrativo final que concluye el expediente conforme al dictamen técnico.
+                                        </p>
+                                    </div>
 
-                                <div>
-                                    <label for="tipo_resolucion" class="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">
-                                        Sentido de la Resolución <span class="text-rose-500">*</span>
-                                    </label>
-                                    <select name="tipo_resolucion" id="tipo_resolucion" required
-                                            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#0051d5]">
-                                        <option value="Favorable">Favorable (Aprobación Definitiva del Trámite)</option>
-                                        <option value="Desfavorable">Desfavorable (Denegatoria)</option>
-                                        <option value="Inadmisible">Inadmisible / Archivo</option>
-                                        <option value="Cancelada">Cancelada por el Administrado</option>
-                                    </select>
-                                </div>
+                                    <div>
+                                        <label for="tipo_resolucion" class="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">
+                                            Sentido de la Resolución <span class="text-rose-500">*</span>
+                                        </label>
+                                        @if($soloFormalizacionSupervisor && $solicitud->Estado_Solicitud === 'Aprobado')
+                                            <input type="hidden" name="tipo_resolucion" value="Favorable">
+                                            <div class="px-3.5 py-2.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-900 text-xs font-semibold">
+                                                Favorable (Formalización del dictamen técnico aprobado)
+                                            </div>
+                                        @elseif($soloFormalizacionSupervisor && $solicitud->Estado_Solicitud === 'Rechazado')
+                                            <select name="tipo_resolucion" id="tipo_resolucion" required
+                                                    class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#0051d5]">
+                                                <option value="Desfavorable">Desfavorable (Formalización de rechazo)</option>
+                                                <option value="Inadmisible">Inadmisible / Archivo</option>
+                                                <option value="Cancelada">Cancelada por el Administrado</option>
+                                            </select>
+                                        @else
+                                            <select name="tipo_resolucion" id="tipo_resolucion" required
+                                                    class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#0051d5]">
+                                                <option value="Favorable">Favorable (Aprobación Definitiva del Trámite)</option>
+                                                <option value="Desfavorable">Desfavorable (Denegatoria)</option>
+                                                <option value="Inadmisible">Inadmisible / Archivo</option>
+                                                <option value="Cancelada">Cancelada por el Administrado</option>
+                                            </select>
+                                        @endif
+                                    </div>
 
-                                <div>
-                                    <label for="comentarios" class="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">
-                                        Fundamentación y Motivación Jurídica
-                                    </label>
-                                    <textarea name="comentarios" id="comentarios" rows="3"
-                                              placeholder="Indique los antecedentes técnicos de la revisión y la motivación jurídica de la resolución..."
-                                              class="w-full p-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#0051d5]"></textarea>
-                                </div>
+                                    <div>
+                                        <label for="comentarios" class="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">
+                                            Fundamentación y Motivación Jurídica
+                                        </label>
+                                        <textarea name="comentarios" id="comentarios" rows="3"
+                                                  placeholder="Indique los antecedentes técnicos de la revisión y la motivación jurídica de la resolución..."
+                                                  class="w-full p-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#0051d5]"></textarea>
+                                    </div>
 
-                                <button type="submit" class="w-full h-11 bg-[#001229] hover:bg-[#0f2744] text-white rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer">
-                                    <span class="material-symbols-outlined text-base">verified</span>
-                                    <span>Emitir y Firmar Resolución Formal</span>
-                                </button>
-                            </form>
+                                    <button type="submit" class="w-full h-11 bg-[#001229] hover:bg-[#0f2744] text-white rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer">
+                                        <span class="material-symbols-outlined text-base">verified</span>
+                                        <span>Formalizar y Firmar Resolución Final</span>
+                                    </button>
+                                </form>
+                            @endif
                         </div>
                     @endif
 
-                    {{-- Panel Dictamen Técnico (Visible para Revisor siempre, y para Supervisor/Admin bajo la pestaña 'dictamen') --}}
+                    @if(!$soloFormalizacionSupervisor)
+                    {{-- Panel Dictamen Técnico (Visible para Revisor y Admin bajo la pestaña 'dictamen') --}}
                     <div x-show="activeTab === 'dictamen'" class="space-y-4">
                         @if ($asignacionActiva)
                             @php
@@ -802,6 +845,7 @@
                             </div>
                         @endif
                     </div>
+                    @endif
                 @endif
             </div>
 

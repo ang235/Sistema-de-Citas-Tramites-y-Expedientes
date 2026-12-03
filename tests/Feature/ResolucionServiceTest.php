@@ -122,3 +122,43 @@ test('un ciudadano puede descargar la resolucion por folio oficial', function ()
                $pdf->viewData['solicitud']->ID_Solicitud === $solicitud->ID_Solicitud;
     });
 });
+
+test('el supervisor no puede aprobar documentos ni emitir dictamen y solo formaliza tras el dictamen del revisor', function () {
+    $solicitante = Usuario::create(['Nombre' => 'Ciudadano Test', 'Email' => 'ciud_sup@setc.gob', 'Contrasena' => bcrypt('password')]);
+    $supervisor = Usuario::create(['Nombre' => 'Supervisor Test', 'Email' => 'sup_only@setc.gob', 'Contrasena' => bcrypt('password')]);
+    $rolSupervisor = Rol::firstOrCreate(['Nombre' => 'Supervisor']);
+    $supervisor->roles()->attach($rolSupervisor->ID_Rol);
+
+    $tipo = TipoTramite::create(['Nombre' => 'Tramite Supervisor']);
+    $version = VersionTramite::create(['ID_Tipo_Tramite' => $tipo->ID_Tipo_Tramite, 'No_Version' => 'v1.0']);
+    $solicitud = Solicitud::create([
+        'ID_Solicitante' => $solicitante->ID_Usuarios,
+        'ID_Version_Tramite' => $version->ID_Version_Tramite,
+        'Estado_Solicitud' => 'En_Revision',
+    ]);
+    $asignacion = \App\Models\AsignacionRevisor::create([
+        'ID_Solicitud' => $solicitud->ID_Solicitud,
+        'ID_Revisor' => $supervisor->ID_Usuarios,
+        'Estado_Asignacion' => 'Activo',
+        'Fecha_Asignacion' => now(),
+    ]);
+
+    // 1. Supervisor no puede emitir dictamen
+    $this->actingAs($supervisor)->post(route('portal.revisiones.store', $asignacion->ID_Asignacion), [
+        'resultado' => 'Aprobado',
+    ])->assertStatus(403);
+
+    // 2. Supervisor no puede resolver antes del dictamen del revisor
+    $this->actingAs($supervisor)->post(route('portal.resoluciones.store', $solicitud->ID_Solicitud), [
+        'tipo_resolucion' => 'Favorable',
+    ])->assertSessionHas('error');
+
+    // 3. Una vez aprobado por el revisor, el supervisor realiza la formalización final
+    $solicitud->update(['Estado_Solicitud' => 'Aprobado']);
+    $this->actingAs($supervisor)->post(route('portal.resoluciones.store', $solicitud->ID_Solicitud), [
+        'tipo_resolucion' => 'Favorable',
+        'comentarios' => 'Formalización final conforme al dictamen.',
+    ])->assertSessionHas('success');
+
+    expect(Resolucion::where('ID_Solicitud', $solicitud->ID_Solicitud)->exists())->toBeTrue();
+});

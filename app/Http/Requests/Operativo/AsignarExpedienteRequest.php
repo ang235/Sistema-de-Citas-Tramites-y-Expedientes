@@ -53,6 +53,8 @@ class AsignarExpedienteRequest extends FormRequest
                     $revisor = Usuario::with('roles')->find($idRevisor);
                     if ($revisor && ! $revisor->Activo) {
                         $validator->errors()->add('id_revisor', 'El revisor seleccionado se encuentra inactivo.');
+                    } elseif ($revisor && ! $revisor->esRevisor() && ! $revisor->esAdministrador()) {
+                        $validator->errors()->add('id_revisor', 'El usuario seleccionado no tiene rol de Revisor Técnico.');
                     }
                 }
             },

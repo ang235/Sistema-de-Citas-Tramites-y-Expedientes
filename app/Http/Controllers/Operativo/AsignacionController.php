@@ -49,8 +49,7 @@ class AsignacionController extends Controller
                 if ($nivel && $nivel !== 'Todos los niveles') {
                     $q->where('Nombre', 'like', "%{$nivel}%");
                 } else {
-                    $q->where('Nombre', 'like', '%Revisor%')
-                        ->orWhere('Nombre', 'like', '%Supervisor%');
+                    $q->where('Nombre', 'like', '%Revisor%');
                 }
             })
             ->when($buscar, function ($query, $term): void {
