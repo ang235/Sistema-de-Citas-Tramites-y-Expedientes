@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Services\DocumentoService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -194,5 +195,60 @@ class Solicitud extends Model
 
         // 3. Cualquier asignación asociada
         return $asignaciones->first()?->revisor;
+    }
+
+    /**
+     * Indica si el expediente es un registro válido y elegible para asignar a un revisor técnico.
+     */
+    public function esRegistroValidoParaAsignacion(): bool
+    {
+        return $this->motivoRegistroIncorrecto() === null;
+    }
+
+    /**
+     * Devuelve el motivo por el cual el registro es incorrecto para asignación, o null si es válido.
+     */
+    public function motivoRegistroIncorrecto(): ?string
+    {
+        $solicitante = $this->relationLoaded('solicitante') ? $this->solicitante : $this->solicitante()->first();
+        if (! $solicitante) {
+            return 'El expediente no tiene un solicitante válido asociado.';
+        }
+
+        if (! $solicitante->Activo) {
+            return 'La cuenta del solicitante se encuentra inactiva o suspendida.';
+        }
+
+        $nombreSolicitante = trim((string) $solicitante->Nombre);
+        if ($nombreSolicitante === '' || ! preg_match('/^[\p{L}\s]+$/u', $nombreSolicitante)) {
+            return 'El nombre del solicitante registrado contiene números, símbolos o formato inválido.';
+        }
+
+        $folio = $this->relationLoaded('folio') ? $this->folio : $this->folio()->first();
+        if (! $folio) {
+            return 'El expediente no cuenta con un folio emitido.';
+        }
+
+        $version = $this->relationLoaded('versionTramite') ? $this->versionTramite : $this->versionTramite()->first();
+        if (! $version) {
+            return 'El expediente no está vinculado a una versión de trámite válida.';
+        }
+
+        if (in_array($this->Estado_Solicitud, ['Aprobado', 'Rechazado', 'Concluido'], true)) {
+            return 'El expediente se encuentra en un estado cerrado o dictaminado.';
+        }
+
+        $tieneResolucion = $this->relationLoaded('resoluciones')
+            ? $this->resoluciones->isNotEmpty()
+            : $this->resoluciones()->exists();
+        if ($tieneResolucion) {
+            return 'El expediente ya cuenta con una resolución emitida.';
+        }
+
+        if (! (new DocumentoService)->validarRequisitosCompletos($this)) {
+            return 'El expediente no tiene cargados todos los requisitos obligatorios.';
+        }
+
+        return null;
     }
 }

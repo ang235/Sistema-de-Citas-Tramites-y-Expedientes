@@ -40,7 +40,7 @@ class AsignacionController extends Controller
         $nivel = $request->query('nivel');
 
         $pendientes = Solicitud::doesntHave('asignaciones')
-            ->with(['solicitante', 'versionTramite.tipoTramite', 'folio', 'documentos'])
+            ->with(['solicitante', 'versionTramite.tipoTramite', 'folio', 'documentos.requisito', 'documentos.versionesDoc', 'resoluciones'])
             ->latest('ID_Solicitud')
             ->paginate(15, ['*'], 'pendientes_page');
 
@@ -227,12 +227,22 @@ class AsignacionController extends Controller
     {
         $idAsignador = (int) Auth::id();
 
-        $pendientes = Solicitud::doesntHave('asignaciones')->get();
+        $pendientes = Solicitud::doesntHave('asignaciones')
+            ->with(['solicitante', 'folio', 'versionTramite', 'resoluciones'])
+            ->get();
         if ($pendientes->isEmpty()) {
             return back()->with('info', 'No hay expedientes pendientes de asignación en cola.');
         }
 
+        $pendientesValidos = $pendientes->filter(fn (Solicitud $s) => $s->esRegistroValidoParaAsignacion())->values();
+        $omitidos = $pendientes->count() - $pendientesValidos->count();
+
+        if ($pendientesValidos->isEmpty()) {
+            return back()->with('warning', 'No hay expedientes válidos para asignar. Se omitieron '.$omitidos.' registro(s) incorrecto(s).');
+        }
+
         $revisores = Usuario::whereHas('roles', fn ($q) => $q->where('Nombre', 'like', '%Revisor%'))
+            ->where('Activo', true)
             ->withCount(['asignacionesComoRevisor as asignaciones_activas_count' => function ($q): void {
                 $q->where(function ($sub): void {
                     $sub->where('Estado_Asignacion', 'Activo')->orWhereNull('Estado_Asignacion');
@@ -249,11 +259,11 @@ class AsignacionController extends Controller
         }
 
         $asignados = 0;
-        DB::transaction(function () use ($pendientes, $revisores, $idAsignador, &$asignados): void {
+        DB::transaction(function () use ($pendientesValidos, $revisores, $idAsignador, &$asignados): void {
             $countRev = $revisores->count();
             $idx = 0;
 
-            foreach ($pendientes as $solicitud) {
+            foreach ($pendientesValidos as $solicitud) {
                 $revisor = $revisores[$idx % $countRev];
 
                 $asig = AsignacionRevisor::create([
@@ -284,6 +294,11 @@ class AsignacionController extends Controller
             ]);
         });
 
-        return back()->with('success', "Asignación inteligente completada: {$asignados} expedientes distribuidos.");
+        $mensaje = "Asignación inteligente completada: {$asignados} expedientes distribuidos.";
+        if ($omitidos > 0) {
+            $mensaje .= " Se omitieron {$omitidos} registro(s) incorrecto(s).";
+        }
+
+        return back()->with('success', $mensaje);
     }
 }

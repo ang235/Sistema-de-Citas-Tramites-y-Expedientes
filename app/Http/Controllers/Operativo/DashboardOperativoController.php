@@ -91,7 +91,7 @@ class DashboardOperativoController extends Controller
 
         // Expedientes que requieren asignación urgente
         $expedientesPorAsignar = Solicitud::doesntHave('asignaciones')
-            ->with(['solicitante', 'versionTramite.tipoTramite', 'folio'])
+            ->with(['solicitante', 'versionTramite.tipoTramite', 'folio', 'documentos.requisito', 'documentos.versionesDoc', 'resoluciones'])
             ->latest('ID_Solicitud')
             ->take(8)
             ->get();

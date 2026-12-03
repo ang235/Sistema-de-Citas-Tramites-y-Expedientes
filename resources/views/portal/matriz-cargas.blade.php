@@ -278,11 +278,15 @@
                 <label for="id_solicitud" class="block text-xs font-semibold text-[#0b1c30] mb-1">
                     Seleccione un Expediente Pendiente en Cola
                 </label>
-                @if(isset($pendientes) && $pendientes->isNotEmpty())
+                @php
+                    $pendientesValidos = isset($pendientes) ? $pendientes->filter(fn ($p) => $p->esRegistroValidoParaAsignacion()) : collect();
+                    $pendientesInvalidos = isset($pendientes) ? $pendientes->reject(fn ($p) => $p->esRegistroValidoParaAsignacion()) : collect();
+                @endphp
+                @if($pendientesValidos->isNotEmpty())
                     <select name="id_solicitud" id="id_solicitud" required
                             class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-[#0051d5]">
                         <option value="">-- Seleccionar expediente --</option>
-                        @foreach($pendientes as $p)
+                        @foreach($pendientesValidos as $p)
                             <option value="{{ $p->ID_Solicitud }}">
                                 {{ $p->folio?->Codigo_Folio ?? "Expediente #{$p->ID_Solicitud}" }} — {{ $p->versionTramite?->tipoTramite?->Nombre ?? 'Trámite' }} ({{ $p->solicitante?->Nombre ?? 'Ciudadano' }})
                             </option>
@@ -290,7 +294,12 @@
                     </select>
                 @else
                     <div class="p-3 bg-amber-50 rounded-lg border border-amber-200 text-xs text-amber-800">
-                        No hay expedientes pendientes de asignación en este momento.
+                        No hay expedientes válidos pendientes de asignación en este momento.
+                    </div>
+                @endif
+                @if($pendientesInvalidos->isNotEmpty())
+                    <div class="mt-2 p-2.5 bg-rose-50 rounded-lg border border-rose-200 text-[11px] text-rose-800">
+                        Se ocultaron {{ $pendientesInvalidos->count() }} registro(s) incorrecto(s) porque no son elegibles para asignar revisor.
                     </div>
                 @endif
             </div>
@@ -300,7 +309,7 @@
                         class="px-4 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition-colors">
                     Cancelar
                 </button>
-                @if(isset($pendientes) && $pendientes->isNotEmpty())
+                @if($pendientesValidos->isNotEmpty())
                     <button type="submit"
                             class="px-5 py-2 rounded-lg bg-[#001229] hover:bg-[#0f2744] text-white text-xs font-semibold transition-colors">
                         Confirmar Asignación

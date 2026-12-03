@@ -169,11 +169,18 @@
                                         {{ $exp->Fecha_Registro ? \Carbon\Carbon::parse($exp->Fecha_Registro)->format('d/m/Y') : 'Hoy' }}
                                     </td>
                                     <td class="py-3 px-4 text-right">
-                                        <a href="{{ route('portal.matriz-cargas') }}"
-                                           class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#0051d5] hover:bg-[#0040a8] text-white text-[11px] font-semibold transition-colors">
-                                            <span class="material-symbols-outlined text-xs">assignment_ind</span>
-                                            <span>Asignar</span>
-                                        </a>
+                                        @if($exp->esRegistroValidoParaAsignacion())
+                                            <a href="{{ route('portal.matriz-cargas') }}"
+                                               class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#0051d5] hover:bg-[#0040a8] text-white text-[11px] font-semibold transition-colors">
+                                                <span class="material-symbols-outlined text-xs">assignment_ind</span>
+                                                <span>Asignar</span>
+                                            </a>
+                                        @else
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-[11px] font-semibold" title="{{ $exp->motivoRegistroIncorrecto() }}">
+                                                <span class="material-symbols-outlined text-xs">block</span>
+                                                <span>Registro incorrecto</span>
+                                            </span>
+                                        @endif
                                     </td>
                                 </tr>
                             @empty
