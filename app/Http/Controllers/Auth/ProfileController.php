@@ -54,6 +54,10 @@ class ProfileController extends Controller
         /** @var Usuario $usuario */
         $usuario = Auth::user();
 
+        if ($usuario->esAdminPrincipal()) {
+            return back()->with('error', 'La cuenta del Administrador Principal está protegida y no puede ser modificada.');
+        }
+
         $validated = $request->validate([
             'nombre' => ['required', 'string', 'max:150'],
             'email' => [

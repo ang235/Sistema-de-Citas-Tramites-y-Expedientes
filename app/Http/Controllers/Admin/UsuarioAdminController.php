@@ -99,6 +99,11 @@ class UsuarioAdminController extends Controller
 
         /** @var Usuario $usuario */
         $usuario = Usuario::findOrFail($id);
+
+        if ($usuario->esAdminPrincipal()) {
+            return back()->with('error', 'El usuario Administrador Principal está protegido y su rol no puede ser modificado.');
+        }
+
         $usuario->roles()->sync([$validated['id_rol']]);
 
         $rol = Rol::find($validated['id_rol']);
@@ -118,6 +123,11 @@ class UsuarioAdminController extends Controller
 
         /** @var Usuario $usuario */
         $usuario = Usuario::findOrFail($id);
+
+        if ($usuario->esAdminPrincipal()) {
+            return back()->with('error', 'El usuario Administrador Principal está protegido y no puede ser deshabilitado.');
+        }
+
         $nuevoEstado = ! ($usuario->Activo ?? true);
         $usuario->Activo = $nuevoEstado;
         $usuario->save();

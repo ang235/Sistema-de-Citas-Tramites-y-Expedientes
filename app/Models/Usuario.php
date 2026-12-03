@@ -194,4 +194,12 @@ class Usuario extends Authenticatable
     {
         return ! $this->esAdministrador() && ! $this->esRevisor() && ! $this->esSupervisor();
     }
+
+    /**
+     * Indica si corresponde a la cuenta del Administrador Principal protegida.
+     */
+    public function esAdminPrincipal(): bool
+    {
+        return strcasecmp((string) $this->Email, 'admin@tramites.gob.mx') === 0;
+    }
 }

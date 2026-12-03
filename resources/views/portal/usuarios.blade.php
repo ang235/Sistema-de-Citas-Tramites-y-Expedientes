@@ -241,22 +241,28 @@
                         </td>
                         <td class="py-3.5 px-4 text-right">
                             <div class="flex items-center justify-end gap-2">
-                                <button type="button"
-                                        @click="showEditModal = true; editUserId = {{ $usuario->ID_Usuarios }}; editUserName = '{{ addslashes($usuario->Nombre) }}'; editUserRoleId = '{{ $usuario->roles->first()?->ID_Rol ?? '' }}';"
-                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 text-[11px] font-semibold transition-colors cursor-pointer">
-                                    <span class="material-symbols-outlined text-xs">manage_accounts</span> Rol
-                                </button>
-                                @if(auth()->id() !== $usuario->ID_Usuarios)
-                                    <form method="POST" action="{{ route('portal.usuarios.destroy', $usuario->ID_Usuarios) }}" onsubmit="return confirm('¿Está seguro de {{ $usuario->Activo ? 'deshabilitar' : 'habilitar' }} este usuario? La información se conserva de forma íntegra en el sistema.');" class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit"
-                                                title="{{ $usuario->Activo ? 'Deshabilitar cuenta' : 'Habilitar cuenta' }}"
-                                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer {{ $usuario->Activo ? 'bg-slate-100 hover:bg-amber-50 hover:text-amber-800 text-slate-700' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800' }}">
-                                            <span class="material-symbols-outlined text-xs">{{ $usuario->Activo ? 'block' : 'check_circle' }}</span>
-                                            <span>{{ $usuario->Activo ? 'Deshabilitar' : 'Habilitar' }}</span>
-                                        </button>
-                                    </form>
+                                @if($usuario->esAdminPrincipal())
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 text-[11px] font-semibold border border-slate-200" title="Cuenta principal protegida: no modificable">
+                                        <span class="material-symbols-outlined text-xs">lock</span> Protegido
+                                    </span>
+                                @else
+                                    <button type="button"
+                                            @click="showEditModal = true; editUserId = {{ $usuario->ID_Usuarios }}; editUserName = '{{ addslashes($usuario->Nombre) }}'; editUserRoleId = '{{ $usuario->roles->first()?->ID_Rol ?? '' }}';"
+                                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 text-[11px] font-semibold transition-colors cursor-pointer">
+                                        <span class="material-symbols-outlined text-xs">manage_accounts</span> Rol
+                                    </button>
+                                    @if(auth()->id() !== $usuario->ID_Usuarios)
+                                        <form method="POST" action="{{ route('portal.usuarios.destroy', $usuario->ID_Usuarios) }}" onsubmit="return confirm('¿Está seguro de {{ $usuario->Activo ? 'deshabilitar' : 'habilitar' }} este usuario? La información se conserva de forma íntegra en el sistema.');" class="inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                    title="{{ $usuario->Activo ? 'Deshabilitar cuenta' : 'Habilitar cuenta' }}"
+                                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer {{ $usuario->Activo ? 'bg-slate-100 hover:bg-amber-50 hover:text-amber-800 text-slate-700' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800' }}">
+                                                <span class="material-symbols-outlined text-xs">{{ $usuario->Activo ? 'block' : 'check_circle' }}</span>
+                                                <span>{{ $usuario->Activo ? 'Deshabilitar' : 'Habilitar' }}</span>
+                                            </button>
+                                        </form>
+                                    @endif
                                 @endif
                             </div>
                         </td>
