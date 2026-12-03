@@ -36,6 +36,8 @@ class Solicitud extends Model
 {
     use HasFactory;
 
+    public const MAX_SUBSANACIONES = 5;
+
     protected $table = 'solicitudes';
 
     protected $primaryKey = 'ID_Solicitud';
@@ -250,5 +252,34 @@ class Solicitud extends Model
         }
 
         return null;
+    }
+
+    /**
+     * Número total de observaciones emitidas en las revisiones de este expediente.
+     */
+    public function conteoObservacionesEmitidas(): int
+    {
+        return Observacion::whereHas('revision.asignacion', function ($q): void {
+            $q->where('ID_Solicitud', $this->ID_Solicitud);
+        })->count();
+    }
+
+    /**
+     * Número de subsanaciones ya respondidas por el ciudadano en este expediente.
+     */
+    public function conteoSubsanacionesRealizadas(): int
+    {
+        return Observacion::whereHas('revision.asignacion', function ($q): void {
+            $q->where('ID_Solicitud', $this->ID_Solicitud);
+        })->where('Estado_Obs', 'Subsanada')->count();
+    }
+
+    /**
+     * Indica si el expediente ya alcanzó el límite máximo de 5 subsanaciones.
+     */
+    public function haAlcanzadoLimiteSubsanaciones(): bool
+    {
+        return $this->conteoObservacionesEmitidas() >= self::MAX_SUBSANACIONES
+            || $this->conteoSubsanacionesRealizadas() >= self::MAX_SUBSANACIONES;
     }
 }

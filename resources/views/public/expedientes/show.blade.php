@@ -520,21 +520,35 @@
             </div>
         </div>
     @elseif ($solicitud->Estado_Solicitud === 'Observado' && $observacionesAbiertas->isNotEmpty() && ! $tieneResolucion)
+        @php
+            $subsanacionesRealizadas = $solicitud->conteoSubsanacionesRealizadas();
+            $limiteSubsanacionesAlcanzado = $subsanacionesRealizadas >= \App\Models\Solicitud::MAX_SUBSANACIONES;
+        @endphp
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 lg:p-8 space-y-6">
-            <div class="flex items-start gap-4">
-                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-2xl">warning</span>
+            <div class="flex flex-wrap items-start justify-between gap-4">
+                <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-2xl">warning</span>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-amber-900" style="font-family: var(--font-display);">
+                            Observaciones pendientes de subsanación
+                        </h2>
+                        <p class="text-xs text-amber-800 mt-0.5">
+                            El especialista ha emitido los siguientes requerimientos. Por favor responde o carga el documento corregido.
+                        </p>
+                    </div>
                 </div>
-                <div>
-                    <h2 class="text-lg font-bold text-amber-900" style="font-family: var(--font-display);">
-                        Observaciones pendientes de subsanación
-                    </h2>
-                    <p class="text-xs text-amber-800 mt-0.5">
-                        El especialista ha emitido los siguientes requerimientos. Por favor responde o carga el documento corregido.
-                    </p>
-                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold {{ $limiteSubsanacionesAlcanzado ? 'bg-rose-100 text-rose-800 border border-rose-300' : 'bg-amber-100 text-amber-900 border border-amber-300' }}">
+                    Subsanaciones: {{ $subsanacionesRealizadas }} / {{ \App\Models\Solicitud::MAX_SUBSANACIONES }}
+                </span>
             </div>
 
+            @if($limiteSubsanacionesAlcanzado)
+                <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium">
+                    Se ha alcanzado el límite máximo de {{ \App\Models\Solicitud::MAX_SUBSANACIONES }} subsanaciones permitidas para este expediente.
+                </div>
+            @else
             <div class="space-y-4">
                 @foreach ($observacionesAbiertas as $obs)
                     <div class="bg-white rounded-xl p-5 border border-amber-200/80 shadow-xs space-y-4" x-data="{ enviando: false }">
@@ -582,6 +596,7 @@
                     </div>
                 @endforeach
             </div>
+            @endif
         </div>
     @elseif ($haySubsanacionesPorRevisar && ! $tieneResolucion && $solicitud->Estado_Solicitud === 'En_Revision')
         <div class="bg-blue-50 border border-blue-200 rounded-2xl p-5 flex items-start sm:items-center gap-4">

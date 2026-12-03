@@ -9,6 +9,7 @@ use App\Models\Bitacora;
 use App\Models\Observacion;
 use App\Models\Respuesta;
 use App\Models\Revision;
+use App\Models\Solicitud;
 use App\Models\Usuario;
 use App\Models\VersionDoc;
 use DomainException;
@@ -50,6 +51,11 @@ class RevisionService
      */
     public function registrarObservacion(Revision $revision, string $detalles, Usuario $revisor): Observacion
     {
+        $solicitud = $revision->asignacion?->solicitud;
+        if ($solicitud && $solicitud->conteoObservacionesEmitidas() >= Solicitud::MAX_SUBSANACIONES) {
+            throw new DomainException('Se ha alcanzado el límite máximo de '.Solicitud::MAX_SUBSANACIONES.' subsanaciones para este expediente.');
+        }
+
         return DB::transaction(function () use ($revision, $detalles, $revisor): Observacion {
             $observacion = Observacion::create([
                 'ID_Revision' => $revision->ID_Revision,
@@ -83,6 +89,11 @@ class RevisionService
         ?VersionDoc $nuevaVersionDoc,
         Usuario $ciudadano
     ): Respuesta {
+        $solicitud = $observacion->revision?->asignacion?->solicitud;
+        if ($solicitud && $solicitud->conteoSubsanacionesRealizadas() >= Solicitud::MAX_SUBSANACIONES) {
+            throw new DomainException('Se ha alcanzado el límite máximo de '.Solicitud::MAX_SUBSANACIONES.' subsanaciones para este expediente.');
+        }
+
         return DB::transaction(function () use ($observacion, $mensaje, $nuevaVersionDoc, $ciudadano): Respuesta {
             $respuesta = Respuesta::create([
                 'ID_Observacion' => $observacion->ID_Observacion,

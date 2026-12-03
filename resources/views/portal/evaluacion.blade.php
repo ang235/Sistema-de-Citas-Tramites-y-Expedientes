@@ -337,6 +337,9 @@
                             </div>
 
                             {{-- Botones de calificacion: solo visibles si NO es modo de solo lectura y el documento no ha sido aprobado --}}
+                            @php
+                                $limiteSubsanacionesEvalDoc = $solicitud->haAlcanzadoLimiteSubsanaciones();
+                            @endphp
                             @if (!($esSoloLectura ?? false) && $doc->Estado_Doc !== 'Aprobado')
                                 <div class="flex flex-wrap items-center justify-between gap-2 pl-6 pt-1">
                                     <form action="{{ route('portal.documentos.evaluar', $doc->ID_Documento) }}" method="POST" class="flex items-center gap-2">
@@ -345,9 +348,11 @@
                                         <button type="submit" name="estado_doc" value="Aprobado" class="px-2.5 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer">
                                             <span class="material-symbols-outlined text-[13px]">check</span> Aprobar
                                         </button>
-                                        <button type="submit" name="estado_doc" value="Observado" class="px-2.5 py-1 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-900 text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer">
-                                            <span class="material-symbols-outlined text-[13px]">warning</span> Observar
-                                        </button>
+                                        @if(!$limiteSubsanacionesEvalDoc)
+                                            <button type="submit" name="estado_doc" value="Observado" class="px-2.5 py-1 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-900 text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer">
+                                                <span class="material-symbols-outlined text-[13px]">warning</span> Observar
+                                            </button>
+                                        @endif
                                         <button type="submit" name="estado_doc" value="Rechazado" class="px-2.5 py-1 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-800 text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer">
                                             <span class="material-symbols-outlined text-[13px]">close</span> Rechazar
                                         </button>
@@ -651,11 +656,20 @@
                             @php
                                 $estadoSolEval = $solicitud->Estado_Solicitud;
                                 $puedeDictaminarEval = in_array($estadoSolEval, ['Pendiente', 'En_Revision'], true);
+                                $subsanacionesCountEval = $solicitud->conteoObservacionesEmitidas();
+                                $limiteAlcanzadoEval = $solicitud->haAlcanzadoLimiteSubsanaciones();
                             @endphp
 
                             @if($puedeDictaminarEval)
                                 <form action="{{ route('portal.revisiones.store', $asignacionActiva->ID_Asignacion) }}" method="POST" class="space-y-4" x-data="{ enviandoEval: false }" @submit="enviandoEval = true">
                                     @csrf
+
+                                    <div class="flex items-center justify-between text-[11px] px-3 py-2 rounded-lg {{ $limiteAlcanzadoEval ? 'bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200' : 'bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300' }}">
+                                        <span class="font-semibold">Subsanaciones utilizadas: {{ $subsanacionesCountEval }} / {{ \App\Models\Solicitud::MAX_SUBSANACIONES }}</span>
+                                        @if($limiteAlcanzadoEval)
+                                            <span class="font-bold">Límite máximo alcanzado</span>
+                                        @endif
+                                    </div>
 
                                     <div class="space-y-2">
                                         <label class="block text-xs font-semibold text-slate-800 dark:text-slate-200">Resultado Oficial</label>
@@ -673,16 +687,18 @@
                                                 </div>
                                             </button>
 
-                                            <button type="button"
-                                                    @click="decision = 'Observado'"
-                                                    :class="decision === 'Observado' ? 'bg-amber-50 border-2 border-amber-500 shadow-xs' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'"
-                                                    class="p-3 rounded-xl text-left flex items-start gap-3 transition-all">
-                                                <span class="material-symbols-outlined text-amber-600 text-xl mt-0.5">rule</span>
-                                                <div>
-                                                    <span class="text-xs font-bold text-slate-900 dark:text-white block">Observar y Requerir Subsanacion</span>
-                                                    <span class="text-[11px] text-slate-500">Notifica al solicitante plazo de 48h para corregir recaudos.</span>
-                                                </div>
-                                            </button>
+                                            @if(!$limiteAlcanzadoEval)
+                                                <button type="button"
+                                                        @click="decision = 'Observado'"
+                                                        :class="decision === 'Observado' ? 'bg-amber-50 border-2 border-amber-500 shadow-xs' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'"
+                                                        class="p-3 rounded-xl text-left flex items-start gap-3 transition-all">
+                                                    <span class="material-symbols-outlined text-amber-600 text-xl mt-0.5">rule</span>
+                                                    <div>
+                                                        <span class="text-xs font-bold text-slate-900 dark:text-white block">Observar y Requerir Subsanacion</span>
+                                                        <span class="text-[11px] text-slate-500">Notifica al solicitante plazo de 48h para corregir recaudos.</span>
+                                                    </div>
+                                                </button>
+                                            @endif
 
                                             <button type="button"
                                                     @click="decision = 'Rechazado'"

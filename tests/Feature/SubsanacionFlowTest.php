@@ -284,3 +284,55 @@ test('el timeline avanza inmediatamente a Fase 4 completada y Fase 5 activa cuan
     $responseShow->assertDontSee('Subsanación enviada — En revisión técnica');
     $responseShow->assertDontSee('Pendiente de nuevo dictamen técnico');
 });
+
+test('no se permiten mas de 5 subsanaciones en un expediente', function () {
+    $ciudadano = Usuario::create([
+        'Nombre' => 'Ana Limite',
+        'Email' => 'ana_limite@test.gob',
+        'Contrasena' => bcrypt('password123'),
+        'Activo' => true,
+    ]);
+    $rolCiudadano = Rol::firstOrCreate(['Nombre' => 'Ciudadano']);
+    $ciudadano->roles()->attach($rolCiudadano->ID_Rol);
+
+    $revisor = Usuario::create([
+        'Nombre' => 'Revisor Limite',
+        'Email' => 'rev_limite@test.gob',
+        'Contrasena' => bcrypt('password123'),
+        'Activo' => true,
+    ]);
+    $rolRevisor = Rol::firstOrCreate(['Nombre' => 'Revisor']);
+    $revisor->roles()->attach($rolRevisor->ID_Rol);
+
+    $tipo = TipoTramite::create(['Nombre' => 'Tramite Limite']);
+    $versionTramite = VersionTramite::create(['ID_Tipo_Tramite' => $tipo->ID_Tipo_Tramite, 'No_Version' => 'v1.0']);
+
+    $solicitud = Solicitud::create([
+        'ID_Solicitante' => $ciudadano->ID_Usuarios,
+        'ID_Version_Tramite' => $versionTramite->ID_Version_Tramite,
+        'Estado_Solicitud' => 'En_Revision',
+    ]);
+    Folio::create(['ID_Solicitud' => $solicitud->ID_Solicitud, 'Codigo_Folio' => 'SETC-2026-LIM5', 'Fecha_Emision' => now()]);
+
+    $asignacion = AsignacionRevisor::create([
+        'ID_Solicitud' => $solicitud->ID_Solicitud,
+        'ID_Revisor' => $revisor->ID_Usuarios,
+        'Estado_Asignacion' => 'Activo',
+        'Fecha_Asignacion' => now(),
+    ]);
+
+    for ($i = 1; $i <= 5; $i++) {
+        $rev = Revision::create(['ID_Asignacion' => $asignacion->ID_Asignacion, 'Resultado' => 'Observado', 'Fecha_Revision' => now()]);
+        Observacion::create(['ID_Revision' => $rev->ID_Revision, 'Detalles' => "Obs {$i}", 'Estado_Obs' => 'Subsanada']);
+    }
+
+    expect($solicitud->haAlcanzadoLimiteSubsanaciones())->toBeTrue();
+
+    $resp = $this->actingAs($revisor)->post(route('portal.revisiones.store', $asignacion->ID_Asignacion), [
+        'resultado' => 'Observado',
+        'observaciones' => [['detalles' => 'Sexta observación']],
+    ]);
+
+    $resp->assertSessionHas('error');
+    expect(Observacion::whereHas('revision.asignacion', fn ($q) => $q->where('ID_Solicitud', $solicitud->ID_Solicitud))->count())->toBe(5);
+});

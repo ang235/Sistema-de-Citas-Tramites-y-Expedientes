@@ -255,6 +255,10 @@ class MesaDictamenController extends Controller
             return back()->with('error', 'Este documento ya fue aprobado y su calificación es definitiva.');
         }
 
+        if ($validated['estado_doc'] === 'Observado' && $solicitud && $solicitud->haAlcanzadoLimiteSubsanaciones()) {
+            return back()->with('error', 'Se ha alcanzado el límite máximo de '.Solicitud::MAX_SUBSANACIONES.' subsanaciones para este expediente. Solo puede aprobar o rechazar el documento.');
+        }
+
         /** @var Usuario $usuario */
         $usuario = Auth::user();
         if ($usuario->esRevisor() && ! $usuario->esSupervisor() && ! $usuario->esAdministrador()) {
@@ -308,6 +312,10 @@ class MesaDictamenController extends Controller
             if ($asignacion->ID_Revisor !== $usuario->ID_Usuarios || ! in_array($asignacion->Estado_Asignacion, ['Activo', null])) {
                 abort(403, 'No tiene autorización para dictaminar sobre esta asignación.');
             }
+        }
+
+        if ($request->validated('resultado') === 'Observado' && $solicitud && $solicitud->haAlcanzadoLimiteSubsanaciones()) {
+            return back()->with('error', 'Se ha alcanzado el límite máximo de '.Solicitud::MAX_SUBSANACIONES.' subsanaciones para este expediente. Debe emitir un dictamen definitivo (Aprobado o Rechazado).');
         }
 
         DB::transaction(function () use ($request, $asignacion): void {

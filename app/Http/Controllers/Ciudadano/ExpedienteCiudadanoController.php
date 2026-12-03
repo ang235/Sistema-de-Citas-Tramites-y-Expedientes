@@ -88,6 +88,10 @@ class ExpedienteCiudadanoController extends Controller
             return back()->with('error', 'El expediente ha sido rechazado. Para volver a intentar debe comenzar de nuevo el trámite creando otro expediente.');
         }
 
+        if ($solicitud->conteoSubsanacionesRealizadas() >= Solicitud::MAX_SUBSANACIONES) {
+            return back()->with('error', 'Se ha alcanzado el límite máximo de '.Solicitud::MAX_SUBSANACIONES.' subsanaciones permitidas para este expediente.');
+        }
+
         DB::transaction(function () use ($request, $observacion, $solicitud): void {
             $idVersionDoc = null;
 

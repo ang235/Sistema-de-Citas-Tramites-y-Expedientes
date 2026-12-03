@@ -280,6 +280,9 @@
                                     @endif
 
                                     {{-- Calificar Recaudo Rápido --}}
+                                    @php
+                                        $limiteSubsanacionesMesa = $solicitudSeleccionada->haAlcanzadoLimiteSubsanaciones();
+                                    @endphp
                                     @if($doc->Estado_Doc === 'Aprobado')
                                         <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold shrink-0">
                                             <span class="material-symbols-outlined text-sm">verified</span>
@@ -291,9 +294,11 @@
                                             <button type="submit" name="estado_doc" value="Aprobado" title="Aprobar documento" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold flex items-center gap-1 cursor-pointer">
                                                 <span class="material-symbols-outlined text-sm">check</span> Aprobar
                                             </button>
-                                            <button type="submit" name="estado_doc" value="Observado" title="Observar documento" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold flex items-center gap-1 cursor-pointer">
-                                                <span class="material-symbols-outlined text-sm">warning</span> Observar
-                                            </button>
+                                            @if(!$limiteSubsanacionesMesa)
+                                                <button type="submit" name="estado_doc" value="Observado" title="Observar documento" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold flex items-center gap-1 cursor-pointer">
+                                                    <span class="material-symbols-outlined text-sm">warning</span> Observar
+                                                </button>
+                                            @endif
                                             <button type="submit" name="estado_doc" value="Rechazado" title="Rechazar documento" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-semibold flex items-center gap-1 cursor-pointer">
                                                 <span class="material-symbols-outlined text-sm">close</span> Rechazar
                                             </button>
@@ -555,6 +560,8 @@
                             @php
                                 $estadoSolMesa = $solicitudSeleccionada->Estado_Solicitud;
                                 $puedeDictaminarMesa = in_array($estadoSolMesa, ['Pendiente', 'En_Revision'], true);
+                                $subsanacionesCountMesa = $solicitudSeleccionada->conteoObservacionesEmitidas();
+                                $limiteAlcanzadoMesa = $solicitudSeleccionada->haAlcanzadoLimiteSubsanaciones();
                             @endphp
 
                             @if($puedeDictaminarMesa)
@@ -562,7 +569,14 @@
                                     @csrf
                                     <input type="hidden" name="resultado" :value="decision">
 
-                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div class="flex items-center justify-between text-[11px] px-3 py-2 rounded-lg {{ $limiteAlcanzadoMesa ? 'bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200' : 'bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300' }}">
+                                        <span class="font-semibold">Subsanaciones utilizadas: {{ $subsanacionesCountMesa }} / {{ \App\Models\Solicitud::MAX_SUBSANACIONES }}</span>
+                                        @if($limiteAlcanzadoMesa)
+                                            <span class="font-bold">Límite máximo alcanzado (solo Aprobar o Rechazar)</span>
+                                        @endif
+                                    </div>
+
+                                    <div class="grid grid-cols-1 {{ $limiteAlcanzadoMesa ? 'sm:grid-cols-2' : 'sm:grid-cols-3' }} gap-3">
                                         <button type="button" @click="decision = 'Aprobado'"
                                                 :class="decision === 'Aprobado' ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300'"
                                                 class="p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all cursor-pointer">
@@ -573,15 +587,17 @@
                                             </div>
                                         </button>
 
-                                        <button type="button" @click="decision = 'Observado'"
-                                                :class="decision === 'Observado' ? 'border-amber-600 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300'"
-                                                class="p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all cursor-pointer">
-                                            <span class="material-symbols-outlined text-amber-600 text-lg mt-0.5">rule</span>
-                                            <div>
-                                                <span class="text-xs font-bold block">Solicitar Subsanación</span>
-                                                <span class="text-[11px] text-slate-500 dark:text-slate-400">Observar recaudos</span>
-                                            </div>
-                                        </button>
+                                        @if(!$limiteAlcanzadoMesa)
+                                            <button type="button" @click="decision = 'Observado'"
+                                                    :class="decision === 'Observado' ? 'border-amber-600 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300'"
+                                                    class="p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all cursor-pointer">
+                                                <span class="material-symbols-outlined text-amber-600 text-lg mt-0.5">rule</span>
+                                                <div>
+                                                    <span class="text-xs font-bold block">Solicitar Subsanación</span>
+                                                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Observar recaudos</span>
+                                                </div>
+                                            </button>
+                                        @endif
 
                                         <button type="button" @click="decision = 'Rechazado'"
                                                 :class="decision === 'Rechazado' ? 'border-rose-600 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300'"
