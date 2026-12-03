@@ -127,7 +127,9 @@ test('consultarExpediente permite acceso a personal con rol de Supervisor o Admi
 test('nuevo usuario registrado puede iniciar y registrar un tramite exitosamente', function () {
     // 1. Registro de nuevo usuario
     $registroResponse = $this->post(route('register'), [
-        'nombre' => 'Nuevo Ciudadano',
+        'nombres' => 'Nuevo',
+        'apellido_paterno' => 'Ciudadano',
+        'apellido_materno' => 'Prueba',
         'email' => 'nuevo_ciudadano@setc.gob',
         'password' => 'password123',
         'password_confirmation' => 'password123',
@@ -136,6 +138,7 @@ test('nuevo usuario registrado puede iniciar y registrar un tramite exitosamente
 
     $usuario = Usuario::where('Email', 'nuevo_ciudadano@setc.gob')->first();
     expect($usuario)->not->toBeNull();
+    expect($usuario->Nombre)->toBe('Nuevo Ciudadano Prueba');
     expect($usuario->esCiudadano())->toBeTrue();
 
     // 2. Configurar trámite con versión y requisito

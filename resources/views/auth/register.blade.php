@@ -47,24 +47,78 @@
             <form action="{{ route('register') }}" method="POST" class="space-y-5">
                 @csrf
 
-                {{-- Nombre Completo --}}
-                <div class="space-y-1.5">
-                    <label for="nombre" class="block text-sm font-semibold text-[#0b1c30] dark:text-slate-200">
-                        Nombre Completo o Razón Social
-                    </label>
-                    <div class="relative">
-                        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-lg pointer-events-none">badge</span>
-                        <input type="text"
-                               id="nombre"
-                               name="nombre"
-                               value="{{ old('nombre') }}"
-                               required
-                               placeholder="Ej. María Elena Morales Castro"
-                               class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b1624] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-[#0051d5] focus:border-transparent transition-all @error('nombre') border-rose-400 ring-1 ring-rose-400 @enderror">
+                {{-- Nombre(s) y Apellidos --}}
+                <div class="space-y-4">
+                    <div class="space-y-1.5">
+                        <label for="nombres" class="block text-sm font-semibold text-[#0b1c30] dark:text-slate-200">
+                            Nombre(s)
+                        </label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-lg pointer-events-none">badge</span>
+                            <input type="text"
+                                   id="nombres"
+                                   name="nombres"
+                                   value="{{ old('nombres') }}"
+                                   required
+                                   maxlength="60"
+                                   pattern="[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]+"
+                                   title="Solo se permiten letras y espacios, sin números ni símbolos"
+                                   oninput="this.value = this.value.replace(/[^\p{L}\s]/gu, '')"
+                                   placeholder="Ej. María Elena"
+                                   class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b1624] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-[#0051d5] focus:border-transparent transition-all @error('nombres') border-rose-400 ring-1 ring-rose-400 @enderror">
+                        </div>
+                        @error('nombres')
+                            <p class="text-xs text-rose-600 dark:text-rose-400 mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
-                    @error('nombre')
-                        <p class="text-xs text-rose-600 dark:text-rose-400 mt-1">{{ $message }}</p>
-                    @enderror
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="space-y-1.5">
+                            <label for="apellido_paterno" class="block text-sm font-semibold text-[#0b1c30] dark:text-slate-200">
+                                Apellido Paterno
+                            </label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-lg pointer-events-none">person</span>
+                                <input type="text"
+                                       id="apellido_paterno"
+                                       name="apellido_paterno"
+                                       value="{{ old('apellido_paterno') }}"
+                                       required
+                                       maxlength="45"
+                                       pattern="[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]+"
+                                       title="Solo se permiten letras y espacios, sin números ni símbolos"
+                                       oninput="this.value = this.value.replace(/[^\p{L}\s]/gu, '')"
+                                       placeholder="Ej. Morales"
+                                       class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b1624] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-[#0051d5] focus:border-transparent transition-all @error('apellido_paterno') border-rose-400 ring-1 ring-rose-400 @enderror">
+                            </div>
+                            @error('apellido_paterno')
+                                <p class="text-xs text-rose-600 dark:text-rose-400 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="apellido_materno" class="block text-sm font-semibold text-[#0b1c30] dark:text-slate-200">
+                                Apellido Materno
+                            </label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-lg pointer-events-none">person</span>
+                                <input type="text"
+                                       id="apellido_materno"
+                                       name="apellido_materno"
+                                       value="{{ old('apellido_materno') }}"
+                                       required
+                                       maxlength="45"
+                                       pattern="[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]+"
+                                       title="Solo se permiten letras y espacios, sin números ni símbolos"
+                                       oninput="this.value = this.value.replace(/[^\p{L}\s]/gu, '')"
+                                       placeholder="Ej. Castro"
+                                       class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b1624] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-[#0051d5] focus:border-transparent transition-all @error('apellido_materno') border-rose-400 ring-1 ring-rose-400 @enderror">
+                            </div>
+                            @error('apellido_materno')
+                                <p class="text-xs text-rose-600 dark:text-rose-400 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
                 </div>
 
                 {{-- Correo Electrónico --}}

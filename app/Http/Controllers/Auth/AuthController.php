@@ -74,8 +74,14 @@ class AuthController extends Controller
 
     public function register(RegisterRequest $request): RedirectResponse
     {
+        $nombreCompleto = (string) preg_replace('/\s+/', ' ', trim(implode(' ', [
+            $request->validated('nombres'),
+            $request->validated('apellido_paterno'),
+            $request->validated('apellido_materno'),
+        ])));
+
         $usuario = Usuario::create([
-            'Nombre' => $request->validated('nombre'),
+            'Nombre' => $nombreCompleto,
             'Email' => $request->validated('email'),
             'Contrasena' => Hash::make($request->validated('password')),
             'Fecha_Creacion' => now(),

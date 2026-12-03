@@ -63,6 +63,22 @@ test('register page loads successfully', function () {
 
     $response->assertStatus(200);
     $response->assertSee('Crear Cuenta Ciudadana');
+    $response->assertSee('Nombre(s)');
+    $response->assertSee('Apellido Paterno');
+    $response->assertSee('Apellido Materno');
+});
+
+test('register rejects numbers and symbols in name fields', function () {
+    $response = $this->post(route('register'), [
+        'nombres' => 'Juan123',
+        'apellido_paterno' => 'Pérez@',
+        'apellido_materno' => 'López!',
+        'email' => 'juan@example.com',
+        'password' => 'password123',
+        'password_confirmation' => 'password123',
+    ]);
+
+    $response->assertSessionHasErrors(['nombres', 'apellido_paterno', 'apellido_materno']);
 });
 
 test('unauthenticated users are redirected from profile', function () {
