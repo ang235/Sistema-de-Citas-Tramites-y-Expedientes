@@ -251,6 +251,10 @@ class MesaDictamenController extends Controller
             return back()->with('error', 'El expediente ya se encuentra formalmente concluido con resolución emitida. No se permiten modificaciones.');
         }
 
+        if ($documento->Estado_Doc === 'Aprobado') {
+            return back()->with('error', 'Este documento ya fue aprobado y su calificación es definitiva.');
+        }
+
         /** @var Usuario $usuario */
         $usuario = Auth::user();
         if ($usuario->esRevisor() && ! $usuario->esSupervisor() && ! $usuario->esAdministrador()) {

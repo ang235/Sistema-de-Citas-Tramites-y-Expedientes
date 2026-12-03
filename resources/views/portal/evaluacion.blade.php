@@ -336,8 +336,8 @@
                                 </span>
                             </div>
 
-                            {{-- Botones de calificacion: solo visibles si NO es modo de solo lectura --}}
-                            @if (!($esSoloLectura ?? false))
+                            {{-- Botones de calificacion: solo visibles si NO es modo de solo lectura y el documento no ha sido aprobado --}}
+                            @if (!($esSoloLectura ?? false) && $doc->Estado_Doc !== 'Aprobado')
                                 <div class="flex flex-wrap items-center justify-between gap-2 pl-6 pt-1">
                                     <form action="{{ route('portal.documentos.evaluar', $doc->ID_Documento) }}" method="POST" class="flex items-center gap-2">
                                         @csrf
@@ -353,6 +353,19 @@
                                         </button>
                                     </form>
 
+                                    <button type="button"
+                                            @click="selectDoc({{ $index }})"
+                                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition-colors cursor-pointer">
+                                        <span class="material-symbols-outlined text-xs">preview</span>
+                                        Ver en visor arriba
+                                    </button>
+                                </div>
+                            @elseif($doc->Estado_Doc === 'Aprobado')
+                                <div class="pl-6 pt-1 flex items-center justify-between gap-2 text-[11px] text-emerald-700 dark:text-emerald-400">
+                                    <div class="flex items-center gap-1.5 font-semibold">
+                                        <span class="material-symbols-outlined text-[14px]">verified</span>
+                                        Documento aprobado &mdash; calificación definitiva
+                                    </div>
                                     <button type="button"
                                             @click="selectDoc({{ $index }})"
                                             class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition-colors cursor-pointer">

@@ -280,18 +280,25 @@
                                     @endif
 
                                     {{-- Calificar Recaudo Rápido --}}
-                                    <form action="{{ route('portal.documentos.evaluar', $doc->ID_Documento) }}" method="POST" class="flex items-center gap-1.5 shrink-0">
-                                        @csrf
-                                        <button type="submit" name="estado_doc" value="Aprobado" title="Aprobar documento" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold flex items-center gap-1 cursor-pointer">
-                                            <span class="material-symbols-outlined text-sm">check</span> Aprobar
-                                        </button>
-                                        <button type="submit" name="estado_doc" value="Observado" title="Observar documento" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold flex items-center gap-1 cursor-pointer">
-                                            <span class="material-symbols-outlined text-sm">warning</span> Observar
-                                        </button>
-                                        <button type="submit" name="estado_doc" value="Rechazado" title="Rechazar documento" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-semibold flex items-center gap-1 cursor-pointer">
-                                            <span class="material-symbols-outlined text-sm">close</span> Rechazar
-                                        </button>
-                                    </form>
+                                    @if($doc->Estado_Doc === 'Aprobado')
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold shrink-0">
+                                            <span class="material-symbols-outlined text-sm">verified</span>
+                                            <span>Documento Aprobado</span>
+                                        </span>
+                                    @else
+                                        <form action="{{ route('portal.documentos.evaluar', $doc->ID_Documento) }}" method="POST" class="flex items-center gap-1.5 shrink-0">
+                                            @csrf
+                                            <button type="submit" name="estado_doc" value="Aprobado" title="Aprobar documento" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold flex items-center gap-1 cursor-pointer">
+                                                <span class="material-symbols-outlined text-sm">check</span> Aprobar
+                                            </button>
+                                            <button type="submit" name="estado_doc" value="Observado" title="Observar documento" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold flex items-center gap-1 cursor-pointer">
+                                                <span class="material-symbols-outlined text-sm">warning</span> Observar
+                                            </button>
+                                            <button type="submit" name="estado_doc" value="Rechazado" title="Rechazar documento" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-semibold flex items-center gap-1 cursor-pointer">
+                                                <span class="material-symbols-outlined text-sm">close</span> Rechazar
+                                            </button>
+                                        </form>
+                                    @endif
                                 </div>
                             </div>
 
