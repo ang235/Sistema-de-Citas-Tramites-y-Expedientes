@@ -167,7 +167,7 @@
             mensajes: [
                 {
                     role: 'assistant',
-                    content: '👋 ¡Hola! Soy el **Asistente Virtual Oficial de SETC**.\n\nPuedo orientarte con los **requisitos obligatorios** de trámites, reglas para agendar tu **cita en ventanilla**, estados de tu expediente y formatos de carga en PDF.\n\n¿En qué te puedo apoyar hoy?',
+                    content: '¡Hola! Soy el **Asistente Virtual Oficial de SETC**.\n\nPuedo orientarte con los **requisitos obligatorios** de trámites, reglas para agendar tu **cita en ventanilla**, estados de tu expediente y formatos de carga en PDF.\n\n¿En qué te puedo apoyar hoy?',
                     time: 'Ahora'
                 }
             ],

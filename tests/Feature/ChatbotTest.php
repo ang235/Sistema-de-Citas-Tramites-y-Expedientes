@@ -122,3 +122,49 @@ test('el asistente pasa al modelo local cuando la cuota de gemini se agota con 4
     expect($texto)->toContain('agendar tu cita');
     expect(Cache::has('gemini_cuota_agotada'))->toBeTrue();
 });
+
+test('el mensaje inicial y las respuestas del asistente no contienen emojis', function () {
+    $emojiRegex = '/[\x{1F1E6}-\x{1F1FF}\x{1F300}-\x{1FAFF}\x{2300}-\x{23FF}\x{2600}-\x{27BF}]/u';
+
+    $vistaInicial = view('public.partials.chatbot')->render();
+    expect($vistaInicial)->not->toMatch($emojiRegex);
+
+    $mensajes = [
+        'Hola',
+        'Gracias',
+        '¿Cómo puedo agendar una cita?',
+        '¿Cuál es el estado de mi expediente?',
+        '¿En qué formato subo mis documentos PDF?',
+        'Ver todos los trámites',
+        '¿Qué requisitos necesito?',
+        'Tengo una duda sobre mi trámite en SETC',
+        '¿Cómo preparar una pizza?',
+    ];
+
+    foreach ($mensajes as $mensaje) {
+        $response = $this->postJson(route('asistente.chat'), ['mensaje' => $mensaje]);
+        $response->assertOk();
+        expect($response->json('respuesta'))->not->toMatch($emojiRegex);
+    }
+
+    config(['services.gemini.key' => 'fake-gemini-key']);
+    Cache::forget('gemini_cuota_agotada');
+
+    Http::fake([
+        'generativelanguage.googleapis.com/*' => Http::response([
+            'candidates' => [[
+                'content' => [
+                    'parts' => [[
+                        'text' => '👋 ¡Hola! 📋 Tu cita está lista ✅.',
+                    ]],
+                ],
+            ]],
+        ], 200),
+    ]);
+
+    $iaResponse = $this->postJson(route('asistente.chat'), ['mensaje' => 'Hola asistente']);
+    $iaResponse->assertOk();
+    expect($iaResponse->json('respuesta'))
+        ->toBe('¡Hola! Tu cita está lista.')
+        ->not->toMatch($emojiRegex);
+});
