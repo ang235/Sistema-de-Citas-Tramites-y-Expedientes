@@ -153,13 +153,6 @@
                 {{ $folioCodigo }}
             </span>
         </div>
-        <div class="flex items-center gap-2">
-            <button onclick="navigator.clipboard.writeText('{{ $folioCodigo }}'); alert('Folio copiado al portapapeles');"
-                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#111f33] border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-[#0b1c30] dark:text-slate-200 text-xs font-semibold transition-colors shadow-xs cursor-pointer">
-                <span class="material-symbols-outlined text-sm">content_copy</span>
-                <span>Copiar Folio</span>
-            </button>
-        </div>
     </div>
 
     {{-- ══════════════════════════════════════════ HEADER EXPEDIENTE ══ --}}
