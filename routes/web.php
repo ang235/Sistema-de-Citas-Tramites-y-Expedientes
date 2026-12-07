@@ -37,10 +37,18 @@ Route::get('/tramites/{id}', [TramiteCiudadanoController::class, 'show'])->name(
 Route::middleware(['auth', 'role:ciudadano'])->group(function (): void {
     // Expedientes y Seguimiento (sólo trámites propios del ciudadano)
     Route::get('/expedientes', [ExpedienteCiudadanoController::class, 'index'])->name('expedientes.index');
-    Route::get('/expedientes/{codigoFolio}', [ExpedienteCiudadanoController::class, 'show'])->name('expedientes.show');
-    Route::get('/expedientes/{codigoFolio}/resolucion/pdf', [ResolucionController::class, 'descargarPdfPorFolio'])->name('expedientes.resolucion.pdf');
-    Route::get('/expedientes/documentos/{idDocumento}/archivo', [MesaDictamenController::class, 'verArchivo'])->name('expedientes.documentos.archivo');
-    Route::post('/expedientes/observacion/{idObservacion}/solventar', [ExpedienteCiudadanoController::class, 'solventarObservacion'])->name('expedientes.solventar');
+    Route::get('/expedientes/{codigoFolio}', [ExpedienteCiudadanoController::class, 'show'])
+        ->middleware('expediente.acceso')
+        ->name('expedientes.show');
+    Route::get('/expedientes/{codigoFolio}/resolucion/pdf', [ResolucionController::class, 'descargarPdfPorFolio'])
+        ->middleware('expediente.acceso')
+        ->name('expedientes.resolucion.pdf');
+    Route::get('/expedientes/documentos/{idDocumento}/archivo', [MesaDictamenController::class, 'verArchivo'])
+        ->middleware('expediente.acceso')
+        ->name('expedientes.documentos.archivo');
+    Route::post('/expedientes/observacion/{idObservacion}/solventar', [ExpedienteCiudadanoController::class, 'solventarObservacion'])
+        ->middleware('expediente.acceso')
+        ->name('expedientes.solventar');
 
     // Inicio de solicitud de trámite ciudadano
     Route::get('/tramites/{idTipoTramite}/iniciar', [SolicitudCiudadanoController::class, 'create'])->name('solicitudes.create');
@@ -70,15 +78,19 @@ Route::middleware('auth')->group(function (): void {
 */
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
     Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 
     Route::get('/forgot-password', [PasswordResetController::class, 'showForgotPasswordForm'])->name('password.request');
-    Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])->name('password.email');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])
+        ->middleware('throttle:5,1')
+        ->name('password.email');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetPasswordForm'])->name('password.reset');
-    Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])->name('password.update');
+    Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])
+        ->middleware('throttle:5,1')
+        ->name('password.update');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
@@ -88,30 +100,45 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 | Portal Interno — Enterprise / Operativo & Administración
 |--------------------------------------------------------------------------
 */
-Route::prefix('portal')->name('portal.')->middleware('auth')->group(function (): void {
+Route::prefix('portal')->name('portal.')->middleware(['auth', 'role:revisor,supervisor,admin'])->group(function (): void {
     // Dashboard y KPIs
     Route::get('/dashboard', [DashboardOperativoController::class, 'index'])->name('dashboard');
-    Route::get('/supervisor/dashboard', [DashboardOperativoController::class, 'supervisorIndex'])->name('supervisor-dashboard');
-    Route::get('/revisor/panel', [RevisorDashboardController::class, 'index'])->name('revisor-dashboard');
-    Route::get('/metricas', [DashboardOperativoController::class, 'index'])->name('metricas');
+    Route::get('/supervisor/dashboard', [DashboardOperativoController::class, 'supervisorIndex'])
+        ->middleware('role:supervisor,admin')
+        ->name('supervisor-dashboard');
+    Route::get('/revisor/panel', [RevisorDashboardController::class, 'index'])
+        ->middleware('role:revisor,admin')
+        ->name('revisor-dashboard');
 
-    // Matriz de Asignaciones y Carga de Trabajo
-    Route::get('/matriz-cargas', [AsignacionController::class, 'index'])->name('matriz-cargas');
-    Route::post('/asignaciones', [AsignacionController::class, 'store'])->name('asignaciones.store');
-    Route::post('/asignaciones/auto', [AsignacionController::class, 'autoAsignar'])->name('asignaciones.auto');
+    // Matriz de Asignaciones y Carga de Trabajo (solo Supervisión / Administración)
+    Route::middleware('role:supervisor,admin')->group(function (): void {
+        Route::get('/matriz-cargas', [AsignacionController::class, 'index'])->name('matriz-cargas');
+        Route::post('/asignaciones', [AsignacionController::class, 'store'])->name('asignaciones.store');
+        Route::post('/asignaciones/auto', [AsignacionController::class, 'autoAsignar'])->name('asignaciones.auto');
+    });
 
     // Mesa de Dictamen & Evaluación de Expedientes
     Route::get('/mesa-dictamen', [MesaDictamenController::class, 'index'])->name('mesa-dictamen');
-    Route::get('/expedientes', [MesaDictamenController::class, 'index'])->name('expedientes');
-    Route::get('/expedientes/{idSolicitud}', [MesaDictamenController::class, 'show'])->name('expedientes.show');
-    Route::get('/expedientes/{idSolicitud}/evaluar', [MesaDictamenController::class, 'show'])->name('expedientes.evaluar');
-    Route::get('/documentos/{idDocumento}/archivo', [MesaDictamenController::class, 'verArchivo'])->name('documentos.archivo');
-    Route::post('/documentos/{idDocumento}/evaluar', [MesaDictamenController::class, 'evaluarDocumento'])->name('documentos.evaluar');
-    Route::post('/asignaciones/{idAsignacion}/revision', [MesaDictamenController::class, 'registrarRevision'])->name('revisiones.store');
+    Route::get('/expedientes/{idSolicitud}/evaluar', [MesaDictamenController::class, 'show'])
+        ->middleware('expediente.acceso')
+        ->name('expedientes.evaluar');
+    Route::get('/documentos/{idDocumento}/archivo', [MesaDictamenController::class, 'verArchivo'])
+        ->middleware('expediente.acceso')
+        ->name('documentos.archivo');
+    Route::post('/documentos/{idDocumento}/evaluar', [MesaDictamenController::class, 'evaluarDocumento'])
+        ->middleware(['role:revisor,admin', 'expediente.acceso'])
+        ->name('documentos.evaluar');
+    Route::post('/asignaciones/{idAsignacion}/revision', [MesaDictamenController::class, 'registrarRevision'])
+        ->middleware(['role:revisor,admin', 'expediente.acceso'])
+        ->name('revisiones.store');
 
     // Resoluciones
-    Route::post('/expedientes/{idSolicitud}/resolucion', [ResolucionController::class, 'store'])->name('resoluciones.store');
-    Route::get('/expedientes/{idSolicitud}/resolucion/pdf', [ResolucionController::class, 'descargarPdf'])->name('resoluciones.pdf');
+    Route::post('/expedientes/{idSolicitud}/resolucion', [ResolucionController::class, 'store'])
+        ->middleware(['role:supervisor,admin', 'expediente.acceso'])
+        ->name('resoluciones.store');
+    Route::get('/expedientes/{idSolicitud}/resolucion/pdf', [ResolucionController::class, 'descargarPdf'])
+        ->middleware('expediente.acceso')
+        ->name('resoluciones.pdf');
 
     // Citas Operativas
     Route::get('/citas', [CitaOperativaController::class, 'index'])->name('citas');

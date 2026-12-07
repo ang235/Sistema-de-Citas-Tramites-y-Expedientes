@@ -4,6 +4,7 @@ use App\Http\Middleware\CheckRole;
 use App\Http\Middleware\RedirigirLocalhostAIp;
 use App\Http\Middleware\RegistrarBitacora;
 use App\Http\Middleware\VerificarAccesoSolicitud;
+use App\Http\Middleware\VerificarUsuarioActivo;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,10 +17,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: '*');
+        $trustedProxies = env('TRUSTED_PROXIES');
+        if (is_string($trustedProxies) && trim($trustedProxies) !== '') {
+            $middleware->trustProxies(at: array_map('trim', explode(',', $trustedProxies)));
+        }
 
         $middleware->web(append: [
             RedirigirLocalhostAIp::class,
+            VerificarUsuarioActivo::class,
         ]);
 
         $middleware->validateCsrfTokens(except: [

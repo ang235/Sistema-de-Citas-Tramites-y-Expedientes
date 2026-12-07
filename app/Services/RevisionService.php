@@ -51,12 +51,15 @@ class RevisionService
      */
     public function registrarObservacion(Revision $revision, string $detalles, Usuario $revisor): Observacion
     {
-        $solicitud = $revision->asignacion?->solicitud;
-        if ($solicitud && $solicitud->conteoObservacionesEmitidas() >= Solicitud::MAX_SUBSANACIONES) {
-            throw new DomainException('Se ha alcanzado el límite máximo de '.Solicitud::MAX_SUBSANACIONES.' subsanaciones para este expediente.');
-        }
-
         return DB::transaction(function () use ($revision, $detalles, $revisor): Observacion {
+            $revision->loadMissing('asignacion');
+            $idSolicitud = $revision->asignacion?->ID_Solicitud;
+            $solicitud = $idSolicitud ? Solicitud::lockForUpdate()->find($idSolicitud) : null;
+
+            if ($solicitud && $solicitud->haAlcanzadoLimiteSubsanaciones()) {
+                throw new DomainException('Se ha alcanzado el límite máximo de '.Solicitud::MAX_SUBSANACIONES.' subsanaciones para este expediente.');
+            }
+
             $observacion = Observacion::create([
                 'ID_Revision' => $revision->ID_Revision,
                 'Detalles' => $detalles,
@@ -66,6 +69,7 @@ class RevisionService
             // Regla: Auditoría y Bitácora obligatoria
             Bitacora::create([
                 'ID_Usuarios' => $revisor->ID_Usuarios,
+                'ID_Solicitud' => $idSolicitud,
                 'Accion' => 'Apertura de Observación',
                 'Descripcion' => sprintf(
                     'Observación #%d emitida en la revisión #%d. Detalles: %s',
@@ -89,30 +93,39 @@ class RevisionService
         ?VersionDoc $nuevaVersionDoc,
         Usuario $ciudadano
     ): Respuesta {
-        $solicitud = $observacion->revision?->asignacion?->solicitud;
-        if ($solicitud && $solicitud->conteoSubsanacionesRealizadas() >= Solicitud::MAX_SUBSANACIONES) {
-            throw new DomainException('Se ha alcanzado el límite máximo de '.Solicitud::MAX_SUBSANACIONES.' subsanaciones para este expediente.');
-        }
-
         return DB::transaction(function () use ($observacion, $mensaje, $nuevaVersionDoc, $ciudadano): Respuesta {
+            /** @var Observacion $obsBloqueada */
+            $obsBloqueada = Observacion::with('revision.asignacion')->lockForUpdate()->findOrFail($observacion->ID_Observacion);
+            $idSolicitud = $obsBloqueada->revision?->asignacion?->ID_Solicitud;
+            $solicitud = $idSolicitud ? Solicitud::lockForUpdate()->find($idSolicitud) : null;
+
+            if (! $obsBloqueada->estaAbierta()) {
+                throw new DomainException('Esta observación ya fue subsanada o cerrada previamente.');
+            }
+
+            if ($solicitud && $solicitud->haAlcanzadoLimiteSubsanaciones()) {
+                throw new DomainException('Se ha alcanzado el límite máximo de '.Solicitud::MAX_SUBSANACIONES.' subsanaciones para este expediente.');
+            }
+
             $respuesta = Respuesta::create([
-                'ID_Observacion' => $observacion->ID_Observacion,
+                'ID_Observacion' => $obsBloqueada->ID_Observacion,
                 'ID_Version_Doc' => $nuevaVersionDoc?->ID_Version_Doc,
                 'Mensaje_Respuesta' => $mensaje,
                 'Fecha_Respuesta' => now(),
             ]);
 
-            $observacion->update([
+            $obsBloqueada->update([
                 'Estado_Obs' => 'Subsanada',
             ]);
 
             // Regla: Auditoría y Bitácora obligatoria
             Bitacora::create([
                 'ID_Usuarios' => $ciudadano->ID_Usuarios,
+                'ID_Solicitud' => $idSolicitud,
                 'Accion' => 'Subsanación de Observación',
                 'Descripcion' => sprintf(
                     'Observación #%d subsanada con respuesta #%d. Versión de documento adjunto: %s',
-                    $observacion->ID_Observacion,
+                    $obsBloqueada->ID_Observacion,
                     $respuesta->ID_Respuesta,
                     $nuevaVersionDoc?->ID_Version_Doc ?? 'Ninguna'
                 ),

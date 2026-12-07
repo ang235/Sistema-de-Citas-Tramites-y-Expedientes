@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\Rol;
 use App\Models\TipoTramite;
 use App\Models\Usuario;
 use App\Models\VersionTramite;
@@ -94,6 +95,7 @@ test('unauthenticated users are redirected from expedientes', function () {
 });
 
 test('authenticated citizen can view profile and update name', function () {
+    $rolCiudadano = Rol::firstOrCreate(['Nombre' => 'Ciudadano']);
     $usuario = Usuario::create([
         'Nombre' => 'Ciudadano Original',
         'Email' => 'original@example.com',
@@ -101,6 +103,7 @@ test('authenticated citizen can view profile and update name', function () {
         'Activo' => true,
         'Fecha_Creacion' => now(),
     ]);
+    $usuario->roles()->attach($rolCiudadano->ID_Rol);
 
     $response = $this->actingAs($usuario)->get(route('profile.show'));
     $response->assertStatus(200);
@@ -109,6 +112,7 @@ test('authenticated citizen can view profile and update name', function () {
     $updateResponse = $this->actingAs($usuario)->put(route('profile.update'), [
         'nombre' => 'Ciudadano Modificado',
         'email' => 'modificado@example.com',
+        'current_password' => 'password123',
     ]);
 
     $updateResponse->assertSessionHas('success');

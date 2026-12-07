@@ -122,8 +122,10 @@
                 <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Estado del Expediente</label>
                 <select name="estado" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-xs text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-secondary/20 cursor-pointer">
                     <option value="">Todos los estados</option>
+                    <option value="Radicada"    @selected($estadoFiltro === 'Radicada')>Radicada</option>
                     <option value="Pendiente"   @selected($estadoFiltro === 'Pendiente')>Pendiente</option>
-                    <option value="En Revisión" @selected($estadoFiltro === 'En Revisión')>En Revisión</option>
+                    <option value="En_Revision" @selected($estadoFiltro === 'En_Revision')>En Revisión</option>
+                    <option value="Observado"   @selected($estadoFiltro === 'Observado')>Observado</option>
                     <option value="Aprobado"    @selected($estadoFiltro === 'Aprobado')>Aprobado</option>
                     <option value="Rechazado"   @selected($estadoFiltro === 'Rechazado')>Rechazado</option>
                     <option value="Concluido"   @selected($estadoFiltro === 'Concluido')>Concluido</option>
@@ -171,10 +173,10 @@
                     $revisor = $sol->asignaciones->first()?->revisor ?? $cita?->revisor ?? null;
                     $solId   = $sol->ID_Solicitud;
                     $estadoClass = match($sol->Estado_Solicitud) {
-                        'Aprobado', 'Concluido' => 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
-                        'En Revisión'           => 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800',
-                        'Rechazado'             => 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800',
-                        default                 => 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+                        'Aprobado', 'Concluido'       => 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+                        'En_Revision', 'En Revisión'  => 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+                        'Rechazado'                   => 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800',
+                        default                       => 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800',
                     };
                 @endphp
                 <div class="p-3.5 space-y-3 transition-colors"
@@ -190,7 +192,7 @@
                             <span class="text-[10px] text-slate-400 font-mono">#{{ $solId }}</span>
                         </div>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $estadoClass }}">
-                            {{ $sol->Estado_Solicitud }}
+                            {{ str_replace('_', ' ', $sol->Estado_Solicitud) }}
                         </span>
                     </div>
 
@@ -400,14 +402,14 @@
                             <td class="py-3.5 px-4 text-center">
                                 @php
                                     $estadoClass = match($sol->Estado_Solicitud) {
-                                        'Aprobado', 'Concluido' => 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
-                                        'En Revisión'           => 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800',
-                                        'Rechazado'             => 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800',
-                                        default                 => 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+                                        'Aprobado', 'Concluido'       => 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+                                        'En_Revision', 'En Revisión'  => 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+                                        'Rechazado'                   => 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800',
+                                        default                       => 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800',
                                     };
                                 @endphp
                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold border {{ $estadoClass }}">
-                                    {{ $sol->Estado_Solicitud }}
+                                    {{ str_replace('_', ' ', $sol->Estado_Solicitud) }}
                                 </span>
                             </td>
 

@@ -54,6 +54,20 @@ class TipoTramite extends Model
      */
     public function versionVigente(): ?VersionTramite
     {
+        $coleccion = null;
+        if ($this->relationLoaded('versiones')) {
+            $coleccion = $this->getRelation('versiones');
+        } elseif ($this->relationLoaded('versionesTramite')) {
+            $coleccion = $this->getRelation('versionesTramite');
+        }
+
+        if ($coleccion !== null) {
+            return $coleccion
+                ->where('Estado_Ver_Tr', 'Vigente')
+                ->sortByDesc('ID_Version_Tramite')
+                ->first();
+        }
+
         return $this->versiones()->where('Estado_Ver_Tr', 'Vigente')->latest('ID_Version_Tramite')->first();
     }
 }

@@ -30,9 +30,11 @@ class TipoTramiteController extends Controller
                         ->with('requisitos');
                 }])
                 ->when($buscar, function ($q, $term): void {
-                    $q->where('Nombre', 'like', "%{$term}%")
-                        ->orWhere('Descripcion', 'like', "%{$term}%")
-                        ->orWhereHas('versionesTramite', fn ($v) => $v->where('No_Version', 'like', "%{$term}%"));
+                    $q->where(function ($sub) use ($term): void {
+                        $sub->where('Nombre', 'like', "%{$term}%")
+                            ->orWhere('Descripcion', 'like', "%{$term}%")
+                            ->orWhereHas('versionesTramite', fn ($v) => $v->where('No_Version', 'like', "%{$term}%"));
+                    });
                 })
                 ->orderBy('Nombre')
                 ->paginate(15)
@@ -76,8 +78,10 @@ class TipoTramiteController extends Controller
                 $q->where('Estado_Tipo_Tr', '!=', 'Inactivo');
             })
             ->when($buscar, function ($q, $term): void {
-                $q->where('Nombre', 'like', "%{$term}%")
-                    ->orWhere('Descripcion', 'like', "%{$term}%");
+                $q->where(function ($sub) use ($term): void {
+                    $sub->where('Nombre', 'like', "%{$term}%")
+                        ->orWhere('Descripcion', 'like', "%{$term}%");
+                });
             })
             ->orderBy('Nombre');
 

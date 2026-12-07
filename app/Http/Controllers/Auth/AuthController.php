@@ -88,17 +88,19 @@ class AuthController extends Controller
             'Activo' => true,
         ]);
 
-        // Asignar rol Ciudadano por defecto si existe
+        // Asignar rol Ciudadano por defecto (creándolo si no existe en BD limpia)
         $rolCiudadano = Rol::where('Nombre', 'like', '%Ciudadano%')->first()
             ?? Rol::where('Nombre', 'like', '%Solicitante%')->first()
-            ?? Rol::where('Nombre', 'Ciudadano')->first();
-        if ($rolCiudadano !== null) {
-            $usuario->roles()->attach($rolCiudadano->ID_Rol);
-        }
+            ?? Rol::firstOrCreate(
+                ['Nombre' => 'Ciudadano'],
+                ['Descripcion' => 'Usuario ciudadano o solicitante']
+            );
+        $usuario->roles()->attach($rolCiudadano->ID_Rol);
 
         $usuario->load('roles');
 
         Auth::login($usuario);
+        $request->session()->regenerate();
 
         Bitacora::create([
             'ID_Usuarios' => $usuario->ID_Usuarios,

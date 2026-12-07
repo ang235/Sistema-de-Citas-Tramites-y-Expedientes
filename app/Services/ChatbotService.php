@@ -269,7 +269,8 @@ class ChatbotService
 
         foreach ($tramites as $tramite) {
             $nombreTramite = mb_strtolower($tramite->Nombre, 'UTF-8');
-            $palabrasClave = explode(' ', str_replace(['de', 'y', 'en', 'para', 'el', 'la', 'los', 'las'], '', $nombreTramite));
+            $nombreSinConectores = preg_replace('/\b(de|y|en|para|el|la|los|las|del|al|con|por|un|una)\b/u', ' ', $nombreTramite) ?? $nombreTramite;
+            $palabrasClave = preg_split('/\s+/u', trim($nombreSinConectores), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
             $coincide = false;
             foreach ($palabrasClave as $p) {

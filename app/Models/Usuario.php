@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection as SupportCollection;
 
 /**
  * @property int $ID_Usuarios
@@ -31,7 +32,7 @@ use Illuminate\Notifications\Notifiable;
  * @property-read Collection<int, Resolucion> $resolucionesSupervisadas
  */
 #[Fillable(['Nombre', 'Email', 'Contrasena', 'Fecha_Creacion', 'Activo'])]
-#[Hidden(['Contrasena', 'remember_token'])]
+#[Hidden(['Contrasena'])]
 class Usuario extends Authenticatable
 {
     use HasFactory, Notifiable;
@@ -43,6 +44,13 @@ class Usuario extends Authenticatable
     public $incrementing = true;
 
     protected $keyType = 'int';
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'Activo' => true,
+    ];
 
     public function getAuthPasswordName(): string
     {
@@ -61,12 +69,7 @@ class Usuario extends Authenticatable
 
     public function getRoleLabelAttribute(): string
     {
-        return $this->roles->first()?->Nombre ?? 'Solicitante / Ciudadano';
-    }
-
-    public function getActivoAttribute(): bool
-    {
-        return (bool) ($this->attributes['Activo'] ?? true);
+        return $this->rolesCargados()->first()?->Nombre ?? 'Sin rol asignado';
     }
 
     protected function casts(): array
@@ -156,11 +159,25 @@ class Usuario extends Authenticatable
     }
 
     /**
+     * Obtiene la colección de roles cargada sin duplicar consultas.
+     *
+     * @return SupportCollection<int, Rol>
+     */
+    protected function rolesCargados(): SupportCollection
+    {
+        if (! $this->relationLoaded('roles')) {
+            $this->load('roles');
+        }
+
+        return $this->getRelation('roles');
+    }
+
+    /**
      * Comprueba si el usuario tiene un rol determinado.
      */
     public function tieneRol(string $nombreRol): bool
     {
-        return $this->roles->contains(fn ($r) => strcasecmp((string) $r->Nombre, $nombreRol) === 0);
+        return $this->rolesCargados()->contains(fn ($r) => strcasecmp((string) $r->Nombre, $nombreRol) === 0);
     }
 
     /**
@@ -168,7 +185,7 @@ class Usuario extends Authenticatable
      */
     public function esAdministrador(): bool
     {
-        return $this->roles->contains(fn ($r) => str_contains(strtolower((string) $r->Nombre), 'admin'));
+        return $this->rolesCargados()->contains(fn ($r) => str_contains(strtolower((string) $r->Nombre), 'admin'));
     }
 
     /**
@@ -176,7 +193,7 @@ class Usuario extends Authenticatable
      */
     public function esRevisor(): bool
     {
-        return $this->roles->contains(fn ($r) => str_contains(strtolower((string) $r->Nombre), 'revisor'));
+        return $this->rolesCargados()->contains(fn ($r) => str_contains(strtolower((string) $r->Nombre), 'revisor'));
     }
 
     /**
@@ -184,15 +201,22 @@ class Usuario extends Authenticatable
      */
     public function esSupervisor(): bool
     {
-        return $this->roles->contains(fn ($r) => str_contains(strtolower((string) $r->Nombre), 'supervisor'));
+        return $this->rolesCargados()->contains(fn ($r) => str_contains(strtolower((string) $r->Nombre), 'supervisor'));
     }
 
     /**
-     * Comprueba si el usuario es ciudadano/solicitante.
+     * Comprueba si el usuario es ciudadano/solicitante con rol explícito.
      */
     public function esCiudadano(): bool
     {
-        return ! $this->esAdministrador() && ! $this->esRevisor() && ! $this->esSupervisor();
+        if ($this->esAdministrador() || $this->esRevisor() || $this->esSupervisor()) {
+            return false;
+        }
+
+        return $this->rolesCargados()->contains(
+            fn ($r): bool => str_contains(strtolower((string) $r->Nombre), 'ciudadano')
+                || str_contains(strtolower((string) $r->Nombre), 'solicitante')
+        );
     }
 
     /**

@@ -18,8 +18,10 @@ class TramiteCiudadanoController extends Controller
         $tramites = TipoTramite::query()
             ->where('Estado_Tipo_Tr', 'Activo')
             ->when($search, function ($query, $term): void {
-                $query->where('Nombre', 'like', "%{$term}%")
-                    ->orWhere('Descripcion', 'like', "%{$term}%");
+                $query->where(function ($sub) use ($term): void {
+                    $sub->where('Nombre', 'like', "%{$term}%")
+                        ->orWhere('Descripcion', 'like', "%{$term}%");
+                });
             })
             ->with(['versiones' => function ($query): void {
                 $query->where('Estado_Ver_Tr', 'Vigente')->with('requisitos');
@@ -39,8 +41,10 @@ class TramiteCiudadanoController extends Controller
         $tramites = TipoTramite::query()
             ->where('Estado_Tipo_Tr', 'Activo')
             ->when($search, function ($query, $term): void {
-                $query->where('Nombre', 'like', "%{$term}%")
-                    ->orWhere('Descripcion', 'like', "%{$term}%");
+                $query->where(function ($sub) use ($term): void {
+                    $sub->where('Nombre', 'like', "%{$term}%")
+                        ->orWhere('Descripcion', 'like', "%{$term}%");
+                });
             })
             ->with(['versiones' => function ($query): void {
                 $query->where('Estado_Ver_Tr', 'Vigente')->with('requisitos');

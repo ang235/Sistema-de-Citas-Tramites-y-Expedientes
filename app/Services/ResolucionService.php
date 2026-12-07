@@ -44,8 +44,17 @@ class ResolucionService
         }
 
         return DB::transaction(function () use ($solicitud, $supervisor, $tipoResolucion): Resolucion {
+            /** @var Solicitud $solicitudBloqueada */
+            $solicitudBloqueada = Solicitud::with('resoluciones')
+                ->lockForUpdate()
+                ->findOrFail($solicitud->ID_Solicitud);
+
+            if ($solicitudBloqueada->resoluciones->isNotEmpty() || $solicitudBloqueada->Estado_Solicitud === 'Concluido') {
+                throw new DomainException('La solicitud ya cuenta con una resolución emitida o se encuentra concluida.');
+            }
+
             $resolucion = Resolucion::create([
-                'ID_Solicitud' => $solicitud->ID_Solicitud,
+                'ID_Solicitud' => $solicitudBloqueada->ID_Solicitud,
                 'ID_Supervisor' => $supervisor->ID_Usuarios,
                 'Fecha_Emision_Resolucion' => now(),
                 'Tipo_Resolucion' => $tipoResolucion,
@@ -53,21 +62,23 @@ class ResolucionService
 
             // Sincronizar el estado del expediente con la resolución emitida
             $nuevoEstado = match ($tipoResolucion) {
-                'Aprobada', 'Concluida', 'Favorable' => 'Aprobado',
+                'Aprobada', 'Favorable' => 'Aprobado',
+                'Concluida' => 'Concluido',
                 'Rechazada', 'Improcedente', 'Desfavorable', 'Inadmisible', 'Cancelada' => 'Rechazado',
                 default => 'Concluido',
             };
-            $solicitud->update(['Estado_Solicitud' => $nuevoEstado]);
+            $solicitudBloqueada->update(['Estado_Solicitud' => $nuevoEstado]);
 
             // Regla: Auditoría y Bitácora obligatoria (Emisión de resolución)
             Bitacora::create([
                 'ID_Usuarios' => $supervisor->ID_Usuarios,
+                'ID_Solicitud' => $solicitudBloqueada->ID_Solicitud,
                 'Accion' => 'Emisión de Resolución',
                 'Descripcion' => sprintf(
                     'Resolución final #%d emitida con dictamen "%s" para la solicitud #%d por el supervisor #%d (%s).',
                     $resolucion->ID_Resolucion,
                     $tipoResolucion,
-                    $solicitud->ID_Solicitud,
+                    $solicitudBloqueada->ID_Solicitud,
                     $supervisor->ID_Usuarios,
                     $supervisor->Nombre
                 ),

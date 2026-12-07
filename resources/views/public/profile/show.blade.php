@@ -304,7 +304,7 @@
     </div>
 
     {{-- ══ SECCIÓN 3: DATOS + CONTRASEÑA (TABS SEPARADOS) ══ --}}
-    <div x-data="{ tab: '{{ $errors->has('current_password') || $errors->has('password') ? 'password' : 'datos' }}' }"
+    <div x-data="{ tab: '{{ ($errors->has('password') || ($errors->has('current_password') && old('solo_datos') !== '1')) ? 'password' : 'datos' }}' }"
          class="bg-white dark:bg-[#111f33] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
 
         {{-- Tab Header --}}
@@ -370,6 +370,20 @@
                                required
                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#0051d5]">
                         @error('email') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="datos_current_password" class="block text-xs font-semibold text-[#0b1c30] dark:text-slate-200 mb-1">
+                            Contraseña Actual <span class="text-slate-400 font-normal">(requerida si cambias tu correo)</span>
+                        </label>
+                        <input type="password"
+                               name="current_password"
+                               id="datos_current_password"
+                               autocomplete="current-password"
+                               class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#0051d5]">
+                        @if(old('solo_datos') === '1')
+                            @error('current_password') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
+                        @endif
                     </div>
 
                     <div class="pt-2">

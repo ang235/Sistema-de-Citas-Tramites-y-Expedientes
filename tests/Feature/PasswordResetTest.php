@@ -44,14 +44,15 @@ test('sends password reset link to registered user and logs mail', function () {
     ]);
 });
 
-test('fails when email does not exist for password reset', function () {
+test('returns generic status and sends no email when email does not exist for password reset', function () {
     Mail::fake();
 
     $response = $this->post(route('password.email'), [
         'email' => 'no_existe@example.com',
     ]);
 
-    $response->assertSessionHasErrors(['email']);
+    $response->assertSessionHas('status');
+    $response->assertSessionHasNoErrors();
     Mail::assertNothingSent();
 });
 
@@ -68,7 +69,7 @@ test('can reset password with a valid token', function () {
 
     RecuperacionContrasena::create([
         'ID_Usuarios' => $usuario->ID_Usuarios,
-        'Token' => $token,
+        'Token' => hash('sha256', $token),
         'Expiracion' => now()->addMinutes(60),
     ]);
 
@@ -88,7 +89,6 @@ test('can reset password with a valid token', function () {
     // Verify token was deleted after consumption
     $this->assertDatabaseMissing('recuperacion_contrasena', [
         'ID_Usuarios' => $usuario->ID_Usuarios,
-        'Token' => $token,
     ]);
 });
 
@@ -105,7 +105,7 @@ test('cannot reset password with expired token', function () {
 
     RecuperacionContrasena::create([
         'ID_Usuarios' => $usuario->ID_Usuarios,
-        'Token' => $token,
+        'Token' => hash('sha256', $token),
         'Expiracion' => now()->subMinutes(10),
     ]);
 

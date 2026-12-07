@@ -447,14 +447,14 @@
                                     <span>Requisitos</span>
                                 </button>
                                 <button type="button"
-                                        @click="showEditTramiteModal = true; currentTramiteId = {{ $tipo->ID_Tipo_Tramite }}; currentTramiteName = '{{ addslashes($tipo->Nombre) }}'; currentTramiteDesc = '{{ addslashes($tipo->Descripcion ?? '') }}'; currentTramiteEstado = '{{ $tipo->Estado_Tipo_Tr ?? 'Activo' }}';"
+                                        @click="showEditTramiteModal = true; currentTramiteId = {{ $tipo->ID_Tipo_Tramite }}; currentTramiteName = @js($tipo->Nombre); currentTramiteDesc = @js($tipo->Descripcion ?? ''); currentTramiteEstado = @js($tipo->Estado_Tipo_Tr ?? 'Activo');"
                                         class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-semibold transition-colors cursor-pointer"
                                         title="Editar procedimiento">
                                     <span class="material-symbols-outlined text-xs">edit</span>
                                     <span>Editar</span>
                                 </button>
                                 <button type="button"
-                                        @click="showNewVersionModal = true; currentTramiteId = {{ $tipo->ID_Tipo_Tramite }}; currentTramiteName = '{{ addslashes($tipo->Nombre) }}';"
+                                        @click="showNewVersionModal = true; currentTramiteId = {{ $tipo->ID_Tipo_Tramite }}; currentTramiteName = @js($tipo->Nombre);"
                                         class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition-colors cursor-pointer"
                                         title="Nueva versión normativa">
                                     <span class="material-symbols-outlined text-xs">history_edu</span>
@@ -462,7 +462,7 @@
                                 </button>
                                 @if($version)
                                     <button type="button"
-                                            @click="showNewReqModal = true; currentVersionId = {{ $version->ID_Version_Tramite }}; currentTramiteName = '{{ addslashes($tipo->Nombre) }} (v{{ $version->No_Version }})';"
+                                            @click="showNewReqModal = true; currentVersionId = {{ $version->ID_Version_Tramite }}; currentTramiteName = @js($tipo->Nombre . ' (v' . $version->No_Version . ')');"
                                             class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-semibold transition-colors cursor-pointer"
                                             title="Agregar requisito a versión activa">
                                         <span class="material-symbols-outlined text-xs">add_task</span>
@@ -505,7 +505,7 @@
 
                                     @if($version)
                                         <button type="button"
-                                                @click="showNewReqModal = true; currentVersionId = {{ $version->ID_Version_Tramite }}; currentTramiteName = '{{ addslashes($tipo->Nombre) }} ({{ Str::startsWith($version->No_Version, 'v') ? $version->No_Version : 'v'.$version->No_Version }})';"
+                                                @click="showNewReqModal = true; currentVersionId = {{ $version->ID_Version_Tramite }}; currentTramiteName = @js($tipo->Nombre . ' (' . (Str::startsWith($version->No_Version, 'v') ? $version->No_Version : 'v'.$version->No_Version) . ')');"
                                                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer shrink-0">
                                             <span class="material-symbols-outlined text-sm">add_task</span>
                                             <span>+ Agregar Requisito</span>
@@ -552,7 +552,7 @@
                                         <p class="text-xs font-semibold text-slate-700">Este trámite no tiene requisitos registrados en su versión activa.</p>
                                         @if($version)
                                             <button type="button"
-                                                    @click="showNewReqModal = true; currentVersionId = {{ $version->ID_Version_Tramite }}; currentTramiteName = '{{ addslashes($tipo->Nombre) }} ({{ Str::startsWith($version->No_Version, 'v') ? $version->No_Version : 'v'.$version->No_Version }})';"
+                                                    @click="showNewReqModal = true; currentVersionId = {{ $version->ID_Version_Tramite }}; currentTramiteName = @js($tipo->Nombre . ' (' . (Str::startsWith($version->No_Version, 'v') ? $version->No_Version : 'v'.$version->No_Version) . ')');"
                                                     class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#001229] text-white text-xs font-semibold hover:bg-[#0f2744] transition-colors cursor-pointer mt-1">
                                                 <span class="material-symbols-outlined text-sm">add</span>
                                                 <span>Crear el primer requisito</span>

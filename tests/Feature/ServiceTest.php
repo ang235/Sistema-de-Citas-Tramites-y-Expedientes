@@ -50,9 +50,14 @@ test('solicitud service generates sequential and unique folio format SETC-YYYY-N
 });
 
 test('cita service enforces 1 hour duration and 30 minutes separation rule', function () {
-    $usuario = Usuario::create([
+    $usuario1 = Usuario::create([
         'Nombre' => 'Carlos Gomez',
         'Email' => 'carlos@setc.gob',
+        'Contrasena' => 'secret123',
+    ]);
+    $usuario2 = Usuario::create([
+        'Nombre' => 'Lucia Gomez',
+        'Email' => 'lucia@setc.gob',
         'Contrasena' => 'secret123',
     ]);
 
@@ -60,19 +65,19 @@ test('cita service enforces 1 hour duration and 30 minutes separation rule', fun
     $fecha = now()->addDays(2)->toDateString();
 
     // 1. Agendar cita inicial a las 10:00 (ocupa 10:00 a 11:00 + margen hasta 11:30)
-    $cita1 = $service->agendarCita($usuario, null, $fecha, '10:00');
+    $cita1 = $service->agendarCita($usuario1, null, $fecha, '10:00');
     expect($cita1->Estado_Citas)->toBe('Programada');
 
     // 2. Intentar agendar a las 10:45 (colisiona porque la primera aún está en atención)
-    expect(fn () => $service->agendarCita($usuario, null, $fecha, '10:45'))
+    expect(fn () => $service->agendarCita($usuario2, null, $fecha, '10:45'))
         ->toThrow(DomainException::class);
 
     // 3. Intentar agendar a las 11:15 (colisiona dentro del margen de 30 minutos de separación)
-    expect(fn () => $service->agendarCita($usuario, null, $fecha, '11:15'))
+    expect(fn () => $service->agendarCita($usuario2, null, $fecha, '11:15'))
         ->toThrow(DomainException::class);
 
     // 4. Agendar a las 11:30 (permitida: 1 hora de atención + 30 min de margen transcurridos)
-    $cita2 = $service->agendarCita($usuario, null, $fecha, '11:30');
+    $cita2 = $service->agendarCita($usuario2, null, $fecha, '11:30');
     expect($cita2->Estado_Citas)->toBe('Programada');
 });
 

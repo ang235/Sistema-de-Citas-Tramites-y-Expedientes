@@ -49,6 +49,9 @@ class RegistrarBitacora
             // Limpieza de parámetros sensibles antes de serializar
             $payload = $request->except([
                 'password',
+                'current_password',
+                'password_actual',
+                'new_password',
                 'Contrasena',
                 'password_confirmation',
                 'token',

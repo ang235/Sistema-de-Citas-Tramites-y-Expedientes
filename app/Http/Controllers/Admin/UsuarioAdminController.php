@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class UsuarioAdminController extends Controller
@@ -89,6 +90,8 @@ class UsuarioAdminController extends Controller
 
     public function updateRoles(Request $request, int $id): RedirectResponse
     {
+        abort_if((int) Auth::id() === $id, 403, 'No puede modificar su propio rol institucional.');
+
         // Validar estrictamente un único rol
         $validated = $request->validate([
             'id_rol' => ['required', 'integer', 'exists:roles,ID_Rol'],
@@ -131,6 +134,10 @@ class UsuarioAdminController extends Controller
         $nuevoEstado = ! ($usuario->Activo ?? true);
         $usuario->Activo = $nuevoEstado;
         $usuario->save();
+
+        if (! $nuevoEstado && Schema::hasTable('sessions')) {
+            DB::table('sessions')->where('user_id', $usuario->ID_Usuarios)->delete();
+        }
 
         $accion = $nuevoEstado ? 'Habilitación de usuario' : 'Deshabilitación de usuario';
         Bitacora::create([

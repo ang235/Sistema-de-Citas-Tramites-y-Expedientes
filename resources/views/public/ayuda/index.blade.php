@@ -60,7 +60,7 @@
     </div>
 
     {{-- Preguntas Frecuentes (FAQ) --}}
-    <div class="space-y-4" x-data="{ openFaq: null }">
+    <div id="faq" class="space-y-4" x-data="{ openFaq: null }">
         <h2 class="text-xl font-bold text-[#001229] dark:text-white" style="font-family: var(--font-display);">
             Preguntas Frecuentes
         </h2>
@@ -86,7 +86,7 @@
                             expand_more
                         </span>
                     </button>
-                    <div x-show="openFaq === {{ $i }}" x-collapse class="px-4 pb-4 pt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-800">
+                    <div x-show="openFaq === {{ $i }}" x-transition x-cloak class="px-4 pb-4 pt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-800">
                         {{ $faq['a'] }}
                     </div>
                 </div>

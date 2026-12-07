@@ -317,6 +317,7 @@ test('no se permiten mas de 5 subsanaciones en un expediente', function () {
     $asignacion = AsignacionRevisor::create([
         'ID_Solicitud' => $solicitud->ID_Solicitud,
         'ID_Revisor' => $revisor->ID_Usuarios,
+        'ID_Asignador' => $revisor->ID_Usuarios,
         'Estado_Asignacion' => 'Activo',
         'Fecha_Asignacion' => now(),
     ]);

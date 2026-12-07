@@ -125,7 +125,7 @@
                     @if(!$esInstitucionalNotif)
                         @php
                             $userCitasProximas = auth()->user()->citas()->where('Fecha', '>=', now()->toDateString())->orderBy('Fecha')->take(2)->get();
-                            $userBitacoras = auth()->user()->bitacoras()->latest('Fecha_Hora')->take(3)->get();
+                            $userBitacoras = auth()->user()->bitacoras()->latest('Fecha_Creacion')->take(3)->get();
                             $totalAvisos = $userCitasProximas->count() + $userBitacoras->count();
                         @endphp
                         <div class="relative" x-data="{ openNotif: false }">
@@ -163,7 +163,7 @@
                                             <div class="flex-1 min-w-0">
                                                 <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{{ $bit->Accion }}</p>
                                                 <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">{{ $bit->Descripcion }}</p>
-                                                <span class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 block">{{ $bit->Fecha_Hora ? \Carbon\Carbon::parse($bit->Fecha_Hora)->diffForHumans() : '' }}</span>
+                                                <span class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 block">{{ $bit->Fecha_Creacion ? \Carbon\Carbon::parse($bit->Fecha_Creacion)->diffForHumans() : '' }}</span>
                                             </div>
                                         </div>
                                     @empty
@@ -318,17 +318,26 @@
                 </form>
             </div>
             <nav class="px-4 pb-4 flex flex-col gap-1" aria-label="Menú mobile">
+                @php
+                    $esInstitucionalMobile = auth()->check() && (
+                        auth()->user()->esRevisor() ||
+                        auth()->user()->esSupervisor() ||
+                        auth()->user()->esAdministrador()
+                    );
+                @endphp
                 @foreach([
-                    ['label'=>'Inicio',              'url'=>'/',            'icon'=>'home'],
-                    ['label'=>'Trámites y Servicios','url'=>'/tramites',    'icon'=>'description'],
-                    ['label'=>'Mis Expedientes',     'url'=>'/expedientes', 'icon'=>'folder_open'],
-                    ['label'=>'Agendar Cita',        'url'=>'/citas',       'icon'=>'calendar_month'],
-                    ['label'=>'Mesa de Ayuda',       'url'=>'/ayuda',       'icon'=>'support_agent'],
+                    ['label'=>'Inicio',              'url'=>'/',            'icon'=>'home',          'soloPublico'=>false],
+                    ['label'=>'Trámites y Servicios','url'=>'/tramites',    'icon'=>'description',   'soloPublico'=>false],
+                    ['label'=>'Mis Expedientes',     'url'=>'/expedientes', 'icon'=>'folder_open',   'soloPublico'=>true],
+                    ['label'=>'Agendar Cita',        'url'=>'/citas',       'icon'=>'calendar_month','soloPublico'=>true],
+                    ['label'=>'Mesa de Ayuda',       'url'=>'/ayuda',       'icon'=>'support_agent', 'soloPublico'=>false],
                 ] as $item)
-                    <a href="{{ $item['url'] }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-                        <span class="material-symbols-outlined text-base text-[#0051d5] dark:text-blue-400">{{ $item['icon'] }}</span>
-                        {{ $item['label'] }}
-                    </a>
+                    @if(!$item['soloPublico'] || !$esInstitucionalMobile)
+                        <a href="{{ $item['url'] }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                            <span class="material-symbols-outlined text-base text-[#0051d5] dark:text-blue-400">{{ $item['icon'] }}</span>
+                            {{ $item['label'] }}
+                        </a>
+                    @endif
                 @endforeach
             </nav>
         </div>
@@ -404,7 +413,7 @@
                 <div class="space-y-3">
                     <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider">Atención Ciudadana</h3>
                     <ul class="space-y-2 text-xs">
-                        <li><a href="#" class="text-slate-400 hover:text-white transition-colors">Línea Directa 800-SETC-01</a></li>
+                        <li><a href="tel:800738201" class="text-slate-400 hover:text-white transition-colors">Línea Directa 800-SETC-01</a></li>
                         <li><a href="{{ route('ayuda.index') }}" class="text-slate-400 hover:text-white transition-colors">Mesa de Ayuda Telemática</a></li>
                         <li><a href="{{ route('citas.create') }}" class="text-slate-400 hover:text-white transition-colors">Módulos Presenciales</a></li>
                         <li><a href="{{ route('tramites.index') }}" class="text-slate-400 hover:text-white transition-colors">Guía de Trámites y Requisitos</a></li>
@@ -415,10 +424,10 @@
                 <div class="space-y-3">
                     <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider">Normatividad y Transparencia</h3>
                     <ul class="space-y-2 text-xs">
-                        <li><a href="#" class="text-slate-400 hover:text-white transition-colors">Aviso de Privacidad Integral</a></li>
-                        <li><a href="#" class="text-slate-400 hover:text-white transition-colors">Términos de Servicio Gov-ID</a></li>
-                        <li><a href="#" class="text-slate-400 hover:text-white transition-colors">Marco Jurídico de Actuación</a></li>
-                        <li><a href="#" class="text-slate-400 hover:text-white transition-colors">Portal Nacional de Transparencia</a></li>
+                        <li><a href="{{ route('ayuda.index') }}#faq" class="text-slate-400 hover:text-white transition-colors">Aviso de Privacidad Integral</a></li>
+                        <li><a href="{{ route('ayuda.index') }}#faq" class="text-slate-400 hover:text-white transition-colors">Términos de Servicio Gov-ID</a></li>
+                        <li><a href="{{ route('tramites.index') }}" class="text-slate-400 hover:text-white transition-colors">Marco Jurídico de Actuación</a></li>
+                        <li><a href="{{ route('home') }}" class="text-slate-400 hover:text-white transition-colors">Portal Nacional de Transparencia</a></li>
                     </ul>
                 </div>
 
@@ -448,11 +457,11 @@
                     &copy; {{ date('Y') }} Sistema de Expedientes de Trámites y Citas (SETC). Todos los derechos reservados.
                 </p>
                 <div class="flex items-center gap-4">
-                    <a href="#" class="hover:text-slate-300 transition-colors">Accesibilidad</a>
+                    <a href="{{ route('ayuda.index') }}" class="hover:text-slate-300 transition-colors">Accesibilidad</a>
                     <span class="text-slate-700">•</span>
-                    <a href="#" class="hover:text-slate-300 transition-colors">Privacidad</a>
+                    <a href="{{ route('ayuda.index') }}#faq" class="hover:text-slate-300 transition-colors">Privacidad</a>
                     <span class="text-slate-700">•</span>
-                    <a href="#" class="hover:text-slate-300 transition-colors">Mapa del Sitio</a>
+                    <a href="{{ route('tramites.index') }}" class="hover:text-slate-300 transition-colors">Mapa del Sitio</a>
                 </div>
             </div>
         </div>

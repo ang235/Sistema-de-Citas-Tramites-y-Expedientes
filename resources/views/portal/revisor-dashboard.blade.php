@@ -198,7 +198,7 @@
                                     'id' => $cita->solicitud?->ID_Solicitud,
                                     'folio' => $cita->solicitud?->folio?->Codigo_Folio ?? ('EXP-' . $cita->solicitud?->ID_Solicitud),
                                     'tramite' => $cita->solicitud?->versionTramite?->tipoTramite?->Nombre ?? 'Trámite Vinculado',
-                                    'version' => $cita->solicitud?->versionTramite?->Numero_Version ?? '1.0',
+                                    'version' => $cita->solicitud?->versionTramite?->No_Version ?? '1.0',
                                     'estado' => $cita->solicitud?->Estado_Solicitud ?? 'N/D',
                                     'recaudos_calificados' => "{$docsAprobados}/{$docsTotal}",
                                 ],
@@ -457,21 +457,21 @@
                         <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors">
                             <td class="py-3.5 px-4">
                                 <span class="font-mono font-bold text-[#0051d5] dark:text-blue-400 block">
-                                    {{ $sol->folio->Codigo_Folio ?? 'EXP-'.$sol->ID_Solicitud }}
+                                    {{ $sol->folio?->Codigo_Folio ?? 'EXP-'.$sol->ID_Solicitud }}
                                 </span>
                                 <span class="text-[10px] text-slate-400">
-                                    {{ $sol->Fecha_Registro ? \Carbon\Carbon::parse($sol->Fecha_Registro)->format('d/m/Y H:i') : 'N/D' }}
+                                    {{ $sol->Fecha_Creacion_Solicitud ? \Carbon\Carbon::parse($sol->Fecha_Creacion_Solicitud)->format('d/m/Y H:i') : 'N/D' }}
                                 </span>
                             </td>
                             <td class="py-3.5 px-4">
-                                <span class="font-semibold text-slate-900 dark:text-white block">{{ $sol->solicitante->Nombre ?? 'N/D' }}</span>
-                                <span class="text-[11px] text-slate-400">{{ $sol->solicitante->Email ?? '' }}</span>
+                                <span class="font-semibold text-slate-900 dark:text-white block">{{ $sol->solicitante?->Nombre ?? 'N/D' }}</span>
+                                <span class="text-[11px] text-slate-400">{{ $sol->solicitante?->Email ?? '' }}</span>
                             </td>
                             <td class="py-3.5 px-4">
                                 <span class="font-medium text-slate-800 dark:text-slate-200 block truncate max-w-xs">
-                                    {{ $sol->versionTramite->tipoTramite->Nombre ?? 'Trámite General' }}
+                                    {{ $sol->versionTramite?->tipoTramite?->Nombre ?? 'Trámite General' }}
                                 </span>
-                                <span class="text-[10px] text-slate-400">Versión {{ $sol->versionTramite->Numero_Version ?? '1.0' }}</span>
+                                <span class="text-[10px] text-slate-400">Versión {{ $sol->versionTramite?->No_Version ?? '1.0' }}</span>
                             </td>
                             <td class="py-3.5 px-4 text-center">
                                 @php

@@ -113,16 +113,32 @@ test('un supervisor puede descargar el PDF de resolucion formal con Spatie PDF',
     });
 });
 
-test('un revisor o administrador puede auditar y descargar el PDF de pase de cualquier cita', function () {
+test('un revisor asignado o administrador puede descargar el PDF de pase de cita pero un revisor ajeno es bloqueado', function () {
     Pdf::fake();
 
     $rolRevisor = Rol::create(['Nombre' => 'Revisor Técnico']);
-    $revisor = Usuario::create([
-        'Nombre' => 'Revisor Auditor',
+    $rolAdmin = Rol::create(['Nombre' => 'Administrador']);
+
+    $revisorAsignado = Usuario::create([
+        'Nombre' => 'Revisor Asignado',
         'Email' => 'revisor@test.com',
         'Contrasena' => bcrypt('password'),
     ]);
-    $revisor->roles()->attach($rolRevisor->ID_Rol);
+    $revisorAsignado->roles()->attach($rolRevisor->ID_Rol);
+
+    $revisorAjeno = Usuario::create([
+        'Nombre' => 'Revisor Ajeno',
+        'Email' => 'revisor_ajeno@test.com',
+        'Contrasena' => bcrypt('password'),
+    ]);
+    $revisorAjeno->roles()->attach($rolRevisor->ID_Rol);
+
+    $admin = Usuario::create([
+        'Nombre' => 'Admin Auditor',
+        'Email' => 'admin_auditor@test.com',
+        'Contrasena' => bcrypt('password'),
+    ]);
+    $admin->roles()->attach($rolAdmin->ID_Rol);
 
     $ciudadano = Usuario::create([
         'Nombre' => 'Ciudadano Solicitante',
@@ -132,14 +148,21 @@ test('un revisor o administrador puede auditar y descargar el PDF de pase de cua
 
     $cita = Cita::create([
         'ID_Usuarios' => $ciudadano->ID_Usuarios,
+        'ID_Revisor' => $revisorAsignado->ID_Usuarios,
         'Fecha' => now()->addDays(1)->toDateString(),
         'Hora' => '11:00:00',
         'Estado_Citas' => 'Programada',
     ]);
 
-    $response = $this->actingAs($revisor)->get(route('citas.pase.pdf', ['idCita' => $cita->ID_Citas]));
+    $this->actingAs($revisorAjeno)->get(route('citas.pase.pdf', ['idCita' => $cita->ID_Citas]))
+        ->assertForbidden();
 
+    $response = $this->actingAs($revisorAsignado)->get(route('citas.pase.pdf', ['idCita' => $cita->ID_Citas]));
     $response->assertOk();
+
+    $responseAdmin = $this->actingAs($admin)->get(route('citas.pase.pdf', ['idCita' => $cita->ID_Citas]));
+    $responseAdmin->assertOk();
+
     Pdf::assertRespondedWithPdf(function (PdfBuilder $pdf) use ($cita) {
         return $pdf->viewName === 'pdf.pase-cita' &&
                $pdf->viewData['cita']->ID_Citas === $cita->ID_Citas;

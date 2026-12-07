@@ -547,9 +547,28 @@
                             {{ $obs->Detalles }}
                         </p>
 
+                        @php
+                            $docsObservados = $solicitud->documentos->whereIn('Estado_Doc', ['Observado', 'Pendiente']);
+                        @endphp
                         {{-- Formulario de subsanación --}}
                         <form action="{{ route('expedientes.solventar', $obs->ID_Observacion) }}" method="POST" enctype="multipart/form-data" class="space-y-3 pt-2" @submit="enviando = true">
                             @csrf
+                            @if ($docsObservados->count() > 1)
+                                <div>
+                                    <label for="doc_{{ $obs->ID_Observacion }}" class="block text-xs font-semibold text-[#0b1c30] mb-1">
+                                        Documento a corregir (si adjuntas archivo)
+                                    </label>
+                                    <select name="id_documento" id="doc_{{ $obs->ID_Observacion }}" class="w-full p-2.5 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#0051d5]">
+                                        @foreach ($docsObservados as $docObs)
+                                            <option value="{{ $docObs->ID_Documento }}">
+                                                {{ $docObs->requisito?->Nombre ?? 'Documento #' . $docObs->ID_Documento }} ({{ $docObs->Estado_Doc }})
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            @elseif ($docsObservados->count() === 1)
+                                <input type="hidden" name="id_documento" value="{{ $docsObservados->first()->ID_Documento }}">
+                            @endif
                             <div>
                                 <label for="mensaje_{{ $obs->ID_Observacion }}" class="block text-xs font-semibold text-[#0b1c30] mb-1">
                                     Respuesta o Aclaración

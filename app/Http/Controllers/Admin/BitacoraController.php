@@ -38,24 +38,32 @@ class BitacoraController extends Controller
             ->when($estadoFiltro, fn ($q, $e) => $q->where('Estado_Solicitud', $e))
             ->orderBy('Fecha_Creacion_Solicitud', 'desc');
 
-        // Exportar a CSV si se solicita
+        // Exportar a CSV si se solicita (streaming en bloques + sanitización contra inyección de fórmulas)
         if ($request->query('export') === 'csv') {
-            $registros = $query->get();
             $headers = [
                 'Content-Type' => 'text/csv; charset=UTF-8',
                 'Content-Disposition' => 'attachment; filename="bitacora_expedientes_'.now()->format('Y-m-d_His').'.csv"',
             ];
 
-            return response()->stream(function () use ($registros): void {
+            $sanitizarCsv = static function (mixed $valor): string {
+                $texto = (string) ($valor ?? '');
+                if ($texto !== '' && in_array($texto[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+                    return "'".$texto;
+                }
+
+                return $texto;
+            };
+
+            return response()->stream(function () use ($query, $sanitizarCsv): void {
                 $handle = fopen('php://output', 'w');
                 fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
                 fputcsv($handle, ['Folio', 'Ciudadano', 'Email', 'Trámite', 'Estado Solicitud', 'Fecha Solicitud', 'Fecha Cita', 'Hora Cita', 'Estado Cita', 'Revisor Asignado']);
 
-                foreach ($registros as $sol) {
+                foreach ($query->lazy(200) as $sol) {
                     $cita = $sol->citas->first();
                     $revisor = $sol->asignaciones->first()?->revisor ?? $cita?->revisor ?? null;
 
-                    fputcsv($handle, [
+                    fputcsv($handle, array_map($sanitizarCsv, [
                         $sol->folio?->Codigo_Folio ?? 'Sin folio',
                         $sol->solicitante?->Nombre ?? 'N/A',
                         $sol->solicitante?->Email ?? 'N/A',
@@ -63,10 +71,10 @@ class BitacoraController extends Controller
                         $sol->Estado_Solicitud,
                         $sol->Fecha_Creacion_Solicitud?->format('Y-m-d'),
                         $cita?->Fecha ? Carbon::parse($cita->Fecha)->format('Y-m-d') : 'Sin cita',
-                        $cita?->Hora ? substr((string) $cita->Hora, 0, 5) : '--',
-                        $cita?->Estado_Citas ?? '--',
+                        $cita?->Hora ? substr((string) $cita->Hora, 0, 5) : 'N/D',
+                        $cita?->Estado_Citas ?? 'N/D',
                         $revisor?->Nombre ?? 'Sin asignar',
-                    ]);
+                    ]));
                 }
                 fclose($handle);
             }, 200, $headers);

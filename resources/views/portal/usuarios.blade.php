@@ -247,7 +247,7 @@
                                     </span>
                                 @else
                                     <button type="button"
-                                            @click="showEditModal = true; editUserId = {{ $usuario->ID_Usuarios }}; editUserName = '{{ addslashes($usuario->Nombre) }}'; editUserRoleId = '{{ $usuario->roles->first()?->ID_Rol ?? '' }}';"
+                                            @click="showEditModal = true; editUserId = {{ $usuario->ID_Usuarios }}; editUserName = @js($usuario->Nombre); editUserRoleId = @js((string) ($usuario->roles->first()?->ID_Rol ?? ''));"
                                             class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 text-[11px] font-semibold transition-colors cursor-pointer">
                                         <span class="material-symbols-outlined text-xs">manage_accounts</span> Rol
                                     </button>

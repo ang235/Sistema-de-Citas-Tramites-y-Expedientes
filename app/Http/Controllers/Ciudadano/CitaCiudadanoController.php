@@ -7,15 +7,17 @@ namespace App\Http\Controllers\Ciudadano;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\RedirigirLocalhostAIp;
 use App\Http\Requests\Ciudadano\StoreCitaRequest;
-use App\Models\Bitacora;
+use App\Models\AsignacionRevisor;
 use App\Models\Cita;
 use App\Models\Solicitud;
 use App\Models\Usuario;
 use App\Services\CitaService;
 use Carbon\Carbon;
+use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Spatie\LaravelPdf\Facades\Pdf;
 use Spatie\LaravelPdf\PdfBuilder;
@@ -145,32 +147,20 @@ class CitaCiudadanoController extends Controller
         ]);
     }
 
-    public function store(StoreCitaRequest $request): RedirectResponse
+    public function store(StoreCitaRequest $request, CitaService $citaService): RedirectResponse
     {
-        $idUsuario = (int) Auth::id();
+        /** @var Usuario $usuario */
+        $usuario = Auth::user();
+        $idUsuario = (int) $usuario->ID_Usuarios;
         $idSolicitud = (int) $request->validated('id_solicitud');
         $idRevisorInput = $request->validated('id_revisor') ? (int) $request->validated('id_revisor') : null;
         $fechaInput = $request->validated('fecha');
         $horaInput = substr((string) $request->validated('hora'), 0, 5);
 
-        // 1. Regla: Solo una cita activa a la vez
-        $citaActiva = Cita::where('ID_Usuarios', $idUsuario)
-            ->whereIn('Estado_Citas', ['Programada', 'Confirmada'])
-            ->whereDate('Fecha', '>=', today())
-            ->first();
-
-        if ($citaActiva) {
-            $fechaCita = Carbon::parse($citaActiva->Fecha)->translatedFormat('l, d \d\e F \d\e Y');
-
-            return back()->withErrors([
-                'cita' => "Actualmente ya cuentas con una cita programada para el {$fechaCita} a las {$citaActiva->Hora} hrs. Solo se permite tener una cita activa a la vez.",
-            ])->withInput();
-        }
-
-        // 2. Regla: La cita solo se puede agendar para un expediente con documentos aprobados por el revisor
+        // 1. Regla: La cita solo se puede agendar para un expediente del solicitante con documentos aprobados
         /** @var Solicitud $solicitud */
         $solicitud = Solicitud::where('ID_Solicitante', $idUsuario)
-            ->with(['folio', 'documentos', 'asignaciones.revisiones', 'asignaciones.revisor'])
+            ->with(['folio', 'documentos', 'versionTramite.requisitos', 'asignaciones.revisiones', 'asignaciones.revisor'])
             ->findOrFail($idSolicitud);
 
         if (! $solicitud->tieneDocumentosAprobados()) {
@@ -179,7 +169,7 @@ class CitaCiudadanoController extends Controller
             ])->withInput();
         }
 
-        // 3. Regla: Solo se puede agendar dentro de los 15 días posteriores a la aprobación
+        // 2. Regla: Solo se puede agendar dentro de los 15 días posteriores a la aprobación
         $fechaCarbon = Carbon::parse($fechaInput)->startOfDay();
         if ($fechaCarbon->lt(today())) {
             return back()->withErrors(['fecha' => 'No es posible agendar citas en fechas anteriores a la actual.'])->withInput();
@@ -196,67 +186,40 @@ class CitaCiudadanoController extends Controller
             ])->withInput();
         }
 
-        // Regla: El revisor se asigna AUTOMÁTICAMENTE según quién revisó y aprobó los documentos del expediente
-        $revisorAprobador = $solicitud->revisorAprobador();
-        $idRevisor = $revisorAprobador?->ID_Usuarios;
-
-        // Fallback en caso de expedientes sin asignación previa registrada
-        if (! $idRevisor) {
-            $idRevisor = $idRevisorInput ?? Usuario::whereHas('roles', fn ($q) => $q->where('Nombre', 'like', '%Revisor%'))
+        // 3. Revisor asignado automáticamente o validado si se envió en el formulario
+        $revisor = $solicitud->revisorAprobador();
+        if ($revisor === null && $idRevisorInput !== null) {
+            $revisor = Usuario::where('ID_Usuarios', $idRevisorInput)
                 ->where('Activo', true)
-                ->value('ID_Usuarios');
-        }
+                ->whereHas('roles', fn ($q) => $q->where('Nombre', 'like', '%Revisor%')->orWhere('Nombre', 'like', '%Supervisor%'))
+                ->first();
 
-        $fechaStr = $fechaCarbon->format('Y-m-d');
-
-        // 4. Prohibir citas duplicadas para el MISMO revisor en el mismo horario y fecha
-        if ($idRevisor) {
-            $existeRevisorOcupado = Cita::where('ID_Revisor', $idRevisor)
-                ->whereDate('Fecha', $fechaStr)
-                ->where(function ($q) use ($horaInput): void {
-                    $q->where('Hora', $horaInput)
-                        ->orWhere('Hora', 'like', "{$horaInput}%");
-                })
-                ->where('Estado_Citas', '!=', 'Cancelada')
-                ->exists();
-
-            if ($existeRevisorOcupado) {
-                $nombreRevisor = $revisorAprobador?->Nombre ?? 'asignado';
-
-                return back()->withErrors(['hora' => "El especialista técnico que dictaminó su expediente ({$nombreRevisor}) ya cuenta con una cita en ese horario. Por favor elija otro horario disponible."])->withInput();
-            }
-        } else {
-            $existeGeneral = Cita::whereNull('ID_Revisor')
-                ->whereDate('Fecha', $fechaStr)
-                ->where(function ($q) use ($horaInput): void {
-                    $q->where('Hora', $horaInput)
-                        ->orWhere('Hora', 'like', "{$horaInput}%");
-                })
-                ->where('Estado_Citas', '!=', 'Cancelada')
-                ->exists();
-
-            if ($existeGeneral) {
-                return back()->withErrors(['hora' => 'El horario y fecha seleccionados ya se encuentran ocupados. Por favor elija otro horario disponible.'])->withInput();
+            if ($revisor === null) {
+                return back()->withErrors([
+                    'id_revisor' => 'El especialista técnico seleccionado no es un revisor activo válido.',
+                ])->withInput();
             }
         }
 
-        $cita = Cita::create([
-            'ID_Usuarios' => $idUsuario,
-            'ID_Solicitud' => $idSolicitud,
-            'ID_Revisor' => $idRevisor,
-            'Fecha' => $fechaStr,
-            'Hora' => $horaInput,
-            'Estado_Citas' => 'Programada',
-        ]);
+        if ($revisor === null) {
+            $revisor = Usuario::whereHas('roles', fn ($q) => $q->where('Nombre', 'like', '%Revisor%'))
+                ->where('Activo', true)
+                ->first();
+        }
 
-        $revisorObj = $idRevisor ? Usuario::find($idRevisor) : null;
-        $folioTexto = $solicitud->folio?->Codigo_Folio ?? "EXP-{$idSolicitud}";
-        Bitacora::create([
-            'ID_Usuarios' => $idUsuario,
-            'Accion' => 'Agendación de cita',
-            'Descripcion' => "Cita agendada para el expediente {$folioTexto} el {$fechaStr} a las {$horaInput} con el revisor: ".($revisorObj?->Nombre ?? 'Sin asignar').'.',
-            'Fecha_Creacion' => now(),
-        ]);
+        try {
+            $cita = $citaService->agendarCita($usuario, $solicitud, $fechaCarbon, $horaInput, $revisor);
+        } catch (DomainException $e) {
+            $mensaje = $e->getMessage();
+            $campo = 'hora';
+            if (str_contains($mensaje, 'una cita activa') || str_contains($mensaje, 'ya cuentas con una cita')) {
+                $campo = 'cita';
+            } elseif (str_contains($mensaje, 'pasadas')) {
+                $campo = 'fecha';
+            }
+
+            return back()->withErrors([$campo => $mensaje])->withInput();
+        }
 
         return redirect()->route('citas.pase', ['idCita' => $cita->ID_Citas])
             ->with('success', 'Tu cita ha sido confirmada exitosamente.');
@@ -264,17 +227,15 @@ class CitaCiudadanoController extends Controller
 
     public function paseDigital(int $idCita): View
     {
-        /** @var Usuario $usuario */
+        /** @var Usuario|null $usuario */
         $usuario = Auth::user();
-
-        $query = Cita::with(['usuario', 'solicitud.folio', 'solicitud.versionTramite.tipoTramite', 'revisor']);
-
-        if ($usuario->esCiudadano()) {
-            $query->where('ID_Usuarios', $usuario->ID_Usuarios);
-        }
+        abort_if(! $usuario, 401);
 
         /** @var Cita $cita */
-        $cita = $query->findOrFail($idCita);
+        $cita = Cita::with(['usuario', 'solicitud.folio', 'solicitud.versionTramite.tipoTramite', 'revisor'])
+            ->findOrFail($idCita);
+
+        $this->autorizarAccesoCita($usuario, $cita);
 
         $qrHost = request()->getHost();
         $qrUrl = route('citas.pase', ['idCita' => $cita->ID_Citas]);
@@ -290,17 +251,15 @@ class CitaCiudadanoController extends Controller
 
     public function pasePdf(Request $request, int $idCita): Response|PdfBuilder
     {
-        /** @var Usuario $usuario */
+        /** @var Usuario|null $usuario */
         $usuario = Auth::user();
-
-        $query = Cita::with(['usuario', 'solicitud.folio', 'solicitud.versionTramite.tipoTramite', 'revisor']);
-
-        if ($usuario?->esCiudadano()) {
-            $query->where('ID_Usuarios', $usuario->ID_Usuarios);
-        }
+        abort_if(! $usuario, 401);
 
         /** @var Cita $cita */
-        $cita = $query->findOrFail($idCita);
+        $cita = Cita::with(['usuario', 'solicitud.folio', 'solicitud.versionTramite.tipoTramite', 'revisor'])
+            ->findOrFail($idCita);
+
+        $this->autorizarAccesoCita($usuario, $cita);
 
         $qrHost = request()->getHost();
         $qrUrl = route('citas.pase', ['idCita' => $cita->ID_Citas]);
@@ -320,20 +279,67 @@ class CitaCiudadanoController extends Controller
         return $request->boolean('descargar') ? $pdf->download() : $pdf;
     }
 
-    public function cancelar(int $idCita): RedirectResponse
+    public function cancelar(int $idCita, CitaService $citaService): RedirectResponse
     {
-        /** @var Cita $cita */
-        $cita = Cita::where('ID_Usuarios', Auth::id())->findOrFail($idCita);
+        /** @var Usuario $usuario */
+        $usuario = Auth::user();
 
-        $cita->update(['Estado_Citas' => 'Cancelada']);
+        $error = DB::transaction(function () use ($idCita, $usuario, $citaService): ?string {
+            /** @var Cita $cita */
+            $cita = Cita::where('ID_Usuarios', $usuario->ID_Usuarios)
+                ->lockForUpdate()
+                ->findOrFail($idCita);
 
-        Bitacora::create([
-            'ID_Usuarios' => (int) Auth::id(),
-            'Accion' => 'Cancelación de cita',
-            'Descripcion' => "Cita #{$cita->ID_Citas} cancelada por el solicitante.",
-            'Fecha_Creacion' => now(),
-        ]);
+            if (! in_array($cita->Estado_Citas, ['Programada', 'Confirmada'], true)) {
+                return "No es posible cancelar una cita en estado '{$cita->Estado_Citas}'.";
+            }
+
+            $fechaHoraCita = Carbon::parse($cita->Fecha->toDateString().' '.$cita->Hora);
+            if ($fechaHoraCita->isPast()) {
+                return 'No es posible cancelar una cita cuya fecha y horario ya han transcurrido.';
+            }
+
+            $citaService->cancelarCita($cita, $usuario, 'Cancelación solicitada por el ciudadano');
+
+            return null;
+        });
+
+        if ($error !== null) {
+            return redirect()->route('citas.index')->with('error', $error);
+        }
 
         return redirect()->route('citas.index')->with('info', 'La cita fue cancelada correctamente.');
+    }
+
+    /**
+     * Verifica que el usuario tenga autorización para visualizar o descargar el pase de la cita.
+     */
+    protected function autorizarAccesoCita(Usuario $usuario, Cita $cita): void
+    {
+        if ($usuario->esAdministrador() || $usuario->esSupervisor()) {
+            return;
+        }
+
+        if ($usuario->esRevisor()) {
+            $esSuCita = (int) $cita->ID_Revisor === (int) $usuario->ID_Usuarios;
+            $esSuExpediente = $cita->ID_Revisor === null
+                && $cita->ID_Solicitud !== null
+                && AsignacionRevisor::where('ID_Solicitud', $cita->ID_Solicitud)
+                    ->where('ID_Revisor', $usuario->ID_Usuarios)
+                    ->where(fn ($q) => $q->where('Estado_Asignacion', 'Activo')->orWhereNull('Estado_Asignacion'))
+                    ->exists();
+
+            abort_if(! $esSuCita && ! $esSuExpediente, 403, 'No tiene autorización para consultar el pase de esta cita.');
+
+            return;
+        }
+
+        if ($usuario->esCiudadano()) {
+            abort_if((int) $cita->ID_Usuarios !== (int) $usuario->ID_Usuarios, 403, 'No tiene autorización para consultar el pase de esta cita.');
+
+            return;
+        }
+
+        abort(403, 'No tiene autorización para consultar el pase de esta cita.');
     }
 }

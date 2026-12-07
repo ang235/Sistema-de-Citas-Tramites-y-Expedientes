@@ -13,7 +13,10 @@ class AsignarExpedienteRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        /** @var Usuario|null $user */
+        $user = $this->user();
+
+        return $user !== null && ($user->esSupervisor() || $user->esAdministrador());
     }
 
     /**

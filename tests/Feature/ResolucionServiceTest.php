@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\AsignacionRevisor;
 use App\Models\Bitacora;
 use App\Models\Folio;
 use App\Models\Resolucion;
@@ -136,9 +137,10 @@ test('el supervisor no puede aprobar documentos ni emitir dictamen y solo formal
         'ID_Version_Tramite' => $version->ID_Version_Tramite,
         'Estado_Solicitud' => 'En_Revision',
     ]);
-    $asignacion = \App\Models\AsignacionRevisor::create([
+    $asignacion = AsignacionRevisor::create([
         'ID_Solicitud' => $solicitud->ID_Solicitud,
         'ID_Revisor' => $supervisor->ID_Usuarios,
+        'ID_Asignador' => $supervisor->ID_Usuarios,
         'Estado_Asignacion' => 'Activo',
         'Fecha_Asignacion' => now(),
     ]);

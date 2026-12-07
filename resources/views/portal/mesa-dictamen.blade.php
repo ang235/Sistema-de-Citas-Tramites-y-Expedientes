@@ -651,6 +651,8 @@
                                             Observaciones Técnicas / Fundamentación <span class="text-rose-500">*</span>
                                         </label>
                                         <textarea name="observaciones[0][detalles]" rows="3"
+                                                  :disabled="decision === 'Aprobado'"
+                                                  :required="decision === 'Observado' || decision === 'Rechazado'"
                                                   placeholder="Describa la deficiencia encontrada y el plazo reglamentario para subsanar..."
                                                   class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-[#0051d5]"></textarea>
                                     </div>

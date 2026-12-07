@@ -18,7 +18,7 @@ class RegisterRequest extends FormRequest
      */
     public function rules(): array
     {
-        $soloLetras = 'regex:/^[\p{L}\s]+$/u';
+        $soloLetras = 'regex:/^[\p{L}\s.\'-]+$/u';
 
         return [
             'nombres' => ['required', 'string', 'max:60', $soloLetras],

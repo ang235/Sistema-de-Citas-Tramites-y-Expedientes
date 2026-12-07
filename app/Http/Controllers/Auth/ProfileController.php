@@ -71,15 +71,23 @@ class ProfileController extends Controller
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
 
+        $cambiaEmail = strcasecmp($validated['email'], (string) $usuario->Email) !== 0;
+        $cambiaPassword = ! empty($validated['password']);
+
+        if ($cambiaEmail || $cambiaPassword) {
+            if (empty($validated['current_password']) || ! Hash::check($validated['current_password'], $usuario->Contrasena)) {
+                return back()
+                    ->withErrors(['current_password' => 'Debe ingresar su contraseña actual válida para cambiar el correo electrónico o la contraseña.'])
+                    ->withInput();
+            }
+        }
+
         $dataToUpdate = [
             'Nombre' => $validated['nombre'],
             'Email' => $validated['email'],
         ];
 
-        if (! empty($validated['password'])) {
-            if (empty($validated['current_password']) || ! Hash::check($validated['current_password'], $usuario->Contrasena)) {
-                return back()->withErrors(['current_password' => 'La contraseña actual no es correcta.']);
-            }
+        if ($cambiaPassword) {
             $dataToUpdate['Contrasena'] = Hash::make($validated['password']);
         }
 

@@ -45,6 +45,7 @@ class AsignacionController extends Controller
             ->paginate(15, ['*'], 'pendientes_page');
 
         $revisores = Usuario::query()
+            ->with('roles')
             ->whereHas('roles', function ($q) use ($nivel): void {
                 if ($nivel && $nivel !== 'Todos los niveles') {
                     $q->where('Nombre', 'like', "%{$nivel}%");
@@ -178,15 +179,21 @@ class AsignacionController extends Controller
 
     public function store(AsignarExpedienteRequest $request): RedirectResponse
     {
-        $idAsignador = (int) Auth::id();
+        /** @var Usuario|null $currentUser */
+        $currentUser = Auth::user();
+        abort_if(! $currentUser || (! $currentUser->esSupervisor() && ! $currentUser->esAdministrador()), 403, 'No tiene autorización para asignar expedientes.');
+
+        $idAsignador = (int) $currentUser->ID_Usuarios;
 
         DB::transaction(function () use ($request, $idAsignador): void {
             $idSolicitud = (int) $request->validated('id_solicitud');
             $idRevisor = (int) $request->validated('id_revisor');
 
-            // Marcar asignaciones previas como reasignadas
+            $solicitud = Solicitud::with('folio')->lockForUpdate()->findOrFail($idSolicitud);
+
+            // Marcar asignaciones previas activas o heredadas (NULL) como reasignadas
             AsignacionRevisor::where('ID_Solicitud', $idSolicitud)
-                ->where('Estado_Asignacion', 'Activo')
+                ->where(fn ($q) => $q->where('Estado_Asignacion', 'Activo')->orWhereNull('Estado_Asignacion'))
                 ->update(['Estado_Asignacion' => 'Reasignado']);
 
             $asignacion = AsignacionRevisor::create([
@@ -198,8 +205,7 @@ class AsignacionController extends Controller
             ]);
 
             // Actualizar la solicitud al estado En_Revision
-            $solicitud = Solicitud::with('folio')->find($idSolicitud);
-            $solicitud?->update(['Estado_Solicitud' => 'En_Revision']);
+            $solicitud->update(['Estado_Solicitud' => 'En_Revision']);
 
             $revisor = Usuario::find($idRevisor);
 
@@ -210,9 +216,10 @@ class AsignacionController extends Controller
                 'Fecha_Revision' => now(),
             ]);
 
-            $codigoFolio = $solicitud?->folio?->Codigo_Folio ?? "EXP-{$idSolicitud}";
+            $codigoFolio = $solicitud->folio?->Codigo_Folio ?? "EXP-{$idSolicitud}";
             Bitacora::create([
                 'ID_Usuarios' => $idAsignador,
+                'ID_Solicitud' => $idSolicitud,
                 'Accion' => 'Asignación de expediente a revisor',
                 'Descripcion' => "Expediente {$codigoFolio} asignado formalmente al revisor técnico {$revisor?->Nombre} (#{$idRevisor}) para examen documental.",
                 'Fecha_Creacion' => now(),
@@ -224,7 +231,11 @@ class AsignacionController extends Controller
 
     public function autoAsignar(): RedirectResponse
     {
-        $idAsignador = (int) Auth::id();
+        /** @var Usuario|null $currentUser */
+        $currentUser = Auth::user();
+        abort_if(! $currentUser || (! $currentUser->esSupervisor() && ! $currentUser->esAdministrador()), 403, 'No tiene autorización para asignar expedientes.');
+
+        $idAsignador = (int) $currentUser->ID_Usuarios;
 
         $pendientes = Solicitud::doesntHave('asignaciones')
             ->with(['solicitante', 'folio', 'versionTramite', 'resoluciones'])

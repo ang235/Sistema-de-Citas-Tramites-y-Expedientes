@@ -154,19 +154,19 @@
                             @forelse($expedientesPorAsignar ?? [] as $exp)
                                 <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors">
                                     <td class="py-3 px-4 font-mono font-bold text-slate-800 dark:text-slate-200">
-                                        {{ $exp->folio->Codigo_Folio ?? 'EXP-'.$exp->ID_Solicitud }}
+                                        {{ $exp->folio?->Codigo_Folio ?? 'EXP-'.$exp->ID_Solicitud }}
                                     </td>
                                     <td class="py-3 px-4">
-                                        <span class="font-medium text-slate-900 dark:text-white block">{{ $exp->solicitante->Nombre ?? 'N/D' }}</span>
-                                        <span class="text-[10px] text-slate-400">{{ $exp->solicitante->Email ?? '' }}</span>
+                                        <span class="font-medium text-slate-900 dark:text-white block">{{ $exp->solicitante?->Nombre ?? 'N/D' }}</span>
+                                        <span class="text-[10px] text-slate-400">{{ $exp->solicitante?->Email ?? '' }}</span>
                                     </td>
                                     <td class="py-3 px-4">
                                         <span class="truncate block max-w-xs text-slate-700 dark:text-slate-300">
-                                            {{ $exp->versionTramite->tipoTramite->Nombre ?? 'Trámite General' }}
+                                            {{ $exp->versionTramite?->tipoTramite?->Nombre ?? 'Trámite General' }}
                                         </span>
                                     </td>
                                     <td class="py-3 px-4 text-slate-500 dark:text-slate-400">
-                                        {{ $exp->Fecha_Registro ? \Carbon\Carbon::parse($exp->Fecha_Registro)->format('d/m/Y') : 'Hoy' }}
+                                        {{ $exp->Fecha_Creacion_Solicitud ? \Carbon\Carbon::parse($exp->Fecha_Creacion_Solicitud)->format('d/m/Y') : 'Hoy' }}
                                     </td>
                                     <td class="py-3 px-4 text-right">
                                         @if($exp->esRegistroValidoParaAsignacion())
@@ -222,11 +222,11 @@
                             @forelse($expedientesSupervision ?? [] as $exp)
                                 <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors">
                                     <td class="py-3 px-4 font-mono font-bold text-[#0051d5] dark:text-blue-400">
-                                        {{ $exp->folio->Codigo_Folio ?? 'EXP-'.$exp->ID_Solicitud }}
+                                        {{ $exp->folio?->Codigo_Folio ?? 'EXP-'.$exp->ID_Solicitud }}
                                     </td>
                                     <td class="py-3 px-4">
                                         @php
-                                            $rev = $exp->asignaciones->where('Estado_Asignacion', 'Activo')->last()->revisor ?? null;
+                                            $rev = $exp->asignaciones->filter(fn ($a) => in_array($a->Estado_Asignacion, ['Activo', null], true))->last()?->revisor;
                                         @endphp
                                         @if($rev)
                                             <span class="font-medium text-slate-800 dark:text-slate-200 block">{{ $rev->Nombre }}</span>
@@ -256,7 +256,7 @@
                                                 <span>Emitida</span>
                                             </span>
                                         @elseif(in_array($exp->Estado_Solicitud, ['Aprobado', 'Rechazado']))
-                                            <a href="{{ route('portal.expedientes.show', $exp->ID_Solicitud) }}"
+                                            <a href="{{ route('portal.expedientes.evaluar', $exp->ID_Solicitud) }}"
                                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-semibold transition-colors">
                                                 <span class="material-symbols-outlined text-xs">gavel</span>
                                                 <span>Formalizar</span>

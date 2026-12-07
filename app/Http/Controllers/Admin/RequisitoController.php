@@ -21,6 +21,10 @@ class RequisitoController extends Controller
             return back()->with('error', 'El historial normativo no es modificable. No se pueden agregar requisitos a versiones históricas.');
         }
 
+        if ($version->Estado_Ver_Tr === 'Vigente' && $version->solicitudes()->exists()) {
+            return back()->with('error', 'No se pueden modificar requisitos de una versión vigente que ya tiene solicitudes registradas. Cree una nueva versión normativa.');
+        }
+
         $requisito = Requisito::create([
             'ID_Version_Tramite' => $request->validated('id_version_tramite'),
             'Nombre' => $request->validated('nombre'),
@@ -45,6 +49,10 @@ class RequisitoController extends Controller
 
         if ($requisito->versionTramite?->Estado_Ver_Tr === 'Histórica') {
             return back()->with('error', 'El historial normativo no es modificable. No se pueden eliminar requisitos de versiones históricas.');
+        }
+
+        if ($requisito->versionTramite?->Estado_Ver_Tr === 'Vigente' && $requisito->versionTramite->solicitudes()->exists()) {
+            return back()->with('error', 'No se pueden eliminar requisitos de una versión vigente que ya tiene solicitudes registradas. Cree una nueva versión normativa.');
         }
 
         $nombre = $requisito->Nombre;

@@ -76,6 +76,14 @@ class VersionTramiteController extends Controller
             return back()->with('error', 'El historial normativo no es modificable. Las versiones históricas están protegidas para auditoría.');
         }
 
+        if ($version->Estado_Ver_Tr === 'Vigente') {
+            return back()->with('error', 'No se puede eliminar la versión Vigente de un trámite. Cree o active otra versión primero.');
+        }
+
+        if ($version->solicitudes()->exists()) {
+            return back()->with('error', 'No se puede eliminar esta versión porque ya cuenta con solicitudes asociadas.');
+        }
+
         $version->delete();
 
         Bitacora::create([

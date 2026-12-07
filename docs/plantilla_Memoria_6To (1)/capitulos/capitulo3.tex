@@ -1,119 +1,115 @@
 %!TEX root = ../Proeycto.tex
 \chapter{Desarrollo del Proyecto}
 
-En este capítulo se expone de manera sistemática y detallada el proceso de ingeniería e implementación técnica seguido para la construcción del Sistema de Expedientes de Trámites y Citas (SETC). Se detalla la metodología ágil adoptada, la arquitectura del software, el modelo relacional de la base de datos, el diseño de la seguridad perimetral y los mecanismos de autorización basados en roles (RBAC). Asimismo, se desglosa el funcionamiento de cada uno de los módulos que integran la plataforma telemática, incluyendo la ventanilla digital ciudadana, el asistente de inteligencia artificial para orientación al usuario, la mesa de dictamen técnico, la consola de supervisión de cargas operativas, el agendamiento de citas con validación criptográfica QR, la bitácora transaccional forense y la estrategia integral de pruebas automatizadas.
+En este capítulo se describe cómo se planeó y construyó el Sistema de Expedientes de Trámites y Citas (SETC). Se presenta la metodología de trabajo seguida durante las iteraciones, la organización del código bajo el patrón MVC, el diseño de la base de datos relacional, los controles de seguridad implementados y el funcionamiento de cada módulo, cerrando con las pruebas automatizadas y el empaquetamiento del proyecto en Docker.
 
 \section{Metodología de Desarrollo de Software}
 
-Para responder eficazmente a las exigencias normativas, garantizar una alta calidad de entrega y permitir una retroalimentación iterativa continua, el desarrollo del sistema SETC se articuló bajo el marco de trabajo ágil \textbf{Scrum}, adaptado al entorno de desarrollo telemático gubernamental y corporativo.
+Para avanzar de forma ordenada y poder probar cada módulo conforme quedaba listo, se trabajó con el marco ágil \textbf{Scrum}, adaptándolo al ritmo de desarrollo del proyecto.
 
 \subsection{Marco de Trabajo Ágil (Scrum)}
 
-Scrum promueve el desarrollo incremental mediante iteraciones periódicas denominadas \textit{Sprints}, facilitando la priorización constante del catálogo de requisitos según el valor operativo institucional. La adopción de este marco permitió estructurar las fases de diseño, codificación, aseguramiento de calidad y validación con base en roles y ceremonias bien delimitadas:
+Dividir el trabajo en ciclos cortos (\textit{Sprints}) permitió ir entregando funcionalidades completas, detectar ajustes necesarios a tiempo y validar las reglas de negocio antes de pasar al siguiente bloque. La organización del trabajo se apoyó en los roles habituales de Scrum:
 
 \begin{itemize}
-    \item \textbf{Product Owner (PO):} Responsable de definir la visión normativa de los trámites, estructurar los requisitos de ventanilla telemática y priorizar el \textit{Product Backlog}.
-    \item \textbf{Scrum Master:} Garante del cumplimiento de los principios ágiles, mitigación de impedimentos técnicos y coordinación de las ceremonias del equipo.
-    \item \textbf{Equipo de Desarrollo (Development Team):} Ingenieros encargados de la implementación de la arquitectura MVC en Laravel 13 y PHP 8.4, modelado relacional, diseño responsivo de interfaces con Tailwind CSS y Alpine.js, e implementación de la suite de pruebas automatizadas.
+    \item \textbf{Product Owner (PO):} Encargado de definir las reglas de los trámites, priorizar las historias del \textit{Product Backlog} y validar que cada módulo cumpliera con el flujo esperado.
+    \item \textbf{Scrum Master:} Responsable de dar seguimiento al avance diario, ayudar a destrabar bloqueos técnicos y cuidar que las iteraciones mantuvieran su ritmo.
+    \item \textbf{Equipo de Desarrollo:} Responsable de programar la aplicación en Laravel 13 y PHP 8.4, modelar la base de datos, diseñar las vistas con Tailwind CSS y Alpine.js, y escribir las pruebas automatizadas.
 \end{itemize}
 
 \subsection{Planificación de Sprints y Fases de Desarrollo}
 
-El proyecto se estructuró en seis iteraciones de desarrollo (\textit{Sprints}) de dos semanas de duración cada una, cubriendo desde la conceptualización arquitectónica inicial hasta la puesta a punto y despliegue contenerizado del sistema:
+El desarrollo se organizó en seis \textit{Sprints} de dos semanas cada uno, desde la base de datos inicial hasta la preparación del entorno en contenedores:
 
 \begin{enumerate}
-    \item \textbf{Sprint 1 - Fundamentación y Seguridad Base:} Configuración inicial de Laravel 13 y PHP 8.4, definición del esquema de base de datos relacional, desarrollo de migraciones, seeders estructurados y sistema de autenticación multi-rol con RBAC.
-    \item \textbf{Sprint 2 - Ventanilla Telemática y Radicación:} Configuración del catálogo de trámites, formulario interactivo de radicación, ingesta validada de recaudos en PDF (hasta 10 MB) y motor transaccional de generación atómica de folios únicos.
-    \item \textbf{Sprint 3 - Mesa de Dictamen y Subsanaciones:} Construcción de la consola técnica para revisores, evaluación granular de recaudos, versionado documental v1/v2 y flujo reactivo de subsanaciones.
-    \item \textbf{Sprint 4 - Supervisión y Asignación de Cargas:} Consola operativa para supervisores, distribución y rebalanceo de expedientes hacia los revisores y monitoreo de la capacidad del equipo técnico.
-    \item \textbf{Sprint 5 - Asistente IA, Citas y Resoluciones:} Integración del asistente conversacional de Inteligencia Artificial para el ciudadano, módulo de citas con pase digital QR, generación de resoluciones oficiales en PDF con sello criptográfico y bitácora de auditoría inmutable.
-    \item \textbf{Sprint 6 - Calidad, Pruebas y Despliegue:} Cobertura integral de pruebas automatizadas con Pest PHP v3, endurecimiento de seguridad perimetral y empaquetamiento contenerizado con Docker.
+    \item \textbf{Sprint 1 - Base de datos y autenticación:} Configuración del proyecto en Laravel 13 y PHP 8.4, creación de migraciones y \textit{seeders}, registro de usuarios y esquema de roles bajo RBAC.
+    \item \textbf{Sprint 2 - Portal ciudadano y alta de solicitudes:} Catálogo de trámites y versiones normativas, formulario de nueva solicitud, validación de archivos PDF (hasta 10 MB) y generación consecutiva de folios.
+    \item \textbf{Sprint 3 - Mesa de dictamen y subsanaciones:} Interfaz de revisión técnica, calificación individual de documentos, registro de observaciones y carga de nuevas versiones por parte del ciudadano.
+    \item \textbf{Sprint 4 - Supervisión y reparto de expedientes:} Tablero de supervisión para visualizar la carga de cada revisor, asignar solicitudes pendientes y reasignar casos cuando sea necesario.
+    \item \textbf{Sprint 5 - Asistente IA, citas, resoluciones y bitácora:} Integración del chat de asistencia ciudadana, agenda de citas con pase QR, emisión de resoluciones en PDF y consolidación de la consulta de auditoría.
+    \item \textbf{Sprint 6 - Pruebas y despliegue:} Redacción y ajuste de pruebas automatizadas con Pest PHP, revisión de permisos de acceso y configuración del \texttt{Dockerfile} multi-etapa.
 \end{enumerate}
 
 \section{Arquitectura y Diseño del Sistema}
 
-El sistema SETC está fundamentado en una arquitectura modular empresarial desacoplada, que asegura robustez, mantenibilidad, escalabilidad horizontal y cumplimiento riguroso de principios de seguridad de la información.
+La estructura interna de SETC separa claramente la lógica de negocio de las vistas y las rutas, de modo que cada módulo pueda mantenerse o ampliarse sin afectar al resto de la aplicación.
 
 \subsection{Patrón Arquitectónico Modelo-Vista-Controlador (MVC)}
 
-La plataforma implementa el patrón arquitectónico estándar Modelo-Vista-Controlador (MVC) provisto por el framework Laravel 13, enriquecido con capas de abstracción para servicios y políticas de autorización:
+Sobre la base MVC de Laravel 13, el proyecto añade clases de validación y servicios especializados para no sobrecargar los controladores:
 
 \begin{itemize}
-    \item \textbf{Capa de Modelos (Eloquent ORM):} Representa las entidades de negocio, sus relaciones cardinales, mutadores, \textit{scopes} de consulta y reglas de integridad de datos.
-    \item \textbf{Capa de Controladores y Form Requests:} Los controladores coordinan el flujo de datos entre la lógica de negocio y las vistas. Las peticiones de entrada se validan mediante clases dedicadas de \textit{Form Request}, asegurando tipado estricto, sanitización de caracteres y prevención de inyecciones de código.
-    \item \textbf{Capa de Vistas y Componentes UI:} Construida con el motor de plantillas Blade, complementada con Tailwind CSS para el diseño atómico responsivo y Alpine.js para la reactividad en el navegador del usuario (estados de carga, modales, alertas y cálculo dinámico de tamaños de archivo).
-    \item \textbf{Capa de Servicios de Negocio (\textit{Services}):} Clases especializadas encargadas de tareas críticas aisladas, tales como \texttt{FolioService} (generación transaccional y atómica de identificadores institucionales), \texttt{ResolucionService} (orquestación y compilación de cédulas resolutivas en PDF) y motores de codificación de códigos QR.
+    \item \textbf{Modelos (Eloquent ORM):} Definen las tablas del sistema, sus claves primarias personalizadas, conversiones de fechas y relaciones entre entidades.
+    \item \textbf{Controladores y Form Requests:} Los controladores reciben cada petición HTTP y delegan la validación de entrada a reglas estrictas antes de ejecutar cambios en la base de datos.
+    \item \textbf{Vistas (Blade, Tailwind CSS y Alpine.js):} Las pantallas se construyen con plantillas Blade estilizadas con Tailwind CSS, mientras que Alpine.js resuelve interacciones locales como modales, pestañas, avisos y validación previa de archivos en el navegador.
+    \item \textbf{Servicios (\textit{Services}):} Clases dedicadas a operaciones críticas que requieren transacciones en base de datos o lógica compartida, como \texttt{SolicitudService} (alta de expediente y generación atómica de folio), \texttt{DocumentoService} (versionado sin sobrescritura), \texttt{RevisionService}, \texttt{CitaService}, \texttt{ResolucionService} y \texttt{ChatbotService}.
 \end{itemize}
 
 \subsection{Modelo Entidad-Relación de la Base de Datos}
 
-El diseño relacional fue normalizado en Tercera Forma Normal (3FN), garantizando consistencia transaccional y atomicidad en los estados de tramitación. La persistencia opera de manera transparente tanto en entornos de desarrollo basados en SQLite como en motores empresariales MySQL / MariaDB y PostgreSQL. Las entidades medulares del modelo relacional son:
+La base de datos relacional se diseñó siguiendo criterios de normalización para evitar duplicidad de datos y garantizar integridad referencial mediante llaves foráneas. En desarrollo local funciona con SQLite y puede operar igualmente sobre MySQL/MariaDB o PostgreSQL. Sus tablas principales son:
 
 \begin{itemize}
-    \item \textbf{\texttt{users}:} Datos del usuario (nombre, correo institucional/personal, contraseña cifrada con algoritmos seguros Bcrypt o Argon2id, RFC y número telefónico).
-    \item \textbf{\texttt{roles}:} Catálogo de roles institucionales del sistema: Ciudadano, Revisor Técnico, Supervisor y Administrador.
-    \item \textbf{\texttt{role\_user}:} Tabla pivote para la relación muchos a muchos (N:M) entre usuarios y roles con marcas de tiempo de vigencia.
-    \item \textbf{\texttt{tramites}:} Catálogo normativo de trámites institucionales, clave oficial, descripción operativa y vigencia.
-    \item \textbf{\texttt{requisitos}:} Recaudos documentales exigibles asociados a cada trámite, indicando obligatoriedad y formatos válidos.
-    \item \textbf{\texttt{solicitudes}:} Expediente principal. Almacena el folio correlativo institucional (\texttt{SETC-YYYY-XXXXX}), estado procesal del trámite, usuario solicitante y trámite seleccionado.
-    \item \textbf{\texttt{documentos}:} Recaudos digitales adjuntados por el solicitante; registra ruta en almacenamiento seguro, hash criptográfico, tamaño y estado pericial individual.
-    \item \textbf{\texttt{versiones\_doc}:} Historial de versiones de documentos derivadas de ciclos de observación y subsanación técnica (v1, v2, etc.).
-    \item \textbf{\texttt{revisiones}:} Dictámenes periciales técnicos emitidos por el revisor, registrando calificación y fecha de formalización.
-    \item \textbf{\texttt{observaciones}:} Observaciones técnicas puntuales sobre recaudos y respuestas o aclaraciones cargadas por el ciudadano.
-    \item \textbf{\texttt{asignaciones}:} Registro de asignación de expedientes a revisores técnicos por parte del área de supervisión.
-    \item \textbf{\texttt{citas}:} Agendamiento de turnos presenciales o virtuales, sede, módulo, fecha, horario y token QR de confirmación.
-    \item \textbf{\texttt{resoluciones}:} Cédula formal emitida (Aprobatoria o Denegatoria) con sello digital y enlace al documento PDF.
-    \item \textbf{\texttt{bitacoras}:} Bitácora de auditoría inmutable: evento, tabla afectada, identificador de registro, usuario actor, dirección IP, User-Agent y estado antes y después de la mutación.
+    \item \textbf{\texttt{usuarios}:} Almacena nombre, correo electrónico único, contraseña cifrada, estado activo y fecha de registro.
+    \item \textbf{\texttt{roles} y \texttt{usuarios\_roles}:} Catálogo de roles institucionales (Ciudadano, Revisor, Supervisor y Administrador) y su tabla pivote para asociar uno o más perfiles a cada usuario.
+    \item \textbf{\texttt{tipo\_tramite} y \texttt{version\_tramite}:} Catálogo de trámites disponibles y sus versiones vigentes, lo que permite actualizar requisitos sin alterar expedientes ya iniciados.
+    \item \textbf{\texttt{requisitos}:} Lista de documentos requeridos por cada versión de trámite, indicando prioridad (obligatorio u opcional) y formato esperado.
+    \item \textbf{\texttt{solicitudes}, \texttt{folio} y \texttt{datos\_solicitud}:} Núcleo del expediente; vinculan al solicitante con la versión del trámite, su estado actual, las notas de la solicitud y el folio único (\texttt{SETC-YYYY-XXXXX}).
+    \item \textbf{\texttt{documento} y \texttt{versiones\_doc}:} Llevan el estado de cada requisito dentro del expediente y el historial de archivos cargados (\textit{v1}, \textit{v2}, etc.) con su ruta de almacenamiento y fecha de carga.
+    \item \textbf{\texttt{asignacion\_revisor}, \texttt{revisiones}, \texttt{observaciones} y \texttt{respuesta}:} Registran qué revisor atiende cada expediente, el resultado de la revisión, las observaciones emitidas sobre algún requisito y las respuestas o archivos corregidos enviados por el ciudadano.
+    \item \textbf{\texttt{citas}:} Guarda las citas programadas por los usuarios, vinculadas opcionalmente a una solicitud y a un revisor, con fecha, hora y estado.
+    \item \textbf{\texttt{resoluciones}:} Registra la resolución final emitida por un supervisor o administrador, indicando fecha de emisión y tipo de dictamen.
+    \item \textbf{\texttt{bitacora}:} Almacena el historial de acciones relevantes ejecutadas en la plataforma, asociando usuario responsable, nombre de la acción, descripción detallada y fecha.
 \end{itemize}
 
 \subsection{Seguridad y Control de Acceso Basado en Roles (RBAC)}
 
-La seguridad del sistema se diseñó siguiendo el principio de mínimo privilegio y defensa en profundidad. El acceso a cada recurso está restringido mediante un esquema de Control de Acceso Basado en Roles (RBAC) gestionado por middlewares especializados en PHP 8.4:
+Cada ruta protegida del sistema pasa por verificaciones de sesión y permisos antes de ejecutarse, apoyándose en middlewares escritos en PHP 8.4:
 
 \begin{itemize}
-    \item \textbf{Middleware \texttt{CheckRole}:} Intercepta las solicitudes HTTP e inspecciona los roles asignados al usuario autenticado frente a la lista blanca autorizada para la ruta (por ejemplo, \texttt{role:revisor,supervisor,admin}). En caso de discrepancia, bloquea la petición retornando un error HTTP 403 Forbidden.
-    \item \textbf{Middleware \texttt{VerificarAccesoSolicitud}:} Aplica validación contextual a nivel de expediente. Garantiza que un usuario con rol Ciudadano únicamente pueda visualizar o interactuar con expedientes de su propia autoría (\texttt{user\_id == Auth::id()}). Para personal institucional, comprueba que el revisor tenga la asignación formal activa o que el usuario posea credenciales de Supervisor o Administrador.
-    \item \textbf{Middleware \texttt{RegistrarBitacora}:} Registra de forma pasiva y sin impacto en latencia todas las operaciones de mutación de datos (POST, PUT, PATCH, DELETE), capturando la huella digital del actor, dirección IP, agente de usuario y datos alterados.
+    \item \textbf{\texttt{CheckRole}:} Comprueba que el usuario autenticado posea alguno de los roles permitidos para la ruta solicitada (por ejemplo, \texttt{role:revisor,supervisor,admin}). Si un perfil institucional intenta entrar a rutas ciudadanas es redirigido a su propio tablero, y ante permisos insuficientes el sistema responde con HTTP 403.
+    \item \textbf{\texttt{VerificarAccesoSolicitud}:} Valida el permiso sobre un expediente concreto: permite el paso si el usuario es el ciudadano titular (\texttt{ID\_Solicitante}), si cuenta con rol de Supervisor o Administrador, o si es un Revisor con asignación registrada en \texttt{asignacion\_revisor}. En cualquier otro caso deniega la operación con HTTP 403.
+    \item \textbf{\texttt{RegistrarBitacora}:} Middleware auxiliar (registrado bajo el alias \texttt{audit}) preparado para interceptar peticiones de usuarios autenticados y guardar en \texttt{bitacora} un objeto JSON con la ruta, el método HTTP, la dirección IP del cliente (\texttt{\$request->ip()}), el código de respuesta y los parámetros enviados, filtrando previamente campos sensibles como contraseñas y tokens.
 \end{itemize}
 
 \section{Implementación de Módulos del Sistema}
 
-El sistema SETC se compone de módulos funcionales interconectados que cubren el ciclo de vida completo de un trámite telemático, desde la captura inicial hasta la conclusión administrativa formal.
+La funcionalidad de SETC se reparte en siete módulos principales que cubren el recorrido completo de una solicitud, desde que el ciudadano la inicia hasta la entrega de su resolución y el registro en auditoría.
 
-\subsection{Módulo de Ventanilla Telemática y Radicación}
+\subsection{Módulo de Ventanilla Digital y Registro de Solicitudes}
 
-La ventanilla telemática permite a los ciudadanos iniciar expedientes institucionales de manera autónoma, intuitiva y accesible desde cualquier dispositivo:
+Desde el portal ciudadano, cualquier usuario registrado puede iniciar un trámite en tres pasos sencillos:
 
 \begin{enumerate}
-    \item \textbf{Selección de Trámite:} El usuario consulta el catálogo institucional con descripción de requisitos, costos y vigencia normativa.
-    \item \textbf{Carga de Recaudos Digitales:} Se implementó una interfaz orientada a la usabilidad donde cada requisito obligatorio o complementario dispone de un cargador independiente. Se validan en el cliente y en el servidor las restricciones de formato (estrictamente archivos \texttt{application/pdf}) y límites de tamaño (hasta 10 MB por archivo). Los archivos se almacenan en un directorio seguro con nombres sanitizados y hashes únicos para evitar colisiones.
-    \item \textbf{Generación Atómica de Folio Oficial:} Al confirmar la radicación, el servicio \texttt{FolioService} ejecuta una transacción en base de datos protegida contra condiciones de carrera, asignando una clave única con el formato institucional:
+    \item \textbf{Selección del trámite:} El ciudadano consulta los trámites activos en el catálogo, revisa su descripción y conoce de antemano qué documentos necesitará.
+    \item \textbf{Carga de documentación en PDF:} Cada requisito obligatorio u opcional cuenta con su propio selector de archivo. Tanto en el navegador como en el servidor se verifica que el archivo sea un PDF válido y no rebase los 10 MB. Al guardarse, cada archivo recibe un nombre único para evitar sobrescrituras.
+    \item \textbf{Asignación atómica del folio:} Al confirmar el envío, \texttt{SolicitudService} ejecuta una transacción de base de datos con bloqueo de lectura (\texttt{lockForUpdate}) sobre el último folio del año para evitar duplicados concurrentes y genera la clave oficial:
     \begin{equation}
         \text{Folio} = \text{``SETC''} - \text{YYYY} - \text{NNNNN}
     \end{equation}
-    donde \text{YYYY} corresponde al año en curso y \text{NNNNN} representa un contador incremental secuencial de cinco dígitos con relleno a la izquierda.
+    donde \texttt{YYYY} corresponde al año en curso y \texttt{NNNNN} es un número consecutivo de cinco dígitos con ceros a la izquierda.
 \end{enumerate}
 
-En la Figura \ref{fig:radicacion_formulario}, se ilustra el formulario interactivo de inicio de expediente, donde se comprueban los recaudos obligatorios en formato PDF y los controles de validación de carga.
+La Figura \ref{fig:radicacion_formulario} presenta el formulario de inicio de solicitud con los campos de carga de documentos y sus validaciones.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=15cm]{imagenes/radicacion_formulario.jpg}
-    \caption{Formulario digital de radicación de expediente y carga de recaudos en SETC.}
+    \caption{Formulario de registro de solicitud y carga de documentos en SETC.}
     \label{fig:radicacion_formulario}
 \end{figure}
 
 \subsection{Módulo de Asistente de Inteligencia Artificial (IA)}
 
-Para optimizar la interacción del ciudadano con la plataforma y reducir la tasa de rechazo por errores documentales, se implementó un Asistente de Inteligencia Artificial accesible de forma interactiva en la interfaz ciudadana:
+Con el fin de reducir errores comunes antes de enviar un expediente, se integró un asistente conversacional accesible desde la interfaz del ciudadano:
 
 \begin{itemize}
-    \item \textbf{Orientación en Lenguaje Natural:} El asistente permite a los ciudadanos resolver inquietudes sobre el trámite en curso, las características requeridas en los documentos y los pasos procedimentales a seguir.
-    \item \textbf{Soporte en Subsanaciones:} Cuando un usuario recibe una observación pericial, el asistente le ofrece explicaciones sencillas y sugerencias concretas para corregir adecuadamente el recaudo solicitado.
-    \item \textbf{Disponibilidad Continua y No Intrusiva:} Diseñado como un componente flotante e interactivo, asiste al administrado sin interferir con el diligenciamiento regular de los formularios.
+    \item \textbf{Consultas en lenguaje natural:} Responde dudas sobre los trámites disponibles, documentos solicitados, límites de tamaño y pasos para dar seguimiento a un folio.
+    \item \textbf{Apoyo durante subsanaciones:} Cuando un documento recibe una observación, ayuda al usuario a entender qué debe corregir antes de subir la nueva versión.
+    \item \textbf{Widget flotante:} Permanece disponible en una esquina de la pantalla para abrirse o cerrarse sin hacer perder los datos ya capturados en el formulario.
 \end{itemize}
 
-En la Figura \ref{fig:asistente_ia_widget}, se aprecia la ventana interactiva del Asistente Virtual IA respondiendo consultas sobre los recaudos normativos y guiando al solicitante.
+En la Figura \ref{fig:asistente_ia_widget} se muestra la ventana del asistente respondiendo una consulta del solicitante.
 
 \begin{figure}[H]
     \centering
@@ -122,136 +118,134 @@ En la Figura \ref{fig:asistente_ia_widget}, se aprecia la ventana interactiva de
     \label{fig:asistente_ia_widget}
 \end{figure}
 
-\subsection{Módulo de Trazabilidad y Línea de Tiempo Procedimental Dinámica}
+\subsection{Módulo de Trazabilidad y Línea de Tiempo en Cinco Fases}
 
-Para solventar la opacidad histórica de las ventanillas tradicionales, se diseñó una línea de tiempo dinámica en vivo sincronizada con el estado transaccional del expediente. Este componente visualiza el progreso en cinco fases institucionales:
+Para que el ciudadano no dependa de preguntar por teléfono o acudir a ventanilla, cada expediente muestra una línea de tiempo actualizada conforme cambia el estado de la solicitud:
 
 \begin{itemize}
-    \item \textbf{Fase 1: Radicación:} Confirmación de recepción formal de la solicitud y emisión del folio institucional con sello de tiempo.
-    \item \textbf{Fase 2: Asignación Técnica:} Notificación de turno al revisor técnico colegiado, mostrando fecha de recepción y especialista responsable.
-    \item \textbf{Fase 3: Evaluación de Recaudos y Subsanaciones:} Estado activo de cotejo documental. Refleja dinámicamente si los documentos se encuentran en análisis, si existen subsanaciones en curso enviadas por el administrado o si el expediente fue calificado favorablemente.
-    \item \textbf{Fase 4: Dictamen Técnico de Calificación:} Emisión formal del dictamen pericial aprobatorio o denegatorio derivado del análisis de fondo.
-    \item \textbf{Fase 5: Resolución Final:} Firma de la cédula resolutiva institucional, generación del documento resolutivo oficial en PDF y puesta a disposición del ciudadano con código QR de verificación pública.
+    \item \textbf{Fase 1 - Registro:} Confirma que la solicitud fue recibida y muestra el folio asignado junto con la fecha y hora de creación.
+    \item \textbf{Fase 2 - Asignación:} Indica cuándo el expediente fue turnado al área técnica y qué revisor quedó a cargo.
+    \item \textbf{Fase 3 - Revisión y subsanaciones:} Refleja si los documentos están en revisión, si hay observaciones pendientes por corregir o si la documentación ya fue validada.
+    \item \textbf{Fase 4 - Dictamen técnico:} Muestra la emisión de la evaluación técnica correspondiente.
+    \item \textbf{Fase 5 - Resolución final:} Habilita la descarga de la resolución oficial en formato PDF acompañada de su código QR de verificación.
 \end{itemize}
 
-En la Figura \ref{fig:timeline_5fases}, se observa la barra de estado procedural sincronizada en vivo, reflejando el progreso del trámite a través de sus fases institucionales.
+El aspecto visual de esta barra de progreso dentro del expediente puede verse en la Figura \ref{fig:timeline_5fases}.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=15.5cm]{imagenes/timeline_5fases.jpg}
-    \caption{Línea de tiempo procedural dinámica en cinco fases del sistema SETC.}
+    \caption{Línea de tiempo en cinco fases dentro del seguimiento de expedientes en SETC.}
     \label{fig:timeline_5fases}
 \end{figure}
 
 \subsection{Módulo de Mesa de Dictamen y Evaluación Documental}
 
-La Mesa de Dictamen constituye el espacio de trabajo operativo del personal técnico. Proporciona una interfaz ergonómica orientada a la eficiencia pericial:
+El personal revisor cuenta con un espacio de trabajo pensado para evaluar los archivos sin tener que descargarlos uno por uno en carpetas locales:
 
 \begin{itemize}
-    \item \textbf{Visor Integrado de Recaudos:} Permite al revisor previsualizar directamente en pantalla los documentos cargados, cotejando requisitos normativos sin necesidad de descargas externas.
-    \item \textbf{Calificación Granular por Requisito:} Cada documento es calificado de forma independiente bajo tres estados normativos: \textbf{Aprobado}, \textbf{Observado} o \textbf{Rechazado}.
-    \item \textbf{Gestión de Observaciones y Subsanaciones:} Cuando un requisito no satisface el estándar técnico, el revisor redacta una observación puntual. El sistema notifica al ciudadano y habilita en su portal una ventana de subsanación contextual.
-    \item \textbf{Control de Flujo Reactivo ante Rechazo:} Si un requisito o el dictamen general es catalogado como \textbf{Rechazado}, el sistema bloquea inmediatamente la recepción de subsanaciones y presenta en el portal ciudadano una alerta explícita en color carmesí indicando la denegación formal del trámite e instruyendo el inicio de una nueva solicitud en caso de requerirlo.
-    \item \textbf{Aprobación Consolidada:} Al emitirse un dictamen global \textbf{Aprobado}, los recaudos en estado subsanado o pendiente se promocionan automáticamente al estado final de aprobación, desbloqueando el avance inmediato de la línea de tiempo a la fase resolutiva.
+    \item \textbf{Visor integrado de PDF:} Permite revisar cada archivo directamente en pantalla junto con la lista de requisitos del trámite.
+    \item \textbf{Calificación por documento:} Cada requisito se evalúa de manera independiente como \textbf{Aprobado}, \textbf{Observado} o \textbf{Rechazado}.
+    \item \textbf{Flujo de observaciones y subsanación:} Si un archivo presenta errores, el revisor redacta una observación específica. Esto habilita en el portal del ciudadano el espacio para responder y cargar una versión corregida sin borrar el archivo anterior.
+    \item \textbf{Cierre ante rechazo:} Cuando un documento o el dictamen se marca como \textbf{Rechazado}, se bloquea el envío de nuevas subsanaciones y se muestra al ciudadano un aviso claro indicando la negativa del trámite.
+    \item \textbf{Aprobación final:} Al aprobarse el dictamen global, los documentos pendientes o subsanados quedan validados y el expediente avanza hacia la fase de resolución.
 \end{itemize}
 
-En la Figura \ref{fig:mesa_dictamen_revisor}, se muestra la consola de calificación documental del revisor técnico con el visor integrado de expedientes en PDF.
+La consola de evaluación documental se aprecia en la Figura \ref{fig:mesa_dictamen_revisor}, mientras que la Figura \ref{fig:ventana_subsanaciones} muestra la vista que recibe el ciudadano cuando debe atender una observación.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=15.5cm]{imagenes/mesa_dictamen_revisor.jpg}
-    \caption{Consola de Mesa de Dictamen técnico y visor pericial de recaudos.}
+    \caption{Consola de Mesa de Dictamen y visor integrado de documentos.}
     \label{fig:mesa_dictamen_revisor}
 \end{figure}
-
-En la Figura \ref{fig:ventana_subsanaciones}, se presenta la interfaz habilitada al administrado ante observaciones emitidas, permitiéndole enviar respuestas y cargar archivos corregidos.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=15.5cm]{imagenes/ventana_subsanaciones.jpg}
-    \caption{Módulo de atención de observaciones y envío de subsanaciones ciudadanas.}
+    \caption{Vista ciudadana para atender observaciones y subir documentos corregidos.}
     \label{fig:ventana_subsanaciones}
 \end{figure}
 
-\subsection{Módulo de Supervisión y Asignación de Cargas Operativas}
+\subsection{Módulo de Supervisión y Asignación de Cargas de Trabajo}
 
-El módulo de supervisión proporciona una vista consolidada para la administración del personal técnico revisor:
+Para evitar que algunos revisores se saturen mientras otros tienen pocos expedientes, el módulo de supervisión ofrece herramientas de organización interna:
 
 \begin{itemize}
-    \item \textbf{Panel de Distribución de Carga:} Permite al supervisor monitorear la cantidad de expedientes turnados a cada revisor técnico, facilitando una asignación equitativa del trabajo institucional.
-    \item \textbf{Reasignación y Turnado Pericial:} El supervisor dispone de controles operativos para canalizar expedientes a revisores específicos o reasignar casos según la disponibilidad del personal en turno.
+    \item \textbf{Tablero de carga por revisor:} Muestra cuántos expedientes tiene activos cada integrante del equipo técnico.
+    \item \textbf{Asignación y reasignación:} Permite turnar solicitudes recién ingresadas o transferir un expediente a otro revisor en caso de ausencia o exceso de carga.
 \end{itemize}
 
-En la Figura \ref{fig:panel_supervision}, se detalla la consola del supervisor con las métricas del equipo técnico y la administración de expedientes asignados.
+La Figura \ref{fig:panel_supervision} ilustra este tablero operativo utilizado por el supervisor.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=15.5cm]{imagenes/panel_supervision.png}
-    \caption{Matriz de distribución de cargas y supervisión operativa de revisores.}
+    \caption{Panel de supervisión y distribución de cargas entre revisores.}
     \label{fig:panel_supervision}
 \end{figure}
 
 \subsection{Módulo de Agendamiento de Citas y Pases Digitales con Código QR}
 
-Para trámites que requieran presencia física o cotejo de documentos originales, el sistema integra una solución telemática de citas:
+Cuando un trámite requiere cotejo físico o entrega presencial de documentos, el sistema ofrece un módulo de citas integrado:
 
 \begin{itemize}
-    \item \textbf{Selección de Sede y Calendario:} El ciudadano visualiza la disponibilidad en tiempo real por módulo y fecha, evitando duplicidades de horarios mediante bloqueos transaccionales.
-    \item \textbf{Pase Digital de Cita:} Confirmada la reserva, se expide un pase digital descargable e imprimible que incorpora los datos del titular, trámite, sede, horario y un \textbf{Código QR} criptográficamente firmado.
-    \item \textbf{Validación Telemática de Asistencia:} El personal de control de acceso en ventanilla escanea el código QR con cualquier dispositivo móvil para validar instantáneamente la autenticidad del turno en la base de datos central y registrar el ingreso del solicitante.
+    \item \textbf{Selección de fecha y horario:} El usuario consulta los horarios disponibles y reserva su turno, evitando empalmes mediante validaciones en el servidor.
+    \item \textbf{Comprobante con código QR:} Al confirmarse la cita se genera un pase digital descargable que incluye los datos del solicitante, el trámite, la fecha, la hora y un código QR único.
+    \item \textbf{Verificación en ventanilla:} Al llegar a la oficina, el personal puede escanear el código QR para confirmar al instante la validez de la cita y registrar la asistencia.
 \end{itemize}
 
-En la Figura \ref{fig:pase_cita_qr}, se muestra el pase digital oficial emitido al ciudadano, incorporando el código QR para su validación presencial en ventanilla.
+En la Figura \ref{fig:pase_cita_qr} se presenta un ejemplo del pase digital emitido por el sistema.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=12cm]{imagenes/pase_cita_qr.jpg}
-    \caption{Pase digital oficial de cita con código QR de verificación telemática.}
+    \caption{Pase digital de cita con código QR de verificación.}
     \label{fig:pase_cita_qr}
 \end{figure}
 
-\subsection{Módulo de Auditoría y Bitácora Transaccional Forense}
+\subsection{Módulo de Auditoría y Bitácora de Movimientos}
 
-En cumplimiento de las normativas de transparencia y rendición de cuentas, la plataforma incorpora un subsistema de auditoría inmutable:
+Para respaldar la transparencia en la gestión de trámites, las operaciones clave quedan registradas para su consulta posterior:
 
 \begin{itemize}
-    \item Cada cambio de estado de solicitud, dictamen emitido, archivo reemplazado o reasignación de revisor queda consignado en la tabla \texttt{bitacoras}.
-    \item Se registra la identidad del usuario ejecutor, dirección IP de origen, huella digital del navegador (\textit{User-Agent}), marca de tiempo exacta con precisión de milisegundos y el estado de los datos antes y después de la operación (\textit{JSON payloads}).
+    \item Cada alta de usuario, creación de solicitud, carga de documento, asignación de revisor, dictamen, programación de cita y emisión de resolución genera una entrada en la tabla \texttt{bitacora} con el identificador del usuario, la acción realizada, una descripción del movimiento y su marca de tiempo.
+    \item Además, el panel de auditoría permite a supervisores y administradores filtrar expedientes por solicitante, trámite, fecha o estado, así como exportar el reporte en formato CSV para revisiones externas.
 \end{itemize}
 
-En la Figura \ref{fig:bitacora_auditoria}, se ilustra el panel de auditoría institucional donde se registran de forma inmutable todas las transacciones realizadas sobre los expedientes.
+En la Figura \ref{fig:bitacora_auditoria} se observa la pantalla del módulo de auditoría institucional.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=15.5cm]{imagenes/bitacora_auditoria.jpg}
-    \caption{Bitácora de auditoría transaccional e historial institucional de expedientes.}
+    \caption{Panel de auditoría y consulta de historial de expedientes.}
     \label{fig:bitacora_auditoria}
 \end{figure}
 
 \section{Aseguramiento de Calidad y Pruebas del Sistema}
 
-Para certificar la confiabilidad, estabilidad y seguridad del sistema ante fallos o accesos no autorizados, se adoptó una estrategia de aseguramiento continuo de la calidad respaldada por el framework de pruebas \textbf{Pest PHP v3}.
+Para comprobar que las reglas de negocio y las restricciones de acceso funcionan correctamente tras cada cambio, se implementó una batería de pruebas automatizadas con \textbf{Pest PHP}.
 
 \subsection{Diseño y Ejecución de la Suite de Pruebas}
 
-Se implementaron pruebas de integración y de características (\textit{Feature Tests}) que simulan de extremo a extremo las interacciones de los cuatro roles de usuario. Entre los escenarios críticos cubiertos se destacan:
+Las pruebas de funcionalidad (\textit{Feature Tests}) cubren los flujos principales de los cuatro perfiles del sistema. Entre los casos verificados destacan:
 
 \begin{itemize}
-    \item \textbf{Autenticación y Redirección por Rol:} Verificación del redireccionamiento contextual de usuarios tras iniciar sesión hacia sus paneles correspondientes (Portal Ciudadano, Mesa de Dictamen o Consola Administrativa).
-    \item \textbf{Restricción de Acceso a Expedientes Ajenos:} Pruebas de seguridad negativa confirmando que un usuario ciudadano recibe un código HTTP 403 al intentar acceder a solicitudes de terceros o a rutas operativas del personal técnico.
-    \item \textbf{Carga y Validación de Archivos:} Pruebas de inyección de archivos no permitidos (ejecutables, imágenes, archivos vacíos) confirmando el rechazo estricto y la aceptación exclusiva de documentos PDF válidos menores a 10 MB.
-    \item \textbf{Ciclo de Subsanación y Avance de Línea de Tiempo:} Validación del flujo completo donde un revisor emite una observación, el ciudadano adjunta una subsanación, el revisor aprueba el recaudo y la línea de tiempo se actualiza de manera coherente sin inconsistencias de estado.
-    \item \textbf{Asignación de Cargas y Matriz de Revisores:} Pruebas de la asignación formal de expedientes comprobando la correcta distribución y visibilidad en el panel del revisor asignado.
+    \item \textbf{Autenticación y redirección por perfil:} Comprobación de que cada rol es dirigido a su tablero correspondiente después de iniciar sesión.
+    \item \textbf{Aislamiento entre expedientes:} Verificación de que un ciudadano recibe un error HTTP 403 si intenta consultar solicitudes de otro usuario o ingresar a rutas reservadas al personal interno.
+    \item \textbf{Validación de archivos:} Pruebas que confirman el rechazo de formatos distintos a PDF o archivos que excedan el tamaño permitido.
+    \item \textbf{Ciclo completo de subsanación:} Simulación de un expediente desde su creación hasta la observación de un requisito, la carga de una nueva versión por el ciudadano y la aprobación posterior por el revisor.
+    \item \textbf{Citas, resoluciones y asistente:} Validación de generación de PDF, códigos QR, emisión de resoluciones y respuestas del asistente conversacional.
 \end{itemize}
 
-La totalidad de las pruebas automatizadas (72 casos de prueba con más de 260 aserciones) se ejecutan con éxito en el pipeline de validación continua con un tiempo de respuesta inferior a 4 segundos.
+En la ejecución completa de la suite se aprueban las 72 pruebas automatizadas, sumando 261 aserciones en un tiempo aproximado de 4.8 segundos.
 
 \subsection{Infraestructura de Despliegue con Docker}
 
-El entorno operativo del sistema se empaqueta mediante contenedores \textbf{Docker} con configuración multi-etapa (\textit{multi-stage builds}), garantizando homogeneidad entre los entornos de desarrollo, pruebas y producción:
+Con el propósito de facilitar la instalación en distintos equipos y servidores sin depender de configuraciones manuales, el proyecto incluye un archivo \texttt{Dockerfile} construido en tres etapas (\textit{multi-stage build}):
 
 \begin{itemize}
-    \item \textbf{Contenedor de Aplicación (PHP-FPM):} Basado en imágenes optimizadas de PHP 8.4 Alpine, con extensiones requeridas para el motor de bases de datos, procesamiento de cadenas criptográficas y manipulación de documentos PDF.
-    \item \textbf{Servidor Web (Nginx / Vite):} Servidor de alto rendimiento configurado para servir activos estáticos optimizados mediante compresión Gzip/Brotli y canalizar peticiones dinámicas a través de sockets FastCGI.
-    \item \textbf{Aislamiento y Volúmenes de Almacenamiento:} Los documentos de los expedientes y los registros de auditoría se almacenan en volúmenes persistentes desacoplados del ciclo de vida del contenedor, garantizando la integridad y permanencia de la información institucional.
+    \item \textbf{Compilación de recursos front-end:} Una etapa inicial basada en \texttt{node:22-alpine} instala las dependencias de JavaScript y compila los archivos de Tailwind CSS y Alpine.js mediante Vite.
+    \item \textbf{Dependencias de PHP:} Una segunda etapa con \texttt{composer:2.8} instala los paquetes de producción y genera el mapa de autocarga optimizado.
+    \item \textbf{Imagen final de ejecución:} Parte de \texttt{php:8.4-fpm-alpine} incorporando \texttt{nginx} y \texttt{supervisor} para servir la aplicación web junto con las extensiones necesarias para bases de datos, manejo de imágenes y generación de documentos PDF.
 \end{itemize}

@@ -1,62 +1,62 @@
 %!TEX root = ../Proeycto.tex
 \chapter{Marco de Referencia}
 
-En la última década, la transformación digital de la administración pública y las organizaciones corporativas ha cobrado un papel primordial como estrategia para mejorar la eficiencia operativa, la transparencia y la cercanía con la ciudadanía. La adopción de plataformas de gobierno electrónico (\textit{e-Government}) busca erradicar la burocracia documental tradicional, caracterizada por la manipulación intensiva de papel, tiempos de espera prolongados y saturación física de las dependencias gubernamentales. En este contexto, el desarrollo e implantación de ventanillas telemáticas centralizadas permite a los usuarios radicar trámites, agendar citas y consultar el estado procesal de sus expedientes de forma autónoma y continua, las 24 horas del día.
+En los últimos años, muchas dependencias públicas e instituciones han buscado trasladar sus trámites de ventanilla hacia plataformas web con el fin de agilizar la atención, reducir costos operativos y dar mayor claridad al ciudadano sobre el avance de sus gestiones. La idea detrás del gobierno electrónico (\textit{e-Government}) es justamente reemplazar los procesos basados por completo en papel y traslados presenciales por herramientas digitales disponibles en cualquier horario, donde el solicitante pueda iniciar su trámite, agendar una cita y revisar el estado de su expediente sin depender de acudir a una oficina.
 
-El Sistema de Expedientes de Trámites y Citas (SETC) se erige como una solución tecnológica integral diseñada para responder a esta necesidad de modernización. Mediante una arquitectura web basada en estándares de seguridad estricta, la plataforma articula un flujo de trabajo digitalizado y auditable que abarca desde la captura inicial de recaudos digitales hasta la emisión formal de cédulas resolutivas, estructurado en cinco fases dinámicas que rigen el ciclo de vida de los trámites dentro de la plataforma. En la Figura \ref{fig:portal_ciudadano}, se presenta la interfaz principal de la ventanilla telemática desarrollada, donde los ciudadanos acceden al catálogo normativo institucional y al asistente virtual interactivo.
+Con esa necesidad en mente se desarrolló el Sistema de Expedientes de Trámites y Citas (SETC). Se trata de una plataforma web pensada para concentrar en un mismo espacio la recepción de documentos en formato digital, la revisión técnica por parte del personal asignado, la programación de citas y la entrega de resoluciones con validación por código QR. Todo el proceso sigue un flujo de cinco etapas que permite tanto al ciudadano como al personal interno saber en qué punto se encuentra cada solicitud. En la Figura \ref{fig:portal_ciudadano} se muestra la pantalla principal del portal ciudadano, donde se consulta el catálogo de trámites vigentes y se tiene acceso al asistente virtual.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=15.5cm]{imagenes/portal_ciudadano.jpg}
-    \caption{Ventanilla telemática ciudadana y catálogo normativo en el sistema SETC.}
+    \caption{Portal ciudadano y catálogo de trámites en el sistema SETC.}
     \label{fig:portal_ciudadano}
 \end{figure}
 
-\section{Antecedentes.}
+\section{Antecedentes}
 
-Tradicionalmente, los modelos de atención ciudadana en ventanilla han dependido de esquemas presenciales y archivísticos basados en papel. Los solicitantes debían acudir físicamente a las oficinas gubernamentales para solicitar informes, entregar copias físicas de identificaciones y comprobantes, y esperar resoluciones sin contar con visibilidad alguna sobre el avance de sus trámites o el funcionario responsable de su evaluación. 
+Durante mucho tiempo, la atención de trámites en ventanilla dependió casi por completo de formatos impresos, entregas presenciales y archivos físicos. Quien necesitaba realizar una gestión tenía que presentarse en las oficinas para pedir informes, entregar copias de sus documentos y volver en distintas fechas para preguntar si su solicitud había avanzado, muchas veces sin saber quién la estaba revisando ni cuánto tiempo faltaba.
 
-Este enfoque analógico generaba graves problemas de gestión: saturación recurrente en salas de espera, pérdida o deterioro de expedientes físicos por almacenamiento deficiente, duplicidad de esfuerzos administrativos y una notable asimetría informativa que mermaba la confianza ciudadana. Asimismo, las primeras iniciativas de sistematización solían limitarse a formularios estáticos o bases de datos aisladas que no ofrecían trazabilidad en tiempo real, no contemplaban mecanismos granulares de subsanación documental ni disponían de bitácoras de auditoría transaccional para la rendición de cuentas. Frente a este panorama, surge la imperiosa necesidad de diseñar un sistema telemático robusto que integre autenticación multi-rol, validación documental digital, agendamiento de citas con validación criptográfica QR, asistencia interactiva inteligente y distribución equilibrada de cargas de trabajo pericial.
+Ese esquema tradicional arrastra varios problemas cotidianos: filas largas en horarios limitados, extravío o deterioro de expedientes en papel, captura repetida de datos y poca visibilidad para el usuario. Por otro lado, las primeras herramientas de digitalización en muchas oficinas se limitaron a formularios aislados o hojas de cálculo que no ofrecían seguimiento en línea, tampoco facilitaban corregir un documento mal subido sin reiniciar el trámite ni dejaban un historial claro de quién atendió cada paso. A partir de esas limitaciones surge la propuesta de un sistema web que reúna control de acceso por roles, revisión documental con historial de versiones, citas con código QR, un asistente de apoyo para el usuario y un módulo de supervisión para repartir la carga de trabajo.
 
 \section{Objetivo General}
 
-Desarrollar el sistema de citas trámites y expedientes como una plataforma web, segura y adaptable, que optimice la gestión de trámites gubernamentales mediante la automatización de citas, el control del acceso y la trazabilidad transaccional, garantizando la protección de los datos del ciudadano y la eficiencia operativa de los servidores públicos, facilitando el ordenamiento y la eficiencia del acceso de la ciudadanía a la realización y gestión de trámites de servicio públicos o privados.
+Desarrollar el Sistema de Expedientes de Trámites y Citas (SETC) como una plataforma web segura y adaptable que optimice la gestión de trámites mediante la automatización de citas, el control de acceso y el registro de actividad en bitácora, cuidando la protección de los datos del ciudadano y facilitando el trabajo de los servidores públicos.
 
 \section{Objetivos Específicos}
 
 \begin{itemize}
-    \item Establecer un esquema de base de datos y migraciones optimizadas en Laravel 13 para las entidades críticas del sistema (usuarios, roles, solicitud, asignación de revisor y bitácora) garantizando la integridad referencial, el almacenamiento estructurado de expediente y la gestión eficiente de relaciones de muchos a muchos para el control multi-rol.
-    \item Desarrollar middlewares especializados en cifrado estricto en PHP 8.4 que garantice una autorización que restrinja la visualización y modificación de expedientes exclusivamente a sus propietarios legítimos o al personal técnico antes asignado y brinde acceso a las funciones administrativas.
-    \item Diseñar la lógica de negocio y el flujo que permita a la ciudadanía realizar sus solicitudes de forma digital y autónoma mientras los revisores, supervisores y administradores operan bajo esquemas de asignación de cargas de trabajo.
-    \item Integrar un asistente de inteligencia artificial conversacional orientado a guiar al ciudadano en la comprensión de requisitos, resolución de dudas frecuentes y acompañamiento contextual durante el ciclo de radicación telemática.
+    \item Diseñar el esquema de base de datos y sus migraciones en Laravel 13 para las entidades principales del sistema (usuarios, roles, solicitudes, documentos, asignaciones, citas y bitácora), manteniendo la integridad referencial y la relación de muchos a muchos para el manejo de permisos.
+    \item Implementar middlewares de autenticación y control de acceso en PHP 8.4 que restrinjan la consulta y modificación de cada expediente únicamente a su titular, al revisor asignado o al personal de supervisión y administración.
+    \item Construir la lógica de negocio para que el ciudadano registre y dé seguimiento a sus solicitudes en línea, mientras revisores, supervisores y administradores gestionan la carga de trabajo desde sus respectivos paneles.
+    \item Integrar un asistente conversacional basado en inteligencia artificial que ayude al usuario a entender los requisitos de cada trámite y a resolver dudas durante el registro de su solicitud.
 \end{itemize}
 
 \section{Alcance}
 
 \begin{itemize}
-    \item \textbf{Módulo de Autenticación y Usuarios:} Gestión de registro, inicio de sesión e identificación de perfiles institucionales (Ciudadano, Revisor, Supervisor, Administrador).
-    \item \textbf{Módulo de Asistente de Inteligencia Artificial (IA):} Agente interactivo que asiste y guía al ciudadano en tiempo real sobre los requisitos exigibles, formatos permitidos y resolución de dudas comunes durante la solicitud.
-    \item \textbf{Módulo de Gestión de Expedientes y Citas:} Programación de citas y procesamiento del ciclo de vida de los trámites (creación, seguimiento, revisión y dictamen).
-    \item \textbf{Seguridad y Control de Acceso:} Restricción de permisos por roles (\texttt{CheckRole}) y validación de acceso a expedientes por propiedad o asignación (\texttt{VerificarAccesoSolicitud}).
-    \item \textbf{Módulo de Auditoría y Trazabilidad:} Registro automático en bitácora con marcas de tiempo, usuarios, ID y cargas útiles de operaciones de cambio (\texttt{RegistrarBitacora}).
+    \item \textbf{Autenticación y gestión de usuarios:} Registro de cuentas ciudadanas, inicio de sesión, recuperación de contraseña e identificación de los cuatro perfiles del sistema (Ciudadano, Revisor, Supervisor y Administrador).
+    \item \textbf{Asistente de inteligencia artificial:} Ventana de chat integrada para responder preguntas sobre requisitos, formatos aceptados y pasos del trámite mientras el usuario navega en la plataforma.
+    \item \textbf{Gestión de expedientes y citas:} Alta de solicitudes, generación de folio único, seguimiento por fases, carga y corrección de documentos en PDF, evaluación técnica y programación de citas.
+    \item \textbf{Control de acceso:} Validación de permisos por rol (\texttt{CheckRole}) y verificación de propiedad o asignación sobre cada expediente (\texttt{VerificarAccesoSolicitud}).
+    \item \textbf{Auditoría y bitácora:} Registro de movimientos relevantes en la tabla \texttt{bitacora} con usuario responsable, acción, descripción y fecha, además del soporte del middleware \texttt{RegistrarBitacora}.
 \end{itemize}
 
 \section{Limitaciones}
 
 \begin{itemize}
-    \item \textbf{Procesamiento de Pagos:} El sistema no contempla pasarelas de pago electrónico integradas; la validación de derechos y comprobantes se realiza de forma externa o presencial.
-    \item \textbf{Infraestructura Tecnológica:} La disponibilidad operativa depende directamente de los servidores institucionales asignados y de la estabilidad de la red interna de la dependencia gubernamental.
-    \item \textbf{Firma Electrónica:} No incluye certificación criptográfica avanzada ni integración con servicios federales de firma electrónica avanzada (FEA).
-    \item \textbf{Canales de Acceso:} El acceso está estrictamente limitado a navegadores web estándar en plataformas de escritorio y dispositivos móviles, excluyendo el desarrollo de aplicaciones nativas.
-    \item \textbf{Notificaciones por SMS o WhatsApp:} El envío de alertas y avisos de estatus sobre las citas y trámites se limita exclusivamente al correo electrónico institucional, omitiendo servicios de mensajería instantánea por red celular.
-    \item \textbf{Almacenamiento de Archivos Adjuntos:} El tamaño de los archivos adjuntos en los expedientes (identificaciones, comprobantes, documentos de soporte) está restringido por las cuotas de almacenamiento configuradas en el servidor web.
-    \item \textbf{Respaldo Externo:} El sistema manejará el resguardo de información únicamente mediante la bitácora.
+    \item \textbf{Pagos en línea:} El sistema no incluye pasarela de pago electrónico; en caso de que un trámite requiera pago de derechos, su validación se maneja por fuera o de manera presencial.
+    \item \textbf{Infraestructura de operación:} La disponibilidad del servicio depende directamente del servidor donde se aloje y de la estabilidad de la red institucional.
+    \item \textbf{Firma electrónica avanzada:} No contempla integración con servicios externos de firma electrónica avanzada (como e.firma o FIEL).
+    \item \textbf{Acceso vía navegador:} La plataforma está diseñada para navegadores web en computadora y dispositivos móviles; no incluye aplicación móvil nativa.
+    \item \textbf{Notificaciones externas:} No realiza envíos automáticos por SMS ni WhatsApp; el seguimiento se consulta dentro del portal y los avisos de recuperación de cuenta se atienden por correo electrónico.
+    \item \textbf{Límite en archivos adjuntos:} Los documentos cargados en cada solicitud deben estar en formato PDF y respetar el límite de tamaño configurado en el servidor (hasta 10 MB por archivo).
+    \item \textbf{Respaldo de actividad:} La trazabilidad interna de movimientos dentro de la aplicación se apoya en los registros almacenados en la bitácora y en la base de datos del sistema.
 \end{itemize}
 
 \section{Problemática}
 
-La problemática se centra en que la gestión presencial o mediante sistemas obsoletos provoca aglomeraciones en ventanillas, tiempos prolongados de atención, una deficiente distribución de las cargas de trabajo y la acumulación de documentación en papel a falta de un expediente digital centralizado, con lo cual incrementan los costos de archivo, consumo de insumos y riesgo de deterioro o pérdida de información física; asimismo, la ausencia de mecanismos de auditoría automatizados impide conocer con exactitud qué usuario o servidor público realizó modificaciones sobre un expediente, dificultando la rendición de cuentas y la transparencia institucional.
+Cuando la gestión de trámites depende de atención presencial o de herramientas desarticuladas, se producen aglomeraciones en ventanilla, retrasos innecesarios y un reparto desigual del trabajo entre el personal revisor. Al no existir un expediente digital centralizado, se acumula documentación física cuyo archivo consume espacio, insumos y tiempo, además de quedar expuesta a extravíos o daños. A esto se suma que, sin un registro automatizado de movimientos, resulta difícil saber con certeza quién modificó el estado de una solicitud o en qué momento ocurrió un cambio, lo que complica la rendición de cuentas y la supervisión interna.
 
 \section{Justificación}
 
-El desarrollo del sistema se justifica como una solución integral que elimina la saturación en ventanillas, los tiempos de espera y el uso excesivo de papel mediante un expediente digital centralizado. Asimismo, incorpora un sistema de auditoría automatizado que garantiza la transparencia y la rendición de cuentas al registrar con exactitud cada modificación realizada por los usuarios.
+Construir una plataforma centralizada como SETC responde directamente a esos problemas: permite que el ciudadano inicie sus trámites y consulte sus avances desde casa, evita la duplicidad de archivos impresos y ordena la carga de trabajo entre los revisores. Al mismo tiempo, contar con reglas claras de acceso por perfil y una bitácora de eventos aporta orden y transparencia al trabajo institucional, dejando constancia de cada dictamen, cita y actualización realizada sobre un expediente.

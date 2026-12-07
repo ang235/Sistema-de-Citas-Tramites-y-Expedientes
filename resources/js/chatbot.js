@@ -122,16 +122,29 @@ window.asistenteSetc = function asistenteSetc() {
             if (!text) {
                 return '';
             }
-            let safe = text
+            let safe = String(text)
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;');
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
 
             safe = safe.replace(/### (.*?)(?:\n|$)/g, '<h4 class="font-bold text-xs text-[#001229] dark:text-blue-300 mt-2 mb-1 flex items-center gap-1">$1</h4>');
             safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900 dark:text-white">$1</strong>');
             safe = safe.replace(/\*(.*?)\*/g, '<em class="italic text-slate-600 dark:text-slate-300">$1</em>');
             safe = safe.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono text-blue-600 dark:text-blue-400 border border-slate-200 dark:border-slate-700">$1</code>');
-            safe = safe.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="text-[#0051d5] dark:text-blue-400 font-semibold underline hover:text-blue-700 transition-colors">$1</a>');
+            safe = safe.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, rawUrl) => {
+                const url = String(rawUrl || '').trim();
+                const isSafeRelative = /^\/(?!\/)[^\s"'<>\\]*$/.test(url);
+                const isSafeHttp = /^https?:\/\/[^\s"'<>\\]+$/i.test(url);
+
+                if (!isSafeRelative && !isSafeHttp) {
+                    return label;
+                }
+
+                const extraAttrs = isSafeHttp ? ' target="_blank" rel="noopener noreferrer"' : '';
+                return `<a href="${url}"${extraAttrs} class="text-[#0051d5] dark:text-blue-400 font-semibold underline hover:text-blue-700 transition-colors">${label}</a>`;
+            });
             safe = safe.replace(/^\* (.*?)$/gm, '<div class="flex items-start gap-1.5 my-0.5"><span class="text-blue-500 dark:text-blue-400 mt-0.5">•</span><span>$1</span></div>');
             safe = safe.replace(/^(\d+)\. (.*?)$/gm, '<div class="flex items-start gap-1.5 my-0.5"><span class="font-mono text-blue-600 dark:text-blue-400 font-bold">$1.</span><span>$2</span></div>');
             safe = safe.replace(/\n\n/g, '<div class="my-1.5"></div>');

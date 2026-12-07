@@ -7,15 +7,18 @@ namespace App\Http\Controllers\Ciudadano;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Ciudadano\SolventarObservacionRequest;
 use App\Models\Bitacora;
+use App\Models\Documento;
 use App\Models\Folio;
 use App\Models\Observacion;
 use App\Models\Respuesta;
 use App\Models\Solicitud;
+use App\Models\Usuario;
 use App\Models\VersionDoc;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ExpedienteCiudadanoController extends Controller
@@ -75,75 +78,127 @@ class ExpedienteCiudadanoController extends Controller
 
     public function solventarObservacion(SolventarObservacionRequest $request, int $idObservacion): RedirectResponse
     {
-        /** @var Observacion $observacion */
-        $observacion = Observacion::with(['revision.asignacion.solicitud.folio'])->findOrFail($idObservacion);
-        $solicitud = $observacion->revision->asignacion->solicitud;
+        /** @var Observacion $observacionInicial */
+        $observacionInicial = Observacion::with(['revision.asignacion.solicitud.folio'])->findOrFail($idObservacion);
+        $solicitudInicial = $observacionInicial->revision->asignacion->solicitud;
 
         // Validar propiedad del solicitante si está autenticado
-        if (Auth::check() && $solicitud->ID_Solicitante !== Auth::id()) {
+        if (Auth::check() && (int) $solicitudInicial->ID_Solicitante !== (int) Auth::id()) {
             abort(403, 'No tiene autorización para solventar este expediente.');
         }
 
-        if ($solicitud->Estado_Solicitud === 'Rechazado' || $solicitud->documentos->where('Estado_Doc', 'Rechazado')->isNotEmpty()) {
-            return back()->with('error', 'El expediente ha sido rechazado. Para volver a intentar debe comenzar de nuevo el trámite creando otro expediente.');
-        }
+        $rutaSubida = null;
 
-        if ($solicitud->conteoSubsanacionesRealizadas() >= Solicitud::MAX_SUBSANACIONES) {
-            return back()->with('error', 'Se ha alcanzado el límite máximo de '.Solicitud::MAX_SUBSANACIONES.' subsanaciones permitidas para este expediente.');
-        }
+        try {
+            $resultado = DB::transaction(function () use ($request, $idObservacion, $solicitudInicial, &$rutaSubida): array {
+                /** @var Solicitud $solicitud */
+                $solicitud = Solicitud::with(['folio', 'documentos', 'resoluciones'])
+                    ->lockForUpdate()
+                    ->findOrFail($solicitudInicial->ID_Solicitud);
 
-        DB::transaction(function () use ($request, $observacion, $solicitud): void {
-            $idVersionDoc = null;
+                /** @var Observacion $observacion */
+                $observacion = Observacion::lockForUpdate()->findOrFail($idObservacion);
 
-            if ($request->hasFile('archivo')) {
-                // Asociar preferentemente al documento que tenga estado Observado, Rechazado o Pendiente
-                $doc = $solicitud->documentos->first(fn ($d) => in_array($d->Estado_Doc, ['Observado', 'Rechazado', 'Pendiente'], true))
-                    ?? $solicitud->documentos->first();
-
-                if ($doc !== null) {
-                    $archivo = $request->file('archivo');
-                    $ruta = $archivo->store("expedientes/{$solicitud->ID_Solicitud}");
-
-                    $versionDoc = VersionDoc::create([
-                        'ID_Documento' => $doc->ID_Documento,
-                        'Fecha_Carga' => now(),
-                        'Ruta_Archivo' => $ruta,
-                        'Nombre_Original' => $archivo->getClientOriginalName(),
-                    ]);
-                    $idVersionDoc = $versionDoc->ID_Version_Doc;
-
-                    $doc->update(['Estado_Doc' => 'Subsanado']);
+                if (! $observacion->estaAbierta()) {
+                    return ['error' => 'Esta observación ya fue solventada o cerrada previamente.', 'codigo' => null];
                 }
+
+                if ($solicitud->resoluciones->isNotEmpty() || $solicitud->Estado_Solicitud === 'Concluido') {
+                    return ['error' => 'El expediente ya cuenta con resolución emitida y no admite subsanaciones.', 'codigo' => null];
+                }
+
+                if ($solicitud->Estado_Solicitud === 'Rechazado' || $solicitud->documentos->where('Estado_Doc', 'Rechazado')->isNotEmpty()) {
+                    return ['error' => 'El expediente ha sido rechazado. Para volver a intentar debe comenzar de nuevo el trámite creando otro expediente.', 'codigo' => null];
+                }
+
+                if ($solicitud->Estado_Solicitud !== 'Observado') {
+                    return ['error' => 'Solo se pueden solventar observaciones cuando el expediente se encuentra en estado Observado.', 'codigo' => null];
+                }
+
+                if ($solicitud->haAlcanzadoLimiteSubsanaciones()) {
+                    return ['error' => 'Se ha alcanzado el límite máximo de '.Solicitud::MAX_SUBSANACIONES.' subsanaciones permitidas para este expediente.', 'codigo' => null];
+                }
+
+                $idVersionDoc = null;
+
+                if ($request->hasFile('archivo')) {
+                    $idDocSolicitado = $request->validated('id_documento');
+                    /** @var Documento|null $doc */
+                    if ($idDocSolicitado !== null) {
+                        $doc = $solicitud->documentos->firstWhere('ID_Documento', (int) $idDocSolicitado);
+                        if ($doc === null || in_array($doc->Estado_Doc, ['Aprobado', 'Rechazado'], true)) {
+                            return ['error' => 'El documento seleccionado para adjuntar la subsanación no es válido.', 'codigo' => null];
+                        }
+                    } else {
+                        $doc = $solicitud->documentos->first(fn ($d): bool => $d->Estado_Doc === 'Observado')
+                            ?? $solicitud->documentos->first(fn ($d): bool => $d->Estado_Doc === 'Pendiente');
+                    }
+
+                    if ($doc !== null) {
+                        $archivo = $request->file('archivo');
+                        $rutaSubida = $archivo->store("expedientes/{$solicitud->ID_Solicitud}", 'local');
+
+                        $versionDoc = VersionDoc::create([
+                            'ID_Documento' => $doc->ID_Documento,
+                            'Fecha_Carga' => now(),
+                            'Ruta_Archivo' => $rutaSubida,
+                            'Nombre_Original' => $archivo->getClientOriginalName(),
+                        ]);
+                        $idVersionDoc = $versionDoc->ID_Version_Doc;
+
+                        $doc->update(['Estado_Doc' => 'Subsanado']);
+                    }
+                }
+
+                Respuesta::create([
+                    'ID_Observacion' => $observacion->ID_Observacion,
+                    'ID_Version_Doc' => $idVersionDoc,
+                    'Mensaje_Respuesta' => $request->validated('mensaje_respuesta'),
+                    'Fecha_Respuesta' => now(),
+                ]);
+
+                // Cerrar únicamente la observación respondida
+                $observacion->update(['Estado_Obs' => 'Subsanada']);
+
+                // Solo pasar el expediente a En_Revision cuando no queden observaciones abiertas
+                $quedanAbiertas = Observacion::whereHas('revision.asignacion', fn ($q) => $q->where('ID_Solicitud', $solicitud->ID_Solicitud))
+                    ->where('Estado_Obs', 'Abierta')
+                    ->exists();
+
+                if (! $quedanAbiertas) {
+                    $solicitud->update(['Estado_Solicitud' => 'En_Revision']);
+                }
+
+                Bitacora::create([
+                    'ID_Usuarios' => (int) Auth::id(),
+                    'ID_Solicitud' => $solicitud->ID_Solicitud,
+                    'Accion' => 'Subsanación de observación',
+                    'Descripcion' => "Respuesta ingresada para la observación #{$observacion->ID_Observacion} en el expediente #{$solicitud->ID_Solicitud}.",
+                    'Fecha_Creacion' => now(),
+                ]);
+
+                return [
+                    'error' => null,
+                    'codigo' => $solicitud->folio?->Codigo_Folio ?? (string) $solicitud->ID_Solicitud,
+                ];
+            });
+        } catch (\Throwable $e) {
+            if (is_string($rutaSubida) && $rutaSubida !== '') {
+                Storage::disk('local')->delete($rutaSubida);
             }
 
-            Respuesta::create([
-                'ID_Observacion' => $observacion->ID_Observacion,
-                'ID_Version_Doc' => $idVersionDoc,
-                'Mensaje_Respuesta' => $request->validated('mensaje_respuesta'),
-                'Fecha_Respuesta' => now(),
-            ]);
+            throw $e;
+        }
 
-            $observacion->update(['Estado_Obs' => 'Subsanada']);
+        if ($resultado['error'] !== null) {
+            if (is_string($rutaSubida) && $rutaSubida !== '') {
+                Storage::disk('local')->delete($rutaSubida);
+            }
 
-            // Marcar todas las observaciones abiertas de este expediente como subsanadas
-            Observacion::whereHas('revision.asignacion', fn ($q) => $q->where('ID_Solicitud', $solicitud->ID_Solicitud))
-                ->where('Estado_Obs', 'Abierta')
-                ->update(['Estado_Obs' => 'Subsanada']);
+            return back()->with('error', $resultado['error']);
+        }
 
-            // El expediente pasa a revisión técnica y se oculta el formulario de subsanación
-            $solicitud->update(['Estado_Solicitud' => 'En_Revision']);
-
-            Bitacora::create([
-                'ID_Usuarios' => (int) Auth::id(),
-                'Accion' => 'Subsanación de observación',
-                'Descripcion' => "Respuesta ingresada para la observación #{$observacion->ID_Observacion} en el expediente #{$solicitud->ID_Solicitud}.",
-                'Fecha_Creacion' => now(),
-            ]);
-        });
-
-        $codigo = $solicitud->folio?->Codigo_Folio ?? (string) $solicitud->ID_Solicitud;
-
-        return redirect()->route('expedientes.show', ['codigoFolio' => $codigo])
+        return redirect()->route('expedientes.show', ['codigoFolio' => $resultado['codigo']])
             ->with('success', 'Observación solventada exitosamente.');
     }
 }

@@ -125,23 +125,9 @@ class MesaDictamenController extends Controller
         $asignacionActiva = null;
         if ($solicitudSeleccionada) {
             $asignacionActiva = $solicitudSeleccionada->asignaciones
-                ->filter(fn ($a) => (int) $a->ID_Revisor === $idUsuario && in_array($a->Estado_Asignacion, ['Activo', null]))
+                ->filter(fn ($a) => (int) $a->ID_Revisor === $idUsuario && in_array($a->Estado_Asignacion, ['Activo', null], true))
                 ->last()
-                ?? (($esAdmin || $esSupervisor) ? ($solicitudSeleccionada->asignaciones->filter(fn ($a) => in_array($a->Estado_Asignacion, ['Activo', null]))->last() ?? $solicitudSeleccionada->asignaciones->last()) : null);
-
-            // Si es Admin o Supervisor y el expediente aún no tiene asignación, asegurar una asignación operativa
-            if (! $asignacionActiva && ($esAdmin || $esSupervisor)) {
-                $asignacionActiva = AsignacionRevisor::firstOrCreate(
-                    [
-                        'ID_Solicitud' => $solicitudSeleccionada->ID_Solicitud,
-                        'ID_Revisor' => $idUsuario,
-                    ],
-                    [
-                        'Fecha_Asignacion' => now(),
-                        'Estado_Asignacion' => 'Activo',
-                    ]
-                );
-            }
+                ?? (($esAdmin || $esSupervisor) ? ($solicitudSeleccionada->asignaciones->filter(fn ($a) => in_array($a->Estado_Asignacion, ['Activo', null], true))->last() ?? $solicitudSeleccionada->asignaciones->last()) : null);
         }
 
         // Métricas de sala
@@ -201,33 +187,24 @@ class MesaDictamenController extends Controller
         $esConcluido = $tieneResolucion;
         $esRevisorPuro = $usuario->esRevisor() && ! $usuario->esSupervisor() && ! $usuario->esAdministrador();
         $esSupervisorSoloFormalizacion = $usuario->esSupervisor() && ! $usuario->esRevisor() && ! $usuario->esAdministrador();
-        $esSoloLectura = $request->boolean('readonly') || $tieneResolucion || ($esRevisorPuro && ! $asignacionPropia) || $esSupervisorSoloFormalizacion;
 
-        // Si es revisor y no es supervisor ni admin, verificar asignación obligatoria previa por el supervisor
-        // O si ya fue concluido / visto en modo auditoría o solo lectura
+        // Si es revisor puro, verificar asignación activa obligatoria previa (sin bypass por ?readonly=1)
         if ($esRevisorPuro) {
-            if (! $asignacionPropia && ! $tieneResolucion && ! $request->boolean('readonly')) {
+            if (! $asignacionPropia) {
                 abort(403, 'Acceso no autorizado: Este expediente aún no ha sido asignado a su mesa por el supervisor en la Matriz de Cargas.');
             }
 
             $asignacionActiva = $asignacionPropia;
         } else {
-            $asignacionActiva = $solicitud->asignaciones->filter(fn ($a) => in_array($a->Estado_Asignacion, ['Activo', null]))->last()
-                ?? $solicitud->asignaciones->last();
-
-            if (! $asignacionActiva && $usuario->esAdministrador()) {
-                $asignacionActiva = AsignacionRevisor::firstOrCreate(
-                    [
-                        'ID_Solicitud' => $solicitud->ID_Solicitud,
-                        'ID_Revisor' => $idUsuario,
-                    ],
-                    [
-                        'Fecha_Asignacion' => now(),
-                        'Estado_Asignacion' => 'Activo',
-                    ]
-                );
+            if (! $usuario->esSupervisor() && ! $usuario->esAdministrador()) {
+                abort(403, 'No tiene autorización para consultar este expediente.');
             }
+
+            $asignacionActiva = $solicitud->asignaciones->filter(fn ($a) => in_array($a->Estado_Asignacion, ['Activo', null], true))->last()
+                ?? $solicitud->asignaciones->last();
         }
+
+        $esSoloLectura = $request->boolean('readonly') || $tieneResolucion || $esSupervisorSoloFormalizacion;
 
         return view('portal.evaluacion', [
             'solicitud' => $solicitud,
@@ -241,34 +218,23 @@ class MesaDictamenController extends Controller
 
     public function evaluarDocumento(Request $request, int $idDocumento): RedirectResponse
     {
+        /** @var Usuario|null $usuario */
+        $usuario = Auth::user();
+        abort_if(! $usuario, 401);
+
+        if (! $usuario->esRevisor() && ! $usuario->esAdministrador()) {
+            abort(403, 'No tiene autorización para calificar documentos.');
+        }
+
         $validated = $request->validate([
             'estado_doc' => ['required', 'string', 'in:Aprobado,Observado,Rechazado,Pendiente'],
         ]);
 
-        /** @var Documento $documento */
-        $documento = Documento::with('solicitud.resoluciones')->findOrFail($idDocumento);
-        $solicitud = $documento->solicitud;
-
-        if ($solicitud && $solicitud->resoluciones->isNotEmpty()) {
-            return back()->with('error', 'El expediente ya se encuentra formalmente concluido con resolución emitida. No se permiten modificaciones.');
-        }
-
-        if ($documento->Estado_Doc === 'Aprobado') {
-            return back()->with('error', 'Este documento ya fue aprobado y su calificación es definitiva.');
-        }
-
-        if ($validated['estado_doc'] === 'Observado' && $solicitud && $solicitud->haAlcanzadoLimiteSubsanaciones()) {
-            return back()->with('error', 'Se ha alcanzado el límite máximo de '.Solicitud::MAX_SUBSANACIONES.' subsanaciones para este expediente. Solo puede aprobar o rechazar el documento.');
-        }
-
-        /** @var Usuario $usuario */
-        $usuario = Auth::user();
-        if ($usuario->esSupervisor() && ! $usuario->esRevisor() && ! $usuario->esAdministrador()) {
-            abort(403, 'El supervisor no puede calificar documentos; únicamente realiza la formalización final del expediente.');
-        }
+        /** @var Documento $documentoInicial */
+        $documentoInicial = Documento::findOrFail($idDocumento);
 
         if ($usuario->esRevisor() && ! $usuario->esSupervisor() && ! $usuario->esAdministrador()) {
-            $asignado = AsignacionRevisor::where('ID_Solicitud', $documento->ID_Solicitud)
+            $asignado = AsignacionRevisor::where('ID_Solicitud', $documentoInicial->ID_Solicitud)
                 ->where('ID_Revisor', $usuario->ID_Usuarios)
                 ->where(fn ($q) => $q->where('Estado_Asignacion', 'Activo')->orWhereNull('Estado_Asignacion'))
                 ->exists();
@@ -278,58 +244,93 @@ class MesaDictamenController extends Controller
             }
         }
 
-        $documento->update(['Estado_Doc' => $validated['estado_doc']]);
+        $error = DB::transaction(function () use ($idDocumento, $validated, $usuario): ?string {
+            /** @var Documento $documento */
+            $documento = Documento::lockForUpdate()->findOrFail($idDocumento);
+            $solicitud = Solicitud::with('resoluciones')->lockForUpdate()->find($documento->ID_Solicitud);
 
-        Bitacora::create([
-            'ID_Usuarios' => (int) Auth::id(),
-            'Accion' => 'Evaluación de documento',
-            'Descripcion' => "Documento #{$idDocumento} calificado como: {$validated['estado_doc']}.",
-            'Fecha_Creacion' => now(),
-        ]);
+            if ($solicitud && $solicitud->resoluciones->isNotEmpty()) {
+                return 'El expediente ya se encuentra formalmente concluido con resolución emitida. No se permiten modificaciones.';
+            }
+
+            if ($documento->Estado_Doc === 'Aprobado') {
+                return 'Este documento ya fue aprobado y su calificación es definitiva.';
+            }
+
+            if ($validated['estado_doc'] === 'Observado' && $solicitud && $solicitud->haAlcanzadoLimiteSubsanaciones()) {
+                return 'Se ha alcanzado el límite máximo de '.Solicitud::MAX_SUBSANACIONES.' subsanaciones para este expediente. Solo puede aprobar o rechazar el documento.';
+            }
+
+            $documento->update(['Estado_Doc' => $validated['estado_doc']]);
+
+            Bitacora::create([
+                'ID_Usuarios' => (int) $usuario->ID_Usuarios,
+                'ID_Solicitud' => $documento->ID_Solicitud,
+                'Accion' => 'Evaluación de documento',
+                'Descripcion' => "Documento #{$idDocumento} calificado como: {$validated['estado_doc']}.",
+                'Fecha_Creacion' => now(),
+            ]);
+
+            return null;
+        });
+
+        if ($error !== null) {
+            return back()->with('error', $error);
+        }
 
         return back()->with('success', "Estado del documento actualizado a {$validated['estado_doc']}.");
     }
 
     public function registrarRevision(StoreRevisionRequest $request, int $idAsignacion): RedirectResponse
     {
-        /** @var AsignacionRevisor $asignacion */
-        $asignacion = AsignacionRevisor::with('solicitud.resoluciones')->findOrFail($idAsignacion);
-        $solicitud = $asignacion->solicitud;
-
-        if ($solicitud && $solicitud->resoluciones->isNotEmpty()) {
-            return back()->with('error', 'El expediente ya se encuentra concluido y cuenta con resolución formal emitida. No se pueden registrar más dictámenes.');
-        }
-
-        $estadoSol = $solicitud->Estado_Solicitud;
-        if (! in_array($estadoSol, ['Pendiente', 'En_Revision'], true)) {
-            if ($estadoSol === 'Observado') {
-                return back()->with('error', 'El expediente tiene observaciones técnicas pendientes de subsanación por el ciudadano. No es posible emitir un nuevo dictamen hasta recibir su respuesta.');
-            }
-            if ($estadoSol === 'Aprobado') {
-                return back()->with('error', 'El expediente ya cuenta con dictamen aprobatorio emitido. Se encuentra en etapa de supervisión para su resolución final.');
-            }
-
-            return back()->with('error', "El expediente se encuentra en estado '{$estadoSol}' y no admite nuevos dictámenes sin una subsanación previa.");
-        }
-
-        /** @var Usuario $usuario */
+        /** @var Usuario|null $usuario */
         $usuario = Auth::user();
-        if ($usuario->esSupervisor() && ! $usuario->esRevisor() && ! $usuario->esAdministrador()) {
-            abort(403, 'El supervisor no puede calificar documentos; únicamente realiza la formalización final del expediente.');
+        abort_if(! $usuario, 401);
+
+        if (! $usuario->esRevisor() && ! $usuario->esAdministrador()) {
+            abort(403, 'No tiene autorización para emitir dictámenes técnicos.');
         }
+
+        /** @var AsignacionRevisor $asignacion */
+        $asignacion = AsignacionRevisor::findOrFail($idAsignacion);
 
         if ($usuario->esRevisor() && ! $usuario->esSupervisor() && ! $usuario->esAdministrador()) {
-            if ($asignacion->ID_Revisor !== $usuario->ID_Usuarios || ! in_array($asignacion->Estado_Asignacion, ['Activo', null])) {
+            if ((int) $asignacion->ID_Revisor !== (int) $usuario->ID_Usuarios || ! in_array($asignacion->Estado_Asignacion, ['Activo', null], true)) {
                 abort(403, 'No tiene autorización para dictaminar sobre esta asignación.');
             }
         }
 
-        if ($request->validated('resultado') === 'Observado' && $solicitud && $solicitud->haAlcanzadoLimiteSubsanaciones()) {
-            return back()->with('error', 'Se ha alcanzado el límite máximo de '.Solicitud::MAX_SUBSANACIONES.' subsanaciones para este expediente. Debe emitir un dictamen definitivo (Aprobado o Rechazado).');
-        }
+        $error = DB::transaction(function () use ($request, $asignacion, $usuario): ?string {
+            /** @var Solicitud $solicitud */
+            $solicitud = Solicitud::with(['folio', 'resoluciones'])
+                ->lockForUpdate()
+                ->findOrFail($asignacion->ID_Solicitud);
 
-        DB::transaction(function () use ($request, $asignacion): void {
+            if ($solicitud->resoluciones->isNotEmpty()) {
+                return 'El expediente ya se encuentra concluido y cuenta con resolución formal emitida. No se pueden registrar más dictámenes.';
+            }
+
+            $estadoSol = $solicitud->Estado_Solicitud;
+            if (! in_array($estadoSol, ['Pendiente', 'En_Revision', 'Radicada'], true)) {
+                if ($estadoSol === 'Observado') {
+                    return 'El expediente tiene observaciones técnicas pendientes de subsanación por el ciudadano. No es posible emitir un nuevo dictamen hasta recibir su respuesta.';
+                }
+                if ($estadoSol === 'Aprobado') {
+                    return 'El expediente ya cuenta con dictamen aprobatorio emitido. Se encuentra en etapa de supervisión para su resolución final.';
+                }
+
+                return "El expediente se encuentra en estado '{$estadoSol}' y no admite nuevos dictámenes sin una subsanación previa.";
+            }
+
             $resultado = $request->validated('resultado');
+
+            if ($resultado === 'Observado' && $solicitud->haAlcanzadoLimiteSubsanaciones()) {
+                return 'Se ha alcanzado el límite máximo de '.Solicitud::MAX_SUBSANACIONES.' subsanaciones para este expediente. Debe emitir un dictamen definitivo (Aprobado o Rechazado).';
+            }
+
+            if ($resultado === 'Aprobado' && $solicitud->documentos()->where('Estado_Doc', 'Rechazado')->exists()) {
+                return 'No puede emitir un dictamen Aprobado mientras existan documentos calificados como Rechazado en el expediente.';
+            }
 
             $revision = Revision::create([
                 'ID_Asignacion' => $asignacion->ID_Asignacion,
@@ -349,38 +350,41 @@ class MesaDictamenController extends Controller
             }
 
             // Sincronizar estado del expediente según el dictamen técnico
-            $solicitud = $asignacion->solicitud;
-            if ($solicitud) {
-                if ($resultado === 'Observado') {
-                    $solicitud->update(['Estado_Solicitud' => 'Observado']);
-                } elseif ($resultado === 'Aprobado') {
-                    $solicitud->update(['Estado_Solicitud' => 'Aprobado']);
-                    // Si se aprueba, cerrar cualquier observación previa
-                    Observacion::whereHas('revision.asignacion', fn ($q) => $q->where('ID_Solicitud', $solicitud->ID_Solicitud))
-                        ->where('Estado_Obs', 'Abierta')
-                        ->update(['Estado_Obs' => 'Subsanada']);
-                    // Pasar todos los documentos pendientes, observados o subsanados a 'Aprobado'
-                    // para que el timeline y el avance general de recaudos se completen al 100%
-                    $solicitud->documentos()
-                        ->whereIn('Estado_Doc', ['Subsanado', 'Observado', 'Pendiente', 'Cargado'])
-                        ->update(['Estado_Doc' => 'Aprobado']);
-                } elseif ($resultado === 'Rechazado') {
-                    $solicitud->update(['Estado_Solicitud' => 'Rechazado']);
-                    // Si se rechaza, cerrar observaciones previas para no dejar subsanaciones huérfanas
-                    Observacion::whereHas('revision.asignacion', fn ($q) => $q->where('ID_Solicitud', $solicitud->ID_Solicitud))
-                        ->where('Estado_Obs', 'Abierta')
-                        ->update(['Estado_Obs' => 'Subsanada']);
-                }
+            if ($resultado === 'Observado') {
+                $solicitud->update(['Estado_Solicitud' => 'Observado']);
+            } elseif ($resultado === 'Aprobado') {
+                $solicitud->update(['Estado_Solicitud' => 'Aprobado']);
+                // Si se aprueba, cerrar cualquier observación previa
+                Observacion::whereHas('revision.asignacion', fn ($q) => $q->where('ID_Solicitud', $solicitud->ID_Solicitud))
+                    ->where('Estado_Obs', 'Abierta')
+                    ->update(['Estado_Obs' => 'Subsanada']);
+                // Pasar todos los documentos pendientes, observados o subsanados a 'Aprobado'
+                $solicitud->documentos()
+                    ->whereIn('Estado_Doc', ['Subsanado', 'Observado', 'Pendiente', 'Cargado'])
+                    ->update(['Estado_Doc' => 'Aprobado']);
+            } elseif ($resultado === 'Rechazado') {
+                $solicitud->update(['Estado_Solicitud' => 'Rechazado']);
+                // Si se rechaza, cerrar observaciones previas para no dejar subsanaciones huérfanas
+                Observacion::whereHas('revision.asignacion', fn ($q) => $q->where('ID_Solicitud', $solicitud->ID_Solicitud))
+                    ->where('Estado_Obs', 'Abierta')
+                    ->update(['Estado_Obs' => 'Subsanada']);
             }
 
-            $folio = $solicitud?->folio?->Codigo_Folio ?? "EXP-{$asignacion->ID_Solicitud}";
+            $folio = $solicitud->folio?->Codigo_Folio ?? "EXP-{$asignacion->ID_Solicitud}";
             Bitacora::create([
-                'ID_Usuarios' => (int) Auth::id(),
+                'ID_Usuarios' => (int) $usuario->ID_Usuarios,
+                'ID_Solicitud' => $solicitud->ID_Solicitud,
                 'Accion' => 'Expediente Calificado: Dictamen de revisión',
                 'Descripcion' => "Expediente {$folio} (#{$asignacion->ID_Solicitud}) calificado con dictamen técnico: {$resultado}.",
                 'Fecha_Creacion' => now(),
             ]);
+
+            return null;
         });
+
+        if ($error !== null) {
+            return back()->with('error', $error);
+        }
 
         return redirect()->route('portal.mesa-dictamen')
             ->with('success', 'Dictamen técnico registrado exitosamente.');
@@ -398,40 +402,51 @@ class MesaDictamenController extends Controller
         /** @var Documento $documento */
         $documento = Documento::with(['solicitud', 'versionesDoc', 'requisito'])->findOrFail($idDocumento);
 
-        // Si es ciudadano, solo puede consultar documentos de sus propias solicitudes
-        if ($usuario->esCiudadano() && (int) $documento->solicitud?->ID_Solicitante !== (int) $usuario->ID_Usuarios) {
-            abort(403, 'No tiene autorización para visualizar este archivo.');
+        if (! $usuario->esAdministrador() && ! $usuario->esSupervisor()) {
+            if ($usuario->esRevisor()) {
+                $asignado = AsignacionRevisor::where('ID_Solicitud', $documento->ID_Solicitud)
+                    ->where('ID_Revisor', $usuario->ID_Usuarios)
+                    ->where(fn ($q) => $q->where('Estado_Asignacion', 'Activo')->orWhereNull('Estado_Asignacion'))
+                    ->exists();
+                abort_if(! $asignado, 403, 'No tiene autorización para visualizar archivos de este expediente.');
+            } elseif ($usuario->esCiudadano()) {
+                abort_if((int) $documento->solicitud?->ID_Solicitante !== (int) $usuario->ID_Usuarios, 403, 'No tiene autorización para visualizar este archivo.');
+            } else {
+                abort(403, 'No tiene autorización para visualizar este archivo.');
+            }
         }
 
         $versionId = $request->query('version_id');
-        $version = $versionId
-            ? $documento->versionesDoc->firstWhere('ID_Version_Doc', (int) $versionId)
-            : $documento->versionesDoc->last();
-        $ruta = $version?->Ruta_Archivo;
-
-        // Búsqueda de respaldo por carpeta de expediente si no está la ruta exacta
-        if (! $ruta || ! Storage::disk('local')->exists($ruta)) {
-            $dir = "expedientes/{$documento->ID_Solicitud}";
-            $archivos = Storage::disk('local')->files($dir);
-            if (! empty($archivos)) {
-                $docIds = $documento->solicitud->documentos()->orderBy('ID_Documento')->pluck('ID_Documento')->values();
-                $pos = $docIds->search($idDocumento);
-                $ruta = $archivos[$pos !== false ? $pos : 0] ?? $archivos[0];
-            }
+        if ($versionId !== null && $versionId !== '') {
+            $version = $documento->versionesDoc->firstWhere('ID_Version_Doc', (int) $versionId);
+            abort_if($version === null, 404, 'La versión de documento solicitada no existe.');
+        } else {
+            $version = $documento->versionesDoc->sortByDesc('ID_Version_Doc')->first();
         }
+
+        $ruta = $version?->Ruta_Archivo;
 
         if (! $ruta || ! Storage::disk('local')->exists($ruta)) {
             abort(404, 'El archivo digital no fue encontrado en el almacenamiento institucional.');
         }
 
-        $nombreDescarga = $version?->Nombre_Original ?? (($documento->requisito?->Nombre ?? 'documento').'.pdf');
+        $ext = strtolower(pathinfo($ruta, PATHINFO_EXTENSION));
+        $mimePorExtension = match ($ext) {
+            'pdf' => 'application/pdf',
+            'jpg', 'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            default => 'application/octet-stream',
+        };
+        $mimeType = Storage::disk('local')->mimeType($ruta) ?: $mimePorExtension;
+
+        $nombreDescarga = $version?->Nombre_Original ?? (($documento->requisito?->Nombre ?? 'documento').'.'.($ext ?: 'pdf'));
         $nombreLimpio = preg_replace('/[^A-Za-z0-9_\-\.]/', '_', $nombreDescarga);
 
         return Storage::disk('local')->response(
             $ruta,
             $nombreLimpio,
             [
-                'Content-Type' => 'application/pdf',
+                'Content-Type' => $mimeType,
                 'Content-Disposition' => ($request->query('descargar') ? 'attachment' : 'inline').'; filename="'.$nombreLimpio.'"',
             ]
         );

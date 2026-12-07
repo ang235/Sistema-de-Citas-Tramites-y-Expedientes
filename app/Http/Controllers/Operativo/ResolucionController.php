@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Operativo;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\RedirigirLocalhostAIp;
 use App\Http\Requests\Operativo\EmitirResolucionRequest;
+use App\Models\AsignacionRevisor;
 use App\Models\Bitacora;
 use App\Models\Folio;
 use App\Models\Resolucion;
@@ -30,29 +31,32 @@ class ResolucionController extends Controller
             abort(403, 'Solo un usuario con rol de Supervisor o Administrador tiene facultades para emitir resoluciones formales.');
         }
 
-        /** @var Solicitud $solicitud */
-        $solicitud = Solicitud::with(['folio', 'resoluciones'])->findOrFail($idSolicitud);
         $idSupervisor = (int) $user->ID_Usuarios;
 
-        if ($solicitud->resoluciones->isNotEmpty()) {
-            return back()->with('error', 'El expediente ya cuenta con resolución formal emitida y no puede ser modificado.');
-        }
+        $error = DB::transaction(function () use ($request, $idSolicitud, $user, $idSupervisor): ?string {
+            /** @var Solicitud $solicitud */
+            $solicitud = Solicitud::with(['folio', 'resoluciones'])
+                ->lockForUpdate()
+                ->findOrFail($idSolicitud);
 
-        if ($user->esSupervisor() && ! $user->esAdministrador()) {
-            if (! in_array($solicitud->Estado_Solicitud, ['Aprobado', 'Rechazado'], true)) {
-                return back()->with('error', 'El supervisor no puede aprobar o resolver un expediente sin un dictamen técnico previo emitido por el revisor.');
+            if ($solicitud->resoluciones->isNotEmpty() || $solicitud->Estado_Solicitud === 'Concluido') {
+                return 'El expediente ya cuenta con resolución formal emitida y no puede ser modificado.';
             }
 
-            $tipoSolicitado = $request->validated('tipo_resolucion');
-            if ($solicitud->Estado_Solicitud === 'Aprobado' && $tipoSolicitado !== 'Favorable') {
-                return back()->with('error', 'Un expediente dictaminado como Aprobado únicamente puede formalizarse con resolución Favorable.');
-            }
-            if ($solicitud->Estado_Solicitud === 'Rechazado' && $tipoSolicitado === 'Favorable') {
-                return back()->with('error', 'El supervisor no puede emitir una resolución Favorable sobre un expediente rechazado por el revisor.');
-            }
-        }
+            if ($user->esSupervisor() && ! $user->esAdministrador()) {
+                if (! in_array($solicitud->Estado_Solicitud, ['Aprobado', 'Rechazado'], true)) {
+                    return 'El supervisor no puede aprobar o resolver un expediente sin un dictamen técnico previo emitido por el revisor.';
+                }
 
-        DB::transaction(function () use ($request, $solicitud, $idSupervisor): void {
+                $tipoSolicitado = $request->validated('tipo_resolucion');
+                if ($solicitud->Estado_Solicitud === 'Aprobado' && $tipoSolicitado !== 'Favorable') {
+                    return 'Un expediente dictaminado como Aprobado únicamente puede formalizarse con resolución Favorable.';
+                }
+                if ($solicitud->Estado_Solicitud === 'Rechazado' && $tipoSolicitado === 'Favorable') {
+                    return 'El supervisor no puede emitir una resolución Favorable sobre un expediente rechazado por el revisor.';
+                }
+            }
+
             $tipoResolucion = $request->validated('tipo_resolucion');
             $comentarios = $request->validated('comentarios');
 
@@ -66,7 +70,7 @@ class ResolucionController extends Controller
             // Sincronizar estado final del expediente
             if ($tipoResolucion === 'Favorable') {
                 $solicitud->update(['Estado_Solicitud' => 'Aprobado']);
-            } elseif (in_array($tipoResolucion, ['Desfavorable', 'Inadmisible', 'Cancelada'])) {
+            } elseif (in_array($tipoResolucion, ['Desfavorable', 'Inadmisible', 'Cancelada'], true)) {
                 $solicitud->update(['Estado_Solicitud' => 'Rechazado']);
             }
 
@@ -78,17 +82,28 @@ class ResolucionController extends Controller
 
             Bitacora::create([
                 'ID_Usuarios' => $idSupervisor,
+                'ID_Solicitud' => $solicitud->ID_Solicitud,
                 'Accion' => 'Expediente Concluido: Resolución Formal Emitida',
                 'Descripcion' => $detalleBitacora,
                 'Fecha_Creacion' => now(),
             ]);
+
+            return null;
         });
+
+        if ($error !== null) {
+            return back()->with('error', $error);
+        }
 
         return back()->with('success', 'Resolución formal emitida y registrada en el expediente.');
     }
 
     public function descargarPdf(int $idSolicitud): PdfBuilder
     {
+        /** @var Usuario|null $user */
+        $user = Auth::user();
+        abort_if(! $user, 401);
+
         /** @var Solicitud $solicitud */
         $solicitud = Solicitud::with([
             'solicitante',
@@ -100,10 +115,18 @@ class ResolucionController extends Controller
 
         abort_if($solicitud->resoluciones->isEmpty(), 404, 'Este expediente no cuenta con resolución emitida aún.');
 
-        /** @var Usuario|null $user */
-        $user = Auth::user();
-        if ($user && $user->esCiudadano() && (int) $solicitud->ID_Solicitante !== (int) $user->ID_Usuarios) {
-            abort(403, 'No tiene autorización para consultar la resolución de este expediente.');
+        if (! $user->esAdministrador() && ! $user->esSupervisor()) {
+            if ($user->esRevisor()) {
+                $asignado = AsignacionRevisor::where('ID_Solicitud', $solicitud->ID_Solicitud)
+                    ->where('ID_Revisor', $user->ID_Usuarios)
+                    ->where(fn ($q) => $q->where('Estado_Asignacion', 'Activo')->orWhereNull('Estado_Asignacion'))
+                    ->exists();
+                abort_if(! $asignado, 403, 'No tiene autorización para consultar la resolución de este expediente.');
+            } elseif ($user->esCiudadano()) {
+                abort_if((int) $solicitud->ID_Solicitante !== (int) $user->ID_Usuarios, 403, 'No tiene autorización para consultar la resolución de este expediente.');
+            } else {
+                abort(403, 'No tiene autorización para consultar la resolución de este expediente.');
+            }
         }
 
         $resolucion = $solicitud->resoluciones->last();

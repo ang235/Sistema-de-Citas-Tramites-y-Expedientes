@@ -11,7 +11,9 @@ use App\Models\Folio;
 use App\Models\Solicitud;
 use App\Models\Usuario;
 use App\Models\VersionTramite;
+use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class SolicitudService
@@ -20,76 +22,90 @@ class SolicitudService
      * Crea un nuevo expediente/solicitud ligándolo permanentemente a la versión
      * normativa activa, generando un folio único e inicializando sus requisitos.
      *
-     * @throws \Throwable
+     * @throws DomainException|\Throwable
      */
     public function crearSolicitud(
         Usuario $solicitante,
         int $idVersionTramite,
         ?string $descripcion = null
     ): Solicitud {
-        return DB::transaction(function () use ($solicitante, $idVersionTramite, $descripcion): Solicitud {
-            /** @var VersionTramite $versionTramite */
-            $versionTramite = VersionTramite::with('requisitos')->findOrFail($idVersionTramite);
+        $year = date('Y');
 
-            // 1. Regla: Inmutabilidad y Versionado - se congela la versión actual
-            $solicitud = Solicitud::create([
-                'ID_Solicitante' => $solicitante->ID_Usuarios,
-                'ID_Version_Tramite' => $versionTramite->ID_Version_Tramite,
-                'Fecha_Creacion_Solicitud' => now(),
-            ]);
+        return Cache::lock("folio_generation_{$year}", 10)->block(5, function () use ($solicitante, $idVersionTramite, $descripcion, $year): Solicitud {
+            return DB::transaction(function () use ($solicitante, $idVersionTramite, $descripcion, $year): Solicitud {
+                /** @var VersionTramite $versionTramite */
+                $versionTramite = VersionTramite::with(['tipoTramite', 'requisitos'])
+                    ->lockForUpdate()
+                    ->findOrFail($idVersionTramite);
 
-            // 2. Regla: Generación de Folios Únicos, Consecutivos e Irrepetibles
-            $year = date('Y');
-            $ultimoFolio = Folio::query()
-                ->where('Codigo_Folio', 'LIKE', "SETC-{$year}-%")
-                ->lockForUpdate()
-                ->latest('ID_Folio')
-                ->first();
+                if ($versionTramite->Estado_Ver_Tr !== 'Vigente') {
+                    throw new DomainException('Solo se pueden iniciar solicitudes sobre una versión de trámite Vigente.');
+                }
 
-            $consecutivo = 1;
-            if ($ultimoFolio !== null && preg_match('/SETC-\d{4}-(\d+)/', (string) $ultimoFolio->Codigo_Folio, $matches)) {
-                $consecutivo = ((int) $matches[1]) + 1;
-            }
+                if ($versionTramite->tipoTramite?->Estado_Tipo_Tr !== 'Activo') {
+                    throw new DomainException('El tipo de trámite seleccionado no se encuentra Activo.');
+                }
 
-            $codigoFolio = sprintf('SETC-%s-%05d', $year, $consecutivo);
-
-            Folio::create([
-                'ID_Solicitud' => $solicitud->ID_Solicitud,
-                'Codigo_Folio' => $codigoFolio,
-                'Fecha_Emision' => now(),
-            ]);
-
-            // 3. Datos complementarios de la solicitud si existen
-            if ($descripcion !== null && trim($descripcion) !== '') {
-                DatoSolicitud::create([
-                    'ID_Solicitud' => $solicitud->ID_Solicitud,
-                    'Descripcion_Sol' => trim($descripcion),
+                // 1. Regla: Inmutabilidad y Versionado - se congela la versión actual
+                $solicitud = Solicitud::create([
+                    'ID_Solicitante' => $solicitante->ID_Usuarios,
+                    'ID_Version_Tramite' => $versionTramite->ID_Version_Tramite,
+                    'Fecha_Creacion_Solicitud' => now(),
                 ]);
-            }
 
-            // 4. Inicialización de documentos requeridos según la versión normativa
-            foreach ($versionTramite->requisitos as $requisito) {
-                Documento::create([
+                // 2. Regla: Generación de Folios Únicos, Consecutivos e Irrepetibles
+                $ultimoFolio = Folio::query()
+                    ->where('Codigo_Folio', 'LIKE', "SETC-{$year}-%")
+                    ->lockForUpdate()
+                    ->orderByDesc('ID_Folio')
+                    ->first();
+
+                $consecutivo = 1;
+                if ($ultimoFolio !== null && preg_match('/SETC-\d{4}-(\d+)/', (string) $ultimoFolio->Codigo_Folio, $matches)) {
+                    $consecutivo = ((int) $matches[1]) + 1;
+                }
+
+                $codigoFolio = sprintf('SETC-%s-%05d', $year, $consecutivo);
+
+                Folio::create([
                     'ID_Solicitud' => $solicitud->ID_Solicitud,
-                    'ID_Requisitos' => $requisito->ID_Requisitos,
-                    'Estado_Doc' => 'Pendiente',
+                    'Codigo_Folio' => $codigoFolio,
+                    'Fecha_Emision' => now(),
                 ]);
-            }
 
-            // 5. Regla: Auditoría y Bitácora obligatoria
-            Bitacora::create([
-                'ID_Usuarios' => $solicitante->ID_Usuarios,
-                'Accion' => 'Creación de Expediente',
-                'Descripcion' => sprintf(
-                    'Se generó el expediente #%d con Folio %s para la versión de trámite #%s.',
-                    $solicitud->ID_Solicitud,
-                    $codigoFolio,
-                    $versionTramite->No_Version
-                ),
-                'Fecha_Creacion' => now(),
-            ]);
+                // 3. Datos complementarios de la solicitud si existen
+                if ($descripcion !== null && trim($descripcion) !== '') {
+                    DatoSolicitud::create([
+                        'ID_Solicitud' => $solicitud->ID_Solicitud,
+                        'Descripcion_Sol' => trim($descripcion),
+                    ]);
+                }
 
-            return $solicitud->load(['folio', 'versionTramite', 'documentos.requisito']);
+                // 4. Inicialización de documentos requeridos según la versión normativa
+                foreach ($versionTramite->requisitos as $requisito) {
+                    Documento::create([
+                        'ID_Solicitud' => $solicitud->ID_Solicitud,
+                        'ID_Requisitos' => $requisito->ID_Requisitos,
+                        'Estado_Doc' => 'Pendiente',
+                    ]);
+                }
+
+                // 5. Regla: Auditoría y Bitácora obligatoria
+                Bitacora::create([
+                    'ID_Usuarios' => $solicitante->ID_Usuarios,
+                    'ID_Solicitud' => $solicitud->ID_Solicitud,
+                    'Accion' => 'Creación de Expediente',
+                    'Descripcion' => sprintf(
+                        'Se generó el expediente #%d con Folio %s para la versión de trámite #%s.',
+                        $solicitud->ID_Solicitud,
+                        $codigoFolio,
+                        $versionTramite->No_Version
+                    ),
+                    'Fecha_Creacion' => now(),
+                ]);
+
+                return $solicitud->load(['folio', 'versionTramite', 'documentos.requisito']);
+            });
         });
     }
 

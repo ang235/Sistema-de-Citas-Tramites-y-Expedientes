@@ -17,9 +17,14 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 test('agendarCita valida regla de 1 hora de atencion y 30 minutos de margen entre citas', function () {
-    $usuario = Usuario::create([
-        'Nombre' => 'Usuario Cita',
+    $usuario1 = Usuario::create([
+        'Nombre' => 'Usuario Cita Uno',
         'Email' => 'cita@setc.gob',
+        'Contrasena' => 'secret123',
+    ]);
+    $usuario2 = Usuario::create([
+        'Nombre' => 'Usuario Cita Dos',
+        'Email' => 'cita2@setc.gob',
         'Contrasena' => 'secret123',
     ]);
 
@@ -27,19 +32,19 @@ test('agendarCita valida regla de 1 hora de atencion y 30 minutos de margen entr
     $fecha = now()->addDays(3)->toDateString();
 
     // 1. Cita a las 09:00 (ocupa 09:00 a 10:00 + margen hasta 10:30)
-    $cita1 = $service->agendarCita($usuario, null, $fecha, '09:00');
+    $cita1 = $service->agendarCita($usuario1, null, $fecha, '09:00');
     expect($cita1->Estado_Citas)->toBe('Programada');
 
     // 2. Colisión durante la atención (09:30) -> debe fallar
-    expect(fn () => $service->agendarCita($usuario, null, $fecha, '09:30'))
+    expect(fn () => $service->agendarCita($usuario2, null, $fecha, '09:30'))
         ->toThrow(DomainException::class);
 
     // 3. Colisión en el margen de 30 minutos (10:15) -> debe fallar
-    expect(fn () => $service->agendarCita($usuario, null, $fecha, '10:15'))
+    expect(fn () => $service->agendarCita($usuario2, null, $fecha, '10:15'))
         ->toThrow(DomainException::class);
 
-    // 4. Cita a las 10:30 (exactamente 90 minutos después) -> debe ser permitida
-    $cita2 = $service->agendarCita($usuario, null, $fecha, '10:30');
+    // 4. Cita a las 10:30 (exactamente 90 minutos después) para otro ciudadano -> debe ser permitida
+    $cita2 = $service->agendarCita($usuario2, null, $fecha, '10:30');
     expect($cita2->Estado_Citas)->toBe('Programada');
 
     // Auditoría en bitácora
@@ -192,7 +197,7 @@ test('HTTP endpoint citas.store rechaza citas en fechas anteriores y horarios du
         'hora' => '10:00',
     ]);
     $responseOk->assertSessionHasNoErrors();
-    expect(Cita::whereDate('Fecha', $fechaFutura)->where('Hora', '10:00')->exists())->toBeTrue();
+    expect(Cita::whereDate('Fecha', $fechaFutura)->where('Hora', '10:00:00')->exists())->toBeTrue();
 
     // 3. Intentar agendar exactamente el mismo horario y fecha por otro usuario (duplicado)
     $responseDup = $this->actingAs($otroCiudadano)->post(route('citas.store'), [

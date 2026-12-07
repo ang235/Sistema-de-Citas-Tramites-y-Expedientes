@@ -12,6 +12,7 @@ use App\Services\CitaService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class CitaOperativaController extends Controller
@@ -104,38 +105,48 @@ class CitaOperativaController extends Controller
         }
 
         // Ni el supervisor ni el administrador modifican citas operativas directamente (función exclusiva del Revisor Técnico asignado)
-        if ($currentUser->esSupervisor() || $currentUser->esAdministrador()) {
+        if ($currentUser->esSupervisor() || $currentUser->esAdministrador() || ! $currentUser->esRevisor()) {
             abort(403, 'Los supervisores y administradores no tienen permisos para modificar citas en ventanilla. Esta acción es de solo lectura y exclusiva del Revisor Técnico asignado.');
         }
 
-        if (! ($currentUser->esAdministrador() || $currentUser->esRevisor())) {
-            abort(403);
-        }
-
         $validated = $request->validate([
-            'estado_citas' => ['required', 'string', 'in:Programada,Atendida,Cancelada,No asistió'],
+            'estado_citas' => ['required', 'string', 'in:Atendida,Cancelada,No asistió'],
         ]);
 
-        /** @var Cita $cita */
-        $cita = Cita::findOrFail($idCita);
+        $error = DB::transaction(function () use ($idCita, $currentUser, $validated): ?string {
+            /** @var Cita $cita */
+            $cita = Cita::with('solicitud.asignaciones')->lockForUpdate()->findOrFail($idCita);
 
-        if ($currentUser->esRevisor() && ! $currentUser->esAdministrador()) {
-            $esRevisorAsignado = $cita->ID_Revisor === $currentUser->ID_Usuarios
-                || ($cita->ID_Revisor === null && $cita->solicitud?->asignaciones()->where('ID_Revisor', $currentUser->ID_Usuarios)->exists());
+            $esRevisorAsignado = (int) $cita->ID_Revisor === (int) $currentUser->ID_Usuarios
+                || ($cita->ID_Revisor === null && $cita->solicitud?->asignaciones()
+                    ->where('ID_Revisor', $currentUser->ID_Usuarios)
+                    ->where(fn ($q) => $q->where('Estado_Asignacion', 'Activo')->orWhereNull('Estado_Asignacion'))
+                    ->exists());
 
             if (! $esRevisorAsignado) {
                 abort(403, 'No tiene autorización para gestionar citas asignadas a otro revisor.');
             }
+
+            if (! in_array($cita->Estado_Citas, ['Programada', 'Confirmada'], true)) {
+                return "No se puede modificar el estado de una cita que ya se encuentra '{$cita->Estado_Citas}'.";
+            }
+
+            $cita->update(['Estado_Citas' => $validated['estado_citas']]);
+
+            Bitacora::create([
+                'ID_Usuarios' => (int) $currentUser->ID_Usuarios,
+                'ID_Solicitud' => $cita->ID_Solicitud,
+                'Accion' => 'Atención de cita en ventanilla',
+                'Descripcion' => "Cita #{$idCita} marcada con estado: {$validated['estado_citas']}.",
+                'Fecha_Creacion' => now(),
+            ]);
+
+            return null;
+        });
+
+        if ($error !== null) {
+            return back()->with('error', $error);
         }
-
-        $cita->update(['Estado_Citas' => $validated['estado_citas']]);
-
-        Bitacora::create([
-            'ID_Usuarios' => (int) Auth::id(),
-            'Accion' => 'Atención de cita en ventanilla',
-            'Descripcion' => "Cita #{$idCita} marcada con estado: {$validated['estado_citas']}.",
-            'Fecha_Creacion' => now(),
-        ]);
 
         return back()->with('success', "Estado de la cita actualizado a {$validated['estado_citas']}.");
     }

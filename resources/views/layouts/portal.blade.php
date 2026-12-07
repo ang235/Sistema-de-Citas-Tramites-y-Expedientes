@@ -682,6 +682,12 @@
                             <span>{{ session('warning') }}</span>
                         </div>
                     @endif
+                    @if(session('info'))
+                        <div class="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200 text-xs flex items-center gap-2">
+                            <span class="material-symbols-outlined text-base text-blue-600">info</span>
+                            <span>{{ session('info') }}</span>
+                        </div>
+                    @endif
                 </div>
             @endif
 

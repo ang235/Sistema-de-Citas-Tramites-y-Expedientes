@@ -78,8 +78,20 @@ class StoreSolicitudRequest extends FormRequest
                     return;
                 }
 
-                $version = VersionTramite::with('requisitos')->find($idVersion);
+                $version = VersionTramite::with(['tipoTramite', 'requisitos'])->find($idVersion);
                 if (! $version) {
+                    return;
+                }
+
+                if ($version->Estado_Ver_Tr !== 'Vigente') {
+                    $validator->errors()->add('id_version_tramite', 'Solo se permiten solicitudes sobre una versión Vigente del trámite.');
+
+                    return;
+                }
+
+                if ($version->tipoTramite?->Estado_Tipo_Tr !== 'Activo') {
+                    $validator->errors()->add('id_version_tramite', 'El trámite seleccionado no se encuentra disponible.');
+
                     return;
                 }
 

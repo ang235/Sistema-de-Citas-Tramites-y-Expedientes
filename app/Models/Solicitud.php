@@ -122,16 +122,38 @@ class Solicitud extends Model
      */
     public function tieneDocumentosAprobados(): bool
     {
-        // 1. Si todos los documentos subidos están aprobados (al menos 1 documento registrado)
         $docs = $this->relationLoaded('documentos') ? $this->documentos : $this->documentos()->get();
-        if ($docs->isNotEmpty() && $docs->every(fn (Documento $d) => $d->Estado_Doc === 'Aprobado')) {
+
+        $version = $this->relationLoaded('versionTramite') ? $this->versionTramite : $this->versionTramite()->with('requisitos')->first();
+        if ($version !== null) {
+            $requisitos = $version->relationLoaded('requisitos') ? $version->requisitos : $version->requisitos()->get();
+            $obligatoriosIds = $requisitos
+                ->filter(fn (Requisito $r): bool => strtolower((string) $r->Prioridad) === 'obligatorio')
+                ->pluck('ID_Requisitos');
+
+            if ($obligatoriosIds->isNotEmpty()) {
+                $docsPorRequisito = $docs->keyBy('ID_Requisitos');
+                foreach ($obligatoriosIds as $reqId) {
+                    $docReq = $docsPorRequisito->get($reqId);
+                    if ($docReq === null || $docReq->Estado_Doc !== 'Aprobado') {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+        }
+
+        // 1. Si todos los documentos subidos están aprobados (al menos 1 documento registrado)
+        if ($docs->isNotEmpty() && $docs->every(fn (Documento $d): bool => $d->Estado_Doc === 'Aprobado')) {
             return true;
         }
 
         // 2. Si cuenta con un dictamen de revisión técnica Aprobado o Favorable
         $asignaciones = $this->relationLoaded('asignaciones') ? $this->asignaciones : $this->asignaciones()->with('revisiones')->get();
         foreach ($asignaciones as $asig) {
-            foreach ($asig->revisiones as $rev) {
+            $revisiones = $asig->relationLoaded('revisiones') ? $asig->revisiones : $asig->revisiones()->get();
+            foreach ($revisiones as $rev) {
                 if (in_array($rev->Resultado, ['Aprobado', 'Favorable'], true)) {
                     return true;
                 }
@@ -154,7 +176,8 @@ class Solicitud extends Model
         // 1. Fecha del dictamen técnico favorable
         $asignaciones = $this->relationLoaded('asignaciones') ? $this->asignaciones : $this->asignaciones()->with('revisiones')->get();
         foreach ($asignaciones as $asig) {
-            foreach ($asig->revisiones as $rev) {
+            $revisiones = $asig->relationLoaded('revisiones') ? $asig->revisiones : $asig->revisiones()->get();
+            foreach ($revisiones as $rev) {
                 if (in_array($rev->Resultado, ['Aprobado', 'Favorable'], true) && $rev->Fecha_Revision) {
                     return Carbon::parse($rev->Fecha_Revision);
                 }
@@ -182,21 +205,29 @@ class Solicitud extends Model
 
         // 1. Buscar asignación con dictamen técnico favorable/aprobado
         foreach ($asignaciones as $asig) {
-            foreach ($asig->revisiones as $rev) {
-                if (in_array($rev->Resultado, ['Aprobado', 'Favorable'], true) && $asig->revisor) {
-                    return $asig->revisor;
+            $revisiones = $asig->relationLoaded('revisiones') ? $asig->revisiones : $asig->revisiones()->get();
+            foreach ($revisiones as $rev) {
+                if (in_array($rev->Resultado, ['Aprobado', 'Favorable'], true)) {
+                    return $asig->relationLoaded('revisor') ? $asig->revisor : $asig->revisor()->with('roles')->first();
                 }
             }
         }
 
         // 2. Buscar asignación activa más reciente
         $activa = $asignaciones->whereIn('Estado_Asignacion', ['Activo', null])->last();
-        if ($activa && $activa->revisor) {
-            return $activa->revisor;
+        if ($activa) {
+            $revisor = $activa->relationLoaded('revisor') ? $activa->revisor : $activa->revisor()->with('roles')->first();
+            if ($revisor) {
+                return $revisor;
+            }
         }
 
         // 3. Cualquier asignación asociada
-        return $asignaciones->first()?->revisor;
+        $primera = $asignaciones->first();
+
+        return $primera
+            ? ($primera->relationLoaded('revisor') ? $primera->revisor : $primera->revisor()->with('roles')->first())
+            : null;
     }
 
     /**
@@ -222,7 +253,7 @@ class Solicitud extends Model
         }
 
         $nombreSolicitante = trim((string) $solicitante->Nombre);
-        if ($nombreSolicitante === '' || ! preg_match('/^[\p{L}\s]+$/u', $nombreSolicitante)) {
+        if ($nombreSolicitante === '' || ! preg_match('/^[\p{L}\s.\'-]+$/u', $nombreSolicitante)) {
             return 'El nombre del solicitante registrado contiene números, símbolos o formato inválido.';
         }
 
@@ -275,11 +306,10 @@ class Solicitud extends Model
     }
 
     /**
-     * Indica si el expediente ya alcanzó el límite máximo de 5 subsanaciones.
+     * Indica si el expediente ya alcanzó el límite máximo de 5 subsanaciones realizadas.
      */
     public function haAlcanzadoLimiteSubsanaciones(): bool
     {
-        return $this->conteoObservacionesEmitidas() >= self::MAX_SUBSANACIONES
-            || $this->conteoSubsanacionesRealizadas() >= self::MAX_SUBSANACIONES;
+        return $this->conteoSubsanacionesRealizadas() >= self::MAX_SUBSANACIONES;
     }
 }

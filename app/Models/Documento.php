@@ -73,6 +73,14 @@ class Documento extends Model
      */
     public function ultimaVersion(): ?VersionDoc
     {
+        if ($this->relationLoaded('versionesDoc')) {
+            return $this->getRelation('versionesDoc')->sortByDesc('ID_Version_Doc')->first();
+        }
+
+        if ($this->relationLoaded('versiones')) {
+            return $this->getRelation('versiones')->sortByDesc('ID_Version_Doc')->first();
+        }
+
         return $this->versionesDoc()->latest('ID_Version_Doc')->first();
     }
 }

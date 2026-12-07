@@ -45,9 +45,9 @@
                     <span>Mesa de Dictamen</span>
                 </a>
             @else
-                <a href="{{ route('portal.metricas') }}" class="px-4 py-2.5 rounded-xl bg-[#001229] dark:bg-blue-600 hover:bg-[#0f2744] dark:hover:bg-blue-700 text-white text-xs font-semibold transition-all flex items-center gap-2 shadow-xs">
+                <a href="{{ route('portal.auditoria') }}" class="px-4 py-2.5 rounded-xl bg-[#001229] dark:bg-blue-600 hover:bg-[#0f2744] dark:hover:bg-blue-700 text-white text-xs font-semibold transition-all flex items-center gap-2 shadow-xs">
                     <span class="material-symbols-outlined text-base">monitoring</span>
-                    <span>Métricas Globales</span>
+                    <span>Auditoría Global</span>
                 </a>
             @endif
         </div>
@@ -129,7 +129,7 @@
                     <span class="material-symbols-outlined text-sm">arrow_forward</span>
                 </a>
             @else
-                <a href="{{ route('portal.expedientes') }}" class="text-xs text-[#0051d5] font-semibold hover:underline flex items-center gap-1">
+                <a href="{{ route('portal.mesa-dictamen') }}" class="text-xs text-[#0051d5] font-semibold hover:underline flex items-center gap-1">
                     <span>Ver todos los expedientes</span>
                     <span class="material-symbols-outlined text-sm">arrow_forward</span>
                 </a>
@@ -188,7 +188,7 @@
                                         <span class="material-symbols-outlined text-xs">arrow_forward</span>
                                     </a>
                                 @else
-                                    <a href="{{ route('portal.expedientes.show', $sol->ID_Solicitud) }}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition-colors">
+                                    <a href="{{ route('portal.expedientes.evaluar', $sol->ID_Solicitud) }}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition-colors">
                                         <span class="material-symbols-outlined text-xs">visibility</span>
                                         <span>Ver Detalle</span>
                                     </a>

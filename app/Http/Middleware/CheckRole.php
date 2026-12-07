@@ -83,8 +83,11 @@ class CheckRole
                 ], 403);
             }
 
-            // Rol institucional intentando acceder a área ciudadana → redirigir a su panel
-            if ($user instanceof Usuario) {
+            // Rol institucional intentando acceder a área ciudadana (GET) → redirigir a su panel
+            if ($request->isMethod('GET')
+                && (in_array('ciudadano', $allowedRoles, true) || in_array('solicitante', $allowedRoles, true))
+                && $user instanceof Usuario
+            ) {
                 if ($user->esRevisor()) {
                     return redirect()->route('portal.revisor-dashboard')
                         ->with('warning', 'Como Revisor Técnico no tienes acceso a las secciones ciudadanas.');

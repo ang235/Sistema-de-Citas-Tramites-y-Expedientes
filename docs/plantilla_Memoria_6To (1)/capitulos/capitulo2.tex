@@ -1,51 +1,51 @@
 %!TEX root = ../Proeycto.tex
 \chapter{Marco Teórico}
 
-En este capítulo se desarrollan los fundamentos conceptuales y tecnológicos que respaldan el diseño, arquitectura e implementación del Sistema de Expedientes de Trámites y Citas (SETC). Se abordan los principios de la arquitectura Modelo-Vista-Controlador (MVC), el ecosistema de desarrollo en Laravel 13 y PHP 8.4, los modelos de seguridad basados en roles (RBAC), la asistencia interactiva mediante Inteligencia Artificial, la gestión documental digital y los esquemas de validación mediante sellos digitales y códigos QR.
+En este capítulo se revisan los conceptos y herramientas tecnológicas sobre los que se apoya el Sistema de Expedientes de Trámites y Citas (SETC). En particular, se describen el patrón arquitectónico Modelo-Vista-Controlador (MVC), las características principales de Laravel 13 y PHP 8.4, el control de acceso basado en roles (RBAC), el uso de asistentes conversacionales con inteligencia artificial, el manejo de archivos en formato PDF y la verificación de documentos mediante códigos QR.
 
 \section{Arquitectura de Software y Patrón Modelo-Vista-Controlador}
 
-El desarrollo de aplicaciones web empresariales requiere una separación clara de responsabilidades para garantizar mantenibilidad, modularidad y escalabilidad. El patrón arquitectónico Modelo-Vista-Controlador (MVC) desacopla la lógica de negocio, la presentación visual y el control del flujo de datos:
+Cuando una aplicación web crece en módulos y tipos de usuario, mantener mezclada la lógica de negocio con el código de la interfaz vuelve difícil cualquier cambio futuro. El patrón Modelo-Vista-Controlador (MVC) resuelve este problema separando la aplicación en tres capas con tareas bien definidas:
 
 \begin{itemize}
-    \item \textbf{Modelo:} Encapsula el estado de la aplicación, las reglas de validación de dominio, la integridad de los datos y las relaciones cardinales entre entidades.
-    \item \textbf{Vista:} Representa la interfaz gráfica de usuario encargada de renderizar la información de manera accesible y responsiva.
-    \item \textbf{Controlador:} Intercepta las solicitudes HTTP provenientes de los clientes, invoca la lógica de negocio o servicios correspondientes y retorna la respuesta adecuada (HTML, JSON o flujos binarios de documentos).
+    \item \textbf{Modelo:} Representa las tablas y entidades del dominio, junto con sus relaciones, conversiones de tipos y reglas de integridad sobre los datos.
+    \item \textbf{Vista:} Se encarga de mostrar la información al usuario mediante plantillas HTML, formularios y componentes visuales adaptables a distintos tamaños de pantalla.
+    \item \textbf{Controlador:} Recibe las peticiones HTTP que llegan desde el navegador, coordina la validación y los servicios necesarios, y devuelve la respuesta correspondiente (una vista, datos en JSON o la descarga de un PDF).
 \end{itemize}
 
 \section{Ecosistema Laravel 13 y PHP 8.4}
 
-El sistema SETC está desarrollado sobre el lenguaje de programación \textbf{PHP 8.4}, aprovechando características avanzadas de tipado estricto, promoción de propiedades en constructores, enumeraciones tipadas y optimizaciones en el compilador JIT (\textit{Just-In-Time}), lo que se traduce en una reducción significativa del consumo de memoria y un menor tiempo de procesamiento por solicitud.
+El servidor del sistema SETC trabaja sobre \textbf{PHP 8.4}, aprovechando el tipado estricto en métodos y propiedades, las ventajas de la promoción de constructores y las mejoras de rendimiento del motor actual de PHP, lo que ayuda a mantener tiempos de respuesta bajos y un código más fácil de depurar.
 
-Sobre esta base, se adoptó el framework \textbf{Laravel 13}, el cual aporta componentes de ingeniería robustos:
+Como base de desarrollo se eligió el framework \textbf{Laravel 13}, que reúne varias herramientas útiles para aplicaciones web administrativas:
 
 \begin{itemize}
-    \item \textbf{Eloquent ORM:} Mapeo objeto-relacional que permite interactuar con la base de datos utilizando sintaxis orientada a objetos expresiva, asegurando protección nativa contra inyecciones SQL mediante consultas parametrizadas PDO.
-    \item \textbf{Motor de Plantillas Blade y Alpine.js:} Blade proporciona una estructura jerárquica de vistas con componentes reutilizables y directivas de seguridad contra ataques XSS (\textit{Cross-Site Scripting}). Por su parte, \textbf{Alpine.js} brinda reactividad declarativa y liviana en el navegador del cliente para el manejo de estados dinámicos, validación de formularios en tiempo real y modales interactivos.
-    \item \textbf{Tailwind CSS:} Framework CSS utilitario que permite construir interfaces responsivas, accesibles y consistentes bajo un diseño ergonómico de alta productividad.
-    \item \textbf{Canalización de Middlewares:} Permite encadenar capas de inspección previas a la ejecución de los controladores para garantizar la autenticación, autorización y registro de bitácora.
+    \item \textbf{Eloquent ORM:} Permite trabajar con la base de datos mediante clases y relaciones orientadas a objetos, utilizando consultas preparadas a través de PDO para evitar inyecciones SQL.
+    \item \textbf{Plantillas Blade y Alpine.js:} Blade facilita dividir la interfaz en diseños base y componentes reutilizables, aplicando escape automático de salida para prevenir ataques XSS (\textit{Cross-Site Scripting}). En el navegador, \textbf{Alpine.js} aporta interactividad ligera para manejar modales, estados de carga y validaciones rápidas sin necesidad de montar un framework pesado de \textit{single-page application}.
+    \item \textbf{Tailwind CSS:} Biblioteca de utilidades CSS empleada para dar formato uniforme a tablas, tarjetas, alertas y formularios responsivos.
+    \item \textbf{Middlewares HTTP:} Capas intermedias que inspeccionan cada solicitud antes de que llegue al controlador, ideales para verificar sesiones, comprobar roles o registrar eventos en bitácora.
 \end{itemize}
 
 \section{Seguridad de la Información y Control de Acceso Basado en Roles (RBAC)}
 
-La protección de expedientes telemáticos gubernamentales exige políticas de control de acceso estrictas. El modelo de \textbf{Control de Acceso Basado en Roles} (\textit{Role-Based Access Control}, RBAC) asigna permisos a roles definidos en lugar de a usuarios individuales, simplificando la administración y previniendo brechas de privilegios.
+En un sistema donde conviven ciudadanos y personal de distintas áreas, no todos pueden ver ni modificar la misma información. El modelo de \textbf{Control de Acceso Basado en Roles} (\textit{Role-Based Access Control}, RBAC) agrupa los permisos por perfil en lugar de asignarlos uno por uno a cada cuenta, lo que reduce errores de configuración y evita accesos indebidos.
 
-En el sistema SETC, se modelaron cuatro roles institucionales:
+En SETC se definieron cuatro perfiles de usuario:
 \begin{enumerate}
-    \item \textbf{Ciudadano:} Acceso restringido al catálogo público, inicio de solicitudes propias, consulta de su propia línea de tiempo, subsanación de recaudos observados y descarga de resoluciones y citas.
-    \item \textbf{Revisor Técnico:} Operación de la Mesa de Dictamen para evaluar expedientes asignados, revisar recaudos digitales, emitir observaciones y formalizar dictámenes técnicos.
-    \item \textbf{Supervisor / Dictaminador:} Supervisión global de expedientes y coordinación del flujo pericial en la consola de distribución de trabajo.
-    \item \textbf{Administrador:} Gestión integral de catálogos de trámites, requisitos, usuarios, roles institucionales y auditoría del sistema.
+    \item \textbf{Ciudadano:} Puede consultar el catálogo de trámites, iniciar solicitudes propias, revisar el avance de sus expedientes, subir correcciones cuando un documento es observado, agendar citas y descargar sus resoluciones.
+    \item \textbf{Revisor Técnico:} Trabaja en la Mesa de Dictamen revisando únicamente los expedientes que le han sido asignados, evaluando cada archivo, redactando observaciones y emitiendo su dictamen.
+    \item \textbf{Supervisor:} Tiene visibilidad general de las solicitudes y gestiona la asignación o reasignación de expedientes entre los revisores disponibles, además de poder emitir resoluciones finales.
+    \item \textbf{Administrador:} Administra el catálogo de tipos de trámite, sus versiones y requisitos, las cuentas de usuario con sus roles y la consulta general de auditoría.
 \end{enumerate}
 
-\section{Asistentes Basados en Inteligencia Artificial en Entornos Telemáticos}
+\section{Asistentes de Inteligencia Artificial en Plataformas de Trámites}
 
-La integración de asistentes conversacionales dotados de Inteligencia Artificial en plataformas de gobierno electrónico representa una evolución sustancial en la experiencia del usuario. Estos agentes permiten procesar las consultas en lenguaje natural de los ciudadanos, guiándolos paso a paso a través de los requisitos documentales exigibles para cada trámite específico. Al operar de forma interactiva y contextual, el asistente reduce el índice de errores en la radicación inicial de documentos, disminuye la necesidad de subsanaciones posteriores y alivia la saturación en los canales convencionales de soporte institucional.
+Una causa frecuente de rechazo o retraso en trámites digitales es que el usuario no tiene claro qué documento corresponde a cada requisito o cómo debe prepararlo antes de enviarlo. Incorporar un asistente conversacional dentro del mismo portal permite atender esas dudas al momento, en lenguaje cotidiano y sin obligar al ciudadano a buscar en manuales extensos o acudir a una ventanilla solo para pedir informes. De esta manera disminuyen los errores al subir archivos y se reduce la carga de soporte para el personal de atención.
 
-\section{Gestión Documental Digital y Validación Criptográfica}
+\section{Gestión Documental Digital y Validación mediante Códigos QR}
 
 \subsection{Almacenamiento Estructurado y Formato PDF}
-El estándar \texttt{PDF} (\textit{Portable Document Format}) garantiza que los recaudos adjuntados por la ciudadanía y las resoluciones emitidas por la autoridad mantengan su integridad visual, metadatos y fidelidad independientemente del dispositivo en que se visualicen. El sistema implementa almacenamiento estructurado con asignación de nombres basados en hashes criptográficos (\texttt{SHA-256}) y validación de cabeceras MIME reales en el servidor para impedir la carga de archivos no autorizados.
+El formato \texttt{PDF} (\textit{Portable Document Format}) conserva la estructura visual y la legibilidad de un documento sin importar el dispositivo o sistema operativo desde el que se abra. En SETC, toda la documentación adjunta y las resoluciones generadas se manejan en PDF, verificando el tipo MIME y el tamaño permitido en el servidor antes de guardarlas en una carpeta privada con nombres únicos para evitar colisiones o sobrescritura de versiones previas.
 
-\subsection{Validación Telemática mediante Códigos QR}
-Para permitir la verificación inmediata de la autenticidad de las resoluciones administrativas y pases digitales de cita, el sistema integra la generación dinámica de \textbf{Códigos QR} (\textit{Quick Response Code}). Estos códigos codifican un identificador unívoco y firma digital que enlaza al registro oficial centralizado, permitiendo a cualquier autoridad o verificador comprobar al instante la validez del documento mediante un dispositivo móvil.
+\subsection{Verificación de Documentos mediante Códigos QR}
+Tanto las citas programadas como las resoluciones emitidas requieren una forma rápida de comprobar que el comprobante presentado es auténtico. Para ello se generan dinámicamente \textbf{Códigos QR} (\textit{Quick Response Code}) que enlazan con el registro correspondiente dentro del sistema. Así, en ventanilla o en una revisión posterior basta con escanear el código desde un teléfono o lector para confirmar la validez del pase o de la resolución.

@@ -216,7 +216,7 @@
                         @if(auth()->check() && auth()->user()->esSupervisor())
                             <td class="py-3.5 px-4 text-right">
                                 <button type="button"
-                                        @click="showAssignModal = true; selectedRevisorId = {{ $revisor->ID_Usuarios }}; selectedRevisorName = '{{ addslashes($revisor->Nombre) }}';"
+                                        @click="showAssignModal = true; selectedRevisorId = {{ $revisor->ID_Usuarios }}; selectedRevisorName = @js($revisor->Nombre);"
                                         class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 text-[11px] font-semibold transition-colors cursor-pointer">
                                     <span class="material-symbols-outlined text-xs">add_task</span>
                                     Asignar
