@@ -95,34 +95,58 @@ class CitaCiudadanoController extends Controller
 
         $idRevisorDefault = $revisorDefault['id'] ?? $revisores->first()?->ID_Usuarios;
 
-        // Calcular ventana de 15 días posteriores a la aprobación documental
-        $minFecha = today()->format('Y-m-d');
-        $maxFecha = today()->addDays(15)->format('Y-m-d');
+        // Calcular ventana por expediente: desde max(mañana, aprobación + 3 días) hasta aprobación + 15 días
+        $minPorPresente = today()->addDay();
+        $minFechaPorSolicitud = [];
+        $maxFechaPorSolicitud = [];
 
-        if ($solicitudSeleccionada) {
-            $fechaAprobacion = $solicitudSeleccionada->fechaAprobacionDocumentos();
-            if ($fechaAprobacion) {
-                $limiteAprobacion = $fechaAprobacion->copy()->addDays(15);
-                $maxFecha = $limiteAprobacion->format('Y-m-d');
-            }
+        foreach ($solicitudes as $sol) {
+            $fechaAprobacion = $sol->fechaAprobacionDocumentos();
+            $minPorAprobacion = $fechaAprobacion
+                ? $fechaAprobacion->copy()->startOfDay()->addDays(3)
+                : today()->addDays(3);
+            $minSol = $minPorAprobacion->gt($minPorPresente) ? $minPorAprobacion : $minPorPresente->copy();
+            $maxSol = $fechaAprobacion
+                ? $fechaAprobacion->copy()->startOfDay()->addDays(15)
+                : today()->addDays(15);
+
+            $minFechaPorSolicitud[$sol->ID_Solicitud] = $minSol->format('Y-m-d');
+            $maxFechaPorSolicitud[$sol->ID_Solicitud] = $maxSol->format('Y-m-d');
         }
 
-        // Mapear horarios ocupados por fecha y agrupados por cada revisor específico
+        $minFecha = $minPorPresente->format('Y-m-d');
+        $maxFecha = today()->addDays(15)->format('Y-m-d');
+
+        if ($solicitudSeleccionada && isset($minFechaPorSolicitud[$solicitudSeleccionada->ID_Solicitud])) {
+            $minFecha = $minFechaPorSolicitud[$solicitudSeleccionada->ID_Solicitud];
+            $maxFecha = $maxFechaPorSolicitud[$solicitudSeleccionada->ID_Solicitud];
+        }
+
+        // Mapear horarios ocupados por fecha y agrupados por cada revisor específico (ventana de 90 min)
         $citasOcupadasPorRevisor = [];
         foreach ($revisores as $rev) {
             $citasOcupadasPorRevisor[$rev->ID_Usuarios] = [];
         }
 
+        $slotsCatalogo = ['08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30'];
+        $ventanaTotalMinutos = CitaService::DURACION_MINUTOS + CitaService::MARGEN_MINUTOS;
+
         $citasActivas = Cita::where('Estado_Citas', '!=', 'Cancelada')
-            ->whereDate('Fecha', '>=', today())
+            ->whereDate('Fecha', '>=', $minPorPresente->format('Y-m-d'))
             ->whereNotNull('ID_Revisor')
             ->get(['ID_Revisor', 'Fecha', 'Hora']);
 
         foreach ($citasActivas as $c) {
             $fechaKey = $c->Fecha ? Carbon::parse($c->Fecha)->format('Y-m-d') : '';
-            $horaKey = substr((string) $c->Hora, 0, 5);
-            if ($fechaKey && $c->ID_Revisor) {
-                $citasOcupadasPorRevisor[$c->ID_Revisor][$fechaKey][] = $horaKey;
+            if (! $fechaKey || ! $c->ID_Revisor) {
+                continue;
+            }
+            $horaCita = Carbon::parse($fechaKey.' '.substr((string) $c->Hora, 0, 5));
+            foreach ($slotsCatalogo as $slot) {
+                $horaSlot = Carbon::parse($fechaKey.' '.$slot);
+                if (abs($horaSlot->diffInMinutes($horaCita, false)) < $ventanaTotalMinutos) {
+                    $citasOcupadasPorRevisor[$c->ID_Revisor][$fechaKey][] = $slot;
+                }
             }
         }
 
@@ -139,6 +163,8 @@ class CitaCiudadanoController extends Controller
             'solicitudes' => $solicitudes,
             'revisores' => $revisores,
             'revisoresPorSolicitud' => $revisoresPorSolicitud,
+            'minFechaPorSolicitud' => $minFechaPorSolicitud,
+            'maxFechaPorSolicitud' => $maxFechaPorSolicitud,
             'idRevisorDefault' => $idRevisorDefault,
             'revisorDefault' => $revisorDefault,
             'minFecha' => $minFecha,
@@ -169,13 +195,25 @@ class CitaCiudadanoController extends Controller
             ])->withInput();
         }
 
-        // 2. Regla: Solo se puede agendar dentro de los 15 días posteriores a la aprobación
+        // 2. Regla: No permitir el día presente ni los 2 días posteriores a la aprobación documental, y máximo 15 días
         $fechaCarbon = Carbon::parse($fechaInput)->startOfDay();
-        if ($fechaCarbon->lt(today())) {
-            return back()->withErrors(['fecha' => 'No es posible agendar citas en fechas anteriores a la actual.'])->withInput();
+        if ($fechaCarbon->lte(today())) {
+            return back()->withErrors(['fecha' => 'No es posible agendar citas para el día presente ni en fechas pasadas.'])->withInput();
         }
 
         $fechaAprobacion = $solicitud->fechaAprobacionDocumentos();
+        $fechaMinimaAprobacion = $fechaAprobacion
+            ? $fechaAprobacion->copy()->startOfDay()->addDays(3)
+            : today()->addDays(3);
+
+        if ($fechaCarbon->lt($fechaMinimaAprobacion)) {
+            $minimoEs = $fechaMinimaAprobacion->translatedFormat('d \d\e F \d\e Y');
+
+            return back()->withErrors([
+                'fecha' => "No es posible agendar dentro de los 2 días posteriores a la aprobación documental. Disponible a partir del {$minimoEs}.",
+            ])->withInput();
+        }
+
         $fechaLimite = $fechaAprobacion ? $fechaAprobacion->copy()->addDays(15)->endOfDay() : today()->addDays(15)->endOfDay();
 
         if ($fechaCarbon->gt($fechaLimite)) {
@@ -225,7 +263,7 @@ class CitaCiudadanoController extends Controller
             ->with('success', 'Tu cita ha sido confirmada exitosamente.');
     }
 
-    public function paseDigital(int $idCita): View
+    public function paseDigital(int $idCita): View|Response
     {
         /** @var Usuario|null $usuario */
         $usuario = Auth::user();
@@ -235,17 +273,46 @@ class CitaCiudadanoController extends Controller
         $cita = Cita::with(['usuario', 'solicitud.folio', 'solicitud.versionTramite.tipoTramite', 'revisor'])
             ->findOrFail($idCita);
 
-        $this->autorizarAccesoCita($usuario, $cita);
-
         $qrHost = request()->getHost();
         $qrUrl = route('citas.pase', ['idCita' => $cita->ID_Citas]);
         if (($qrHost === 'localhost' || $qrHost === '127.0.0.1') && $lanIp = RedirigirLocalhostAIp::obtenerIpRedActiva()) {
             $qrUrl = preg_replace('#^https?://(localhost|127\.0\.0\.1)#', 'http://'.$lanIp, $qrUrl);
         }
 
+        $esSoloRevisor = $usuario->esRevisor() && ! $usuario->esSupervisor() && ! $usuario->esAdministrador();
+        if ($esSoloRevisor) {
+            $esSuCita = (int) $cita->ID_Revisor === (int) $usuario->ID_Usuarios;
+            $esSuExpediente = $cita->ID_Revisor === null
+                && $cita->ID_Solicitud !== null
+                && AsignacionRevisor::where('ID_Solicitud', $cita->ID_Solicitud)
+                    ->where('ID_Revisor', $usuario->ID_Usuarios)
+                    ->where(fn ($q) => $q->where('Estado_Asignacion', 'Activo')->orWhereNull('Estado_Asignacion'))
+                    ->exists();
+
+            if (! $esSuCita && ! $esSuExpediente) {
+                return response()->view('public.citas.pase', [
+                    'cita' => $cita,
+                    'qrUrl' => $qrUrl,
+                    'otroRevisor' => true,
+                    'esRevisorAsignado' => false,
+                ], 403);
+            }
+
+            return view('public.citas.pase', [
+                'cita' => $cita,
+                'qrUrl' => $qrUrl,
+                'otroRevisor' => false,
+                'esRevisorAsignado' => true,
+            ]);
+        }
+
+        $this->autorizarAccesoCita($usuario, $cita);
+
         return view('public.citas.pase', [
             'cita' => $cita,
             'qrUrl' => $qrUrl,
+            'otroRevisor' => false,
+            'esRevisorAsignado' => false,
         ]);
     }
 

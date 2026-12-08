@@ -19,20 +19,40 @@ Dividir el trabajo en ciclos cortos (\textit{Sprints}) permitió ir entregando f
 
 \subsection{Planificación de Sprints y Fases de Desarrollo}
 
-El desarrollo se organizó en seis \textit{Sprints} de dos semanas cada uno, desde la base de datos inicial hasta la preparación del entorno en contenedores:
+El desarrollo se organizó en seis \textit{Sprints} de dos semanas cada uno, abarcando desde octubre hasta diciembre y culminando con la presentación del sistema en enero:
 
 \begin{enumerate}
-    \item \textbf{Sprint 1 - Base de datos y autenticación:} Configuración del proyecto en Laravel 13 y PHP 8.4, creación de migraciones y \textit{seeders}, registro de usuarios y esquema de roles bajo RBAC.
-    \item \textbf{Sprint 2 - Portal ciudadano y alta de solicitudes:} Catálogo de trámites y versiones normativas, formulario de nueva solicitud, validación de archivos PDF (hasta 10 MB) y generación consecutiva de folios.
-    \item \textbf{Sprint 3 - Mesa de dictamen y subsanaciones:} Interfaz de revisión técnica, calificación individual de documentos, registro de observaciones y carga de nuevas versiones por parte del ciudadano.
-    \item \textbf{Sprint 4 - Supervisión y reparto de expedientes:} Tablero de supervisión para visualizar la carga de cada revisor, asignar solicitudes pendientes y reasignar casos cuando sea necesario.
-    \item \textbf{Sprint 5 - Asistente IA, citas, resoluciones y bitácora:} Integración del chat de asistencia ciudadana, agenda de citas con pase QR, emisión de resoluciones en PDF y consolidación de la consulta de auditoría.
-    \item \textbf{Sprint 6 - Pruebas y despliegue:} Redacción y ajuste de pruebas automatizadas con Pest PHP, revisión de permisos de acceso y configuración del \texttt{Dockerfile} multi-etapa.
+    \item \textbf{Sprint 1 - Planeación inicial y migraciones (Octubre, semanas 1--2):} Primera reunión del equipo para definir roles y alcance, inicio del proyecto en Laravel 13 y PHP 8.4, y creación de las migraciones iniciales de la base de datos.
+    \item \textbf{Sprint 2 - Diseño de interfaz, documentación y controladores (Octubre, semanas 3--4):} Diseño de ventanas, creación del \texttt{README}, estructura de plantillas Blade, redacción inicial de documentación y desarrollo de controladores (con un ajuste de una semana en el diseño por aclaración de requerimientos).
+    \item \textbf{Sprint 3 - Primeras vistas, estilización y depuración (Noviembre, semanas 1--2):} Implementación de las primeras vistas con Tailwind CSS y Alpine.js, corrección de errores funcionales en controladores e inicio de los módulos para Revisor y Supervisor.
+    \item \textbf{Sprint 4 - Perfiles internos, Docker, IA, PDF/QR y nube (Noviembre, semanas 3--4):} Cierre de los perfiles de Revisor y Supervisor, configuración del entorno en Docker, integración del asistente conversacional (IA), generación de PDF y códigos QR, y primera demo con despliegue en la nube.
+    \item \textbf{Sprint 5 - Cierre de despliegue, correcciones generales y pruebas (Diciembre, semanas 1--2):} Consolidación del despliegue en la nube, aplicación de correcciones generales de flujo y validaciones, y ejecución de pruebas automatizadas con Pest PHP.
+    \item \textbf{Sprint 6 - Testeo integral, revisión final y presentación (Diciembre, semanas 3--4 / Enero, semanas 1--2):} Testeo y revisión completa de funcionalidad del sistema, cierre de la memoria técnica y preparación para la presentación ante jurado.
 \end{enumerate}
+
+En la Figura \ref{fig:cronograma_actividades} se muestra el cronograma de actividades del proyecto.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=15.5cm]{imagenes/Cronograma.jpg}
+    \caption{Cronograma de actividades del proyecto SETC.}
+    \label{fig:cronograma_actividades}
+\end{figure}
 
 \section{Arquitectura y Diseño del Sistema}
 
 La estructura interna de SETC separa claramente la lógica de negocio de las vistas y las rutas, de modo que cada módulo pueda mantenerse o ampliarse sin afectar al resto de la aplicación.
+
+\subsection{Diagrama de Casos de Uso}
+
+Antes de detallar la arquitectura interna y la base de datos, en la Figura \ref{fig:casos_uso} se presenta el diagrama de casos de uso general del sistema SETC, donde se resumen las interacciones de los cuatro perfiles de usuario (Ciudadano, Revisor Técnico, Supervisor y Administrador) con los distintos módulos de la plataforma.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=15.5cm]{imagenes/diagrama_casos_uso.pdf}
+    \caption{Diagrama de casos de uso general del sistema SETC.}
+    \label{fig:casos_uso}
+\end{figure}
 
 \subsection{Patrón Arquitectónico Modelo-Vista-Controlador (MVC)}
 
@@ -47,7 +67,14 @@ Sobre la base MVC de Laravel 13, el proyecto añade clases de validación y serv
 
 \subsection{Modelo Entidad-Relación de la Base de Datos}
 
-La base de datos relacional se diseñó siguiendo criterios de normalización para evitar duplicidad de datos y garantizar integridad referencial mediante llaves foráneas. En desarrollo local funciona con SQLite y puede operar igualmente sobre MySQL/MariaDB o PostgreSQL. Sus tablas principales son:
+La base de datos relacional se diseñó siguiendo criterios de normalización para evitar duplicidad de datos y garantizar integridad referencial mediante llaves foráneas. En desarrollo local funciona con SQLite y puede operar igualmente sobre MySQL/MariaDB o PostgreSQL. En la Figura \ref{fig:diagrama_ent_rel} se presenta el diagrama entidad-relación completo del sistema, y sus tablas principales se describen a continuación:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=15.5cm]{imagenes/Diagrama_Ent_Rel.png}
+    \caption{Modelo Entidad-Relación de la base de datos del sistema SETC.}
+    \label{fig:diagrama_ent_rel}
+\end{figure}
 
 \begin{itemize}
     \item \textbf{\texttt{usuarios}:} Almacena nombre, correo electrónico único, contraseña cifrada, estado activo y fecha de registro.

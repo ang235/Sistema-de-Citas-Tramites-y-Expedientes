@@ -1,0 +1,25 @@
+%!TEX root = ../Proeycto.tex
+\chapter{Conclusiones}
+
+El desarrollo del Sistema de Expedientes de Trámites y Citas (SETC) permitió materializar una solución web centralizada que atiende las principales problemáticas de la gestión tradicional en ventanilla: la falta de trazabilidad para el ciudadano, la acumulación y riesgo de extravío de expedientes físicos, el reparto desigual de cargas entre revisores y la ausencia de un registro formal de movimientos.
+
+\section{Conclusiones Generales}
+
+\begin{itemize}
+    \item \textbf{Digitalización integral del trámite:} La implementación del flujo de cinco fases brinda visibilidad continua al solicitante desde la radicación del folio hasta la descarga de la resolución oficial, eliminando traslados innecesarios únicamente para consultar el estado de un expediente.
+    \item \textbf{Orden y trazabilidad institucional:} El versionado de documentos sin sobrescritura, la separación de funciones mediante RBAC y el registro de eventos en la tabla \texttt{bitacora} fortalecen la transparencia interna y facilitan la rendición de cuentas sobre cada dictamen y cita programada.
+    \item \textbf{Reducción de errores desde el registro:} La validación estricta de archivos PDF en navegador y servidor, junto con la incorporación del asistente conversacional basado en inteligencia artificial, disminuyen las incidencias frecuentes al momento de adjuntar requisitos o atender subsanaciones.
+    \item \textbf{Calidad verificada y mantenibilidad:} Separar la lógica crítica en servicios especializados y respaldar los módulos principales con 72 pruebas automatizadas en Pest PHP asegura que futuras ampliaciones del sistema puedan realizarse con menor riesgo de regresiones.
+\end{itemize}
+
+\section{Trabajos Futuros}
+
+Considerando el alcance y las limitaciones establecidas en el marco de referencia, el sistema SETC puede evolucionar en iteraciones posteriores mediante las siguientes mejoras:
+
+\begin{itemize}
+    \item \textbf{Integración de pagos electrónicos:} Incorporar una pasarela de pagos en línea para que los trámites que requieran pago de derechos puedan validarse automáticamente sin acudir de forma presencial.
+    \item \textbf{Firma electrónica avanzada:} Conectar el módulo de resoluciones y dictámenes con servicios oficiales de firma electrónica (como e.firma / FIEL) para dotar de validez criptográfica avanzada a los documentos emitidos.
+    \item \textbf{Notificaciones multicanal:} Ampliar los avisos internos del portal con envíos automáticos por correo electrónico, SMS o mensajería instantánea ante cambios de fase, observaciones o recordatorios de cita.
+    \item \textbf{Aplicación móvil nativa:} Desarrollar una aplicación móvil complementaria que facilite la consulta de folios, la recepción de notificaciones \textit{push} y el escaneo directo de códigos QR en ventanilla.
+\end{itemize}
+

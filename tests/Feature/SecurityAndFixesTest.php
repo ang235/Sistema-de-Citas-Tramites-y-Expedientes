@@ -258,8 +258,8 @@ test('citas validan horario laboral, traslapes, revisor valido, 1 cita global y 
     $solicitud1 = Solicitud::create(['ID_Solicitante' => $ciudadano->ID_Usuarios, 'ID_Version_Tramite' => $version->ID_Version_Tramite, 'Estado_Solicitud' => 'Aprobado']);
     $solicitud2 = Solicitud::create(['ID_Solicitante' => $otroCiudadano->ID_Usuarios, 'ID_Version_Tramite' => $version->ID_Version_Tramite, 'Estado_Solicitud' => 'Aprobado']);
 
-    $fecha1 = now()->addDays(2)->toDateString();
-    $fecha2 = now()->addDays(4)->toDateString();
+    $fecha1 = now()->addDays(3)->toDateString();
+    $fecha2 = now()->addDays(5)->toDateString();
 
     // Fuera de horario laboral
     $this->actingAs($ciudadano)->post(route('citas.store'), [

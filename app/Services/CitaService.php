@@ -65,6 +65,11 @@ class CitaService
             throw new DomainException('No se pueden agendar citas en fechas u horas pasadas.');
         }
 
+        // Regla: Exigir al menos 1 día de anticipación (no permitir el mismo día)
+        if ($fechaObj->copy()->startOfDay()->isSameDay(today())) {
+            throw new DomainException('Las citas deben agendarse con al menos un día de anticipación (a partir de mañana).');
+        }
+
         $callback = function () use ($usuario, $solicitud, $fechaString, $horaInicioCandidata, $revisor): Cita {
             // Bloquear fila del ciudadano para serializar solicitudes concurrentes incluso sin citas previas
             /** @var Usuario $usuarioBloqueado */

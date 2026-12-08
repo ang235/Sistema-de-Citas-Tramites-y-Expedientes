@@ -31,19 +31,23 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
+            @if(!empty($esSoloRevisor))
+                <label for="qr-camera-input"
+                       class="md:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0051d5] hover:bg-[#003ea8] text-white text-xs font-semibold transition-colors shadow-2xs cursor-pointer">
+                    <span class="material-symbols-outlined text-sm">qr_code_scanner</span>
+                    <span>Escanear QR</span>
+                    <input type="file"
+                           id="qr-camera-input"
+                           accept="image/*"
+                           capture="environment"
+                           class="sr-only">
+                </label>
+            @endif
             <a href="{{ route('portal.citas', ['fecha' => today()->toDateString()]) }}"
                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors">
                 <span class="material-symbols-outlined text-sm text-[#0051d5] dark:text-blue-400">today</span>
                 <span>Hoy: {{ today()->translatedFormat('d \d\e M') }}</span>
             </a>
-            @if(! (auth()->user()->esSupervisor() || auth()->user()->esAdministrador()))
-                <a href="{{ route('citas.create') }}"
-                   target="_blank"
-                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary-container hover:bg-[#1a3860] dark:bg-blue-600 dark:hover:bg-blue-700 text-white text-xs font-semibold transition-colors shadow-2xs">
-                    <span class="material-symbols-outlined text-sm">add</span>
-                    <span>Agendar Turno</span>
-                </a>
-            @endif
         </div>
     </div>
 
@@ -345,4 +349,101 @@
     </div>
 
 </div>
+
+@if(!empty($esSoloRevisor))
+    {{-- Modal de error si la foto no contiene un QR válido de cita --}}
+    <div id="qr-error-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true">
+        <div class="bg-white dark:bg-[#111f33] rounded-2xl border border-rose-200 dark:border-rose-900 shadow-2xl max-w-sm w-full p-6 space-y-4 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
+                <span class="material-symbols-outlined text-2xl">qr_code_2</span>
+            </div>
+            <div class="space-y-1">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">No se pudo leer el código QR</h3>
+                <p id="qr-error-text" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Asegúrate de enfocar bien el código QR del pase digital de la cita e intenta nuevamente.
+                </p>
+            </div>
+            <button type="button"
+                    onclick="document.getElementById('qr-error-modal').classList.add('hidden')"
+                    class="w-full py-2.5 px-4 rounded-xl bg-[#001229] dark:bg-blue-600 text-white text-xs font-semibold cursor-pointer">
+                Entendido
+            </button>
+        </div>
+    </div>
+@endif
 @endsection
+
+@if(!empty($esSoloRevisor))
+    @push('scripts')
+    <script>
+        (function () {
+            const input = document.getElementById('qr-camera-input');
+            if (!input) return;
+
+            const showError = (msg) => {
+                const modal = document.getElementById('qr-error-modal');
+                const text = document.getElementById('qr-error-text');
+                if (text && msg) text.textContent = msg;
+                if (modal) modal.classList.remove('hidden');
+            };
+
+            const loadJsQr = () => new Promise((resolve, reject) => {
+                if (window.jsQR) return resolve(window.jsQR);
+                const s = document.createElement('script');
+                s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+                s.onload = () => resolve(window.jsQR);
+                s.onerror = () => reject(new Error('No se pudo cargar el lector QR.'));
+                document.head.appendChild(s);
+            });
+
+            const decodeFile = async (file) => {
+                const bitmap = await createImageBitmap(file);
+
+                if ('BarcodeDetector' in window) {
+                    try {
+                        const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+                        const codes = await detector.detect(bitmap);
+                        if (codes && codes.length > 0 && codes[0].rawValue) {
+                            return codes[0].rawValue;
+                        }
+                    } catch (_) {}
+                }
+
+                const jsQR = await loadJsQr();
+                const canvas = document.createElement('canvas');
+                const maxDim = 1200;
+                const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+                canvas.width = Math.round(bitmap.width * scale);
+                canvas.height = Math.round(bitmap.height * scale);
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const code = jsQR(imageData.data, imageData.width, imageData.height);
+                return code ? code.data : null;
+            };
+
+            input.addEventListener('change', async (e) => {
+                const file = e.target.files && e.target.files[0];
+                input.value = '';
+                if (!file) return;
+
+                try {
+                    const raw = await decodeFile(file);
+                    if (!raw) {
+                        showError('No se detectó ningún código QR en la imagen capturada.');
+                        return;
+                    }
+                    const match = raw.match(/\/citas\/(\d+)\/pase/i);
+                    if (!match) {
+                        showError('El código QR escaneado no corresponde a un pase digital de cita válido en SETC.');
+                        return;
+                    }
+                    window.location.href = '{{ url('/citas') }}/' + match[1] + '/pase';
+                } catch (err) {
+                    showError('Ocurrió un problema al procesar la fotografía del QR.');
+                }
+            });
+        })();
+    </script>
+    @endpush
+@endif

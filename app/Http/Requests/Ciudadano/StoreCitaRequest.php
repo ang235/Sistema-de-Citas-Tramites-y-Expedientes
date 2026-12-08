@@ -24,7 +24,7 @@ class StoreCitaRequest extends FormRequest
         return [
             'id_solicitud' => ['required', 'integer', 'exists:solicitudes,ID_Solicitud'],
             'id_revisor' => ['nullable', 'integer', 'exists:usuarios,ID_Usuarios'],
-            'fecha' => ['required', 'date', 'after_or_equal:today'],
+            'fecha' => ['required', 'date', 'after:today'],
             'hora' => ['required', 'date_format:H:i'],
         ];
     }
@@ -66,7 +66,7 @@ class StoreCitaRequest extends FormRequest
             'id_solicitud.required' => 'Debe seleccionar un expediente con recaudos aprobados por el revisor técnico para agendar la cita.',
             'id_solicitud.exists' => 'El expediente seleccionado no es válido.',
             'fecha.required' => 'La fecha de la cita es obligatoria.',
-            'fecha.after_or_equal' => 'No se permiten citas en fechas anteriores a la actual.',
+            'fecha.after' => 'Las citas deben agendarse con al menos un día de anticipación (a partir de mañana).',
             'hora.required' => 'Debe seleccionar un horario disponible para su cita.',
             'hora.date_format' => 'El formato del horario no es válido.',
         ];

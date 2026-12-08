@@ -15,18 +15,37 @@
 <div class="max-w-4xl mx-auto px-6 lg:px-8 py-8 w-full space-y-8" x-data="{
     step: 1,
     modalidad: 'presencial',
-    fecha: '{{ $minFecha ?? date('Y-m-d') }}',
-    hora: '09:30',
+    minFechaDefault: '{{ $minFecha ?? date('Y-m-d', strtotime('+3 days')) }}',
+    maxFechaDefault: '{{ $maxFecha ?? date('Y-m-d', strtotime('+15 days')) }}',
+    fecha: '{{ $minFecha ?? date('Y-m-d', strtotime('+3 days')) }}',
+    hora: '',
     solicitudId: '{{ $idSolicitudSeleccionada ?? ($solicitudes->first()?->ID_Solicitud ?? '') }}',
     revisorId: '{{ $idRevisorDefault ?? ($revisores->first()?->ID_Usuarios ?? '') }}',
     revisoresPorSolicitud: {{ json_encode($revisoresPorSolicitud ?? []) }},
+    minFechaPorSolicitud: {{ json_encode($minFechaPorSolicitud ?? []) }},
+    maxFechaPorSolicitud: {{ json_encode($maxFechaPorSolicitud ?? []) }},
     citasOcupadasPorRevisor: {{ json_encode($citasOcupadasPorRevisor ?? []) }},
     slots: ['08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30'],
+    getMinFecha() {
+        return this.minFechaPorSolicitud[this.solicitudId] || this.minFechaDefault;
+    },
+    getMaxFecha() {
+        return this.maxFechaPorSolicitud[this.solicitudId] || this.maxFechaDefault;
+    },
+    isWindowExpired() {
+        const minF = this.getMinFecha();
+        const maxF = this.getMaxFecha();
+        return Boolean(minF && maxF && minF > maxF);
+    },
     onSolicitudChange() {
         let rev = this.revisoresPorSolicitud[this.solicitudId];
         if (rev && rev.id) {
             this.revisorId = String(rev.id);
         }
+        const minF = this.getMinFecha();
+        const maxF = this.getMaxFecha();
+        if (this.fecha < minF) this.fecha = minF;
+        if (maxF && this.fecha > maxF) this.fecha = maxF;
         this.checkSlotAvailable();
     },
     getRevisorNombre() {
@@ -41,7 +60,18 @@
         let rev = this.revisoresPorSolicitud[this.solicitudId];
         return rev ? rev.rol : 'Revisor Técnico';
     },
+    isSlotPast(slot) {
+        if (!this.fecha) return true;
+        const now = new Date();
+        const [y, m, d] = this.fecha.split('-').map(Number);
+        const [hh, mm] = slot.split(':').map(Number);
+        const slotDate = new Date(y, m - 1, d, hh, mm, 0, 0);
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const selectedStart = new Date(y, m - 1, d);
+        return selectedStart <= todayStart || slotDate <= now;
+    },
     isSlotOccupied(slot) {
+        if (this.isSlotPast(slot)) return true;
         if (!this.revisorId) return false;
         let ocupadosRevisor = (this.citasOcupadasPorRevisor[this.revisorId] || {})[this.fecha] || [];
         return ocupadosRevisor.includes(slot);
@@ -50,7 +80,19 @@
         if (!this.isSlotOccupied(slot)) { this.hora = slot; }
     },
     checkSlotAvailable() {
-        if (this.isSlotOccupied(this.hora)) {
+        const minF = this.getMinFecha();
+        const maxF = this.getMaxFecha();
+        if (this.isWindowExpired()) {
+            this.hora = '';
+            return;
+        }
+        if (this.fecha && minF && this.fecha < minF) {
+            this.fecha = minF;
+        }
+        if (this.fecha && maxF && this.fecha > maxF) {
+            this.fecha = maxF;
+        }
+        if (!this.hora || this.isSlotOccupied(this.hora)) {
             let available = this.slots.find(s => !this.isSlotOccupied(s));
             this.hora = available || '';
         }
@@ -71,7 +113,12 @@
         return sel ? sel.options[sel.selectedIndex]?.text : '';
     },
     canStep1() { return this.solicitudId !== '' && this.solicitudId !== null && this.solicitudId !== undefined && this.revisorId !== ''; },
-    canStep2() { return this.fecha !== '' && this.hora !== ''; },
+    canStep2() {
+        if (this.isWindowExpired()) return false;
+        const minF = this.getMinFecha();
+        const maxF = this.getMaxFecha();
+        return this.fecha !== '' && this.fecha >= minF && (!maxF || this.fecha <= maxF) && this.hora !== '' && !this.isSlotOccupied(this.hora);
+    },
     goTo(n) {
         this.step = n;
         this.$nextTick(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
@@ -426,20 +473,23 @@
                             <label for="fecha_input" class="block text-xs font-semibold text-[#0b1c30] dark:text-slate-200">
                                 Fecha de la Cita
                             </label>
-                            <span class="text-[11px] text-[#0051d5] dark:text-blue-400 font-medium">
-                                Hasta el {{ \Carbon\Carbon::parse($maxFecha)->translatedFormat('d/m/Y') }}
-                            </span>
+                            <span class="text-[11px] text-[#0051d5] dark:text-blue-400 font-medium" x-text="'Hasta el ' + formatDateEs(getMaxFecha())"></span>
                         </div>
                         <input type="date"
                                id="fecha_input"
                                x-model="fecha"
+                               @click="$el.showPicker && $el.showPicker()"
                                @change="checkSlotAvailable()"
-                               min="{{ $minFecha }}"
-                               max="{{ $maxFecha }}"
+                               :min="getMinFecha()"
+                               :max="getMaxFecha()"
+                               :disabled="isWindowExpired()"
                                class="w-full px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#0051d5]">
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1">
+                        <p x-show="!isWindowExpired()" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1">
                             <span class="material-symbols-outlined text-xs text-[#0051d5] dark:text-blue-400">info</span>
-                            Del {{ \Carbon\Carbon::parse($minFecha)->translatedFormat('d \d\e F') }} al {{ \Carbon\Carbon::parse($maxFecha)->translatedFormat('d \d\e F \d\e Y') }}.
+                            <span x-text="'Disponible del ' + formatDateEs(getMinFecha()) + ' al ' + formatDateEs(getMaxFecha()) + ' (no incluye hoy ni los 2 días posteriores a la aprobación).'"></span>
+                        </p>
+                        <p x-show="isWindowExpired()" class="text-[11px] text-rose-600 dark:text-rose-400 mt-1 font-medium">
+                            El plazo de 15 días posteriores a la aprobación de este expediente ya venció.
                         </p>
                     </div>
 

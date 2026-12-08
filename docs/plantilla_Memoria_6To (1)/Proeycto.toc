@@ -1,5 +1,6 @@
 \babel@toc {spanish}{}\relax 
 \contentsline {chapter}{Resumen}{II}{section*.1}%
+\contentsline {chapter}{Abstract}{III}{section*.2}%
 \contentsline {chapter}{\numberline {1}Marco de Referencia}{1}{chapter.1}%
 \contentsline {section}{\numberline {1.1}Antecedentes}{2}{section.1.1}%
 \contentsline {section}{\numberline {1.2}Objetivo General}{3}{section.1.2}%
@@ -21,18 +22,26 @@
 \contentsline {subsection}{\numberline {3.1.1}Marco de Trabajo Ágil (Scrum)}{10}{subsection.3.1.1}%
 \contentsline {subsection}{\numberline {3.1.2}Planificación de Sprints y Fases de Desarrollo}{11}{subsection.3.1.2}%
 \contentsline {section}{\numberline {3.2}Arquitectura y Diseño del Sistema}{12}{section.3.2}%
-\contentsline {subsection}{\numberline {3.2.1}Patrón Arquitectónico Modelo-Vista-Controlador (MVC)}{12}{subsection.3.2.1}%
-\contentsline {subsection}{\numberline {3.2.2}Modelo Entidad-Relación de la Base de Datos}{12}{subsection.3.2.2}%
-\contentsline {subsection}{\numberline {3.2.3}Seguridad y Control de Acceso Basado en Roles (RBAC)}{14}{subsection.3.2.3}%
-\contentsline {section}{\numberline {3.3}Implementación de Módulos del Sistema}{14}{section.3.3}%
-\contentsline {subsection}{\numberline {3.3.1}Módulo de Ventanilla Digital y Registro de Solicitudes}{14}{subsection.3.3.1}%
-\contentsline {subsection}{\numberline {3.3.2}Módulo de Asistente de Inteligencia Artificial (IA)}{16}{subsection.3.3.2}%
-\contentsline {subsection}{\numberline {3.3.3}Módulo de Trazabilidad y Línea de Tiempo en Cinco Fases}{17}{subsection.3.3.3}%
-\contentsline {subsection}{\numberline {3.3.4}Módulo de Mesa de Dictamen y Evaluación Documental}{18}{subsection.3.3.4}%
-\contentsline {subsection}{\numberline {3.3.5}Módulo de Supervisión y Asignación de Cargas de Trabajo}{19}{subsection.3.3.5}%
-\contentsline {subsection}{\numberline {3.3.6}Módulo de Agendamiento de Citas y Pases Digitales con Código QR}{20}{subsection.3.3.6}%
-\contentsline {subsection}{\numberline {3.3.7}Módulo de Auditoría y Bitácora de Movimientos}{21}{subsection.3.3.7}%
-\contentsline {section}{\numberline {3.4}Aseguramiento de Calidad y Pruebas del Sistema}{22}{section.3.4}%
-\contentsline {subsection}{\numberline {3.4.1}Diseño y Ejecución de la Suite de Pruebas}{22}{subsection.3.4.1}%
-\contentsline {subsection}{\numberline {3.4.2}Infraestructura de Despliegue con Docker}{23}{subsection.3.4.2}%
-\contentsline {chapter}{\numberline {4}Resultados}{24}{chapter.4}%
+\contentsline {subsection}{\numberline {3.2.1}Diagrama de Casos de Uso}{12}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Patrón Arquitectónico Modelo-Vista-Controlador (MVC)}{13}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.2.3}Modelo Entidad-Relación de la Base de Datos}{14}{subsection.3.2.3}%
+\contentsline {subsection}{\numberline {3.2.4}Seguridad y Control de Acceso Basado en Roles (RBAC)}{15}{subsection.3.2.4}%
+\contentsline {section}{\numberline {3.3}Implementación de Módulos del Sistema}{16}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Módulo de Ventanilla Digital y Registro de Solicitudes}{16}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Módulo de Asistente de Inteligencia Artificial (IA)}{17}{subsection.3.3.2}%
+\contentsline {subsection}{\numberline {3.3.3}Módulo de Trazabilidad y Línea de Tiempo en Cinco Fases}{18}{subsection.3.3.3}%
+\contentsline {subsection}{\numberline {3.3.4}Módulo de Mesa de Dictamen y Evaluación Documental}{20}{subsection.3.3.4}%
+\contentsline {subsection}{\numberline {3.3.5}Módulo de Supervisión y Asignación de Cargas de Trabajo}{21}{subsection.3.3.5}%
+\contentsline {subsection}{\numberline {3.3.6}Módulo de Agendamiento de Citas y Pases Digitales con Código QR}{22}{subsection.3.3.6}%
+\contentsline {subsection}{\numberline {3.3.7}Módulo de Auditoría y Bitácora de Movimientos}{23}{subsection.3.3.7}%
+\contentsline {section}{\numberline {3.4}Aseguramiento de Calidad y Pruebas del Sistema}{24}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Diseño y Ejecución de la Suite de Pruebas}{24}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Infraestructura de Despliegue con Docker}{25}{subsection.3.4.2}%
+\contentsline {chapter}{\numberline {4}Resultados}{26}{chapter.4}%
+\contentsline {chapter}{\numberline {5}Resultados}{27}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Cumplimiento de Objetivos y Cobertura Funcional}{27}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Resultados de la Suite de Pruebas Automatizadas}{28}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Portabilidad y Preparación para Despliegue}{29}{section.5.3}%
+\contentsline {chapter}{\numberline {6}Conclusiones}{30}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Conclusiones Generales}{30}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Trabajos Futuros}{31}{section.6.2}%

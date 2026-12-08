@@ -12,7 +12,104 @@
 @endsection
 
 @section('content')
-<div class="max-w-3xl mx-auto px-6 lg:px-12 py-10 w-full space-y-8">
+@if(!empty($otroRevisor))
+<div class="max-w-lg mx-auto px-6 py-16 w-full">
+    <div class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true">
+        <div class="bg-white dark:bg-[#111f33] rounded-2xl border border-rose-200 dark:border-rose-900 shadow-2xl max-w-md w-full p-6 space-y-5 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
+                <span class="material-symbols-outlined text-3xl">gpp_bad</span>
+            </div>
+            <div class="space-y-2">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white" style="font-family: var(--font-display);">
+                    Cita asignada a otro revisor
+                </h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Esta cita corresponde a otro revisor técnico ({{ $cita->revisor?->Nombre ?? 'otro especialista' }}). No tienes autorización para consultar este pase ni marcar la asistencia del solicitante.
+                </p>
+            </div>
+            <div class="pt-2">
+                <a href="{{ route('portal.citas') }}"
+                   class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#001229] dark:bg-blue-600 hover:bg-[#0f2744] dark:hover:bg-blue-700 text-white text-sm font-semibold transition-colors">
+                    <span class="material-symbols-outlined text-base">arrow_back</span>
+                    <span>Volver a Mis Citas Asignadas</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+@else
+<div class="max-w-3xl mx-auto px-6 lg:px-12 py-10 w-full space-y-8" x-data="{ confirmAsistencia: false }">
+    {{-- Acción móvil exclusiva para el Revisor Técnico asignado --}}
+    @if(!empty($esRevisorAsignado))
+        <div class="md:hidden p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/50 border-2 border-[#0051d5] dark:border-blue-700 shadow-sm space-y-3">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#0051d5] text-white flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-xl">verified_user</span>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#0051d5] dark:text-blue-300 block">Validación en Ventanilla</span>
+                    <h2 class="text-sm font-bold text-slate-900 dark:text-white">Control de Asistencia de Cita</h2>
+                </div>
+            </div>
+
+            @if(in_array($cita->Estado_Citas, ['Programada', 'Confirmada'], true))
+                <button type="button"
+                        @click="confirmAsistencia = true"
+                        class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-lg">how_to_reg</span>
+                    <span>Marcar Asistencia del Solicitante</span>
+                </button>
+            @elseif($cita->Estado_Citas === 'Atendida')
+                <div class="p-3 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-bold flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-base">check_circle</span>
+                    <span>La asistencia de esta cita ya fue registrada.</span>
+                </div>
+            @else
+                <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold text-center">
+                    Cita en estado: {{ $cita->Estado_Citas }} (no disponible para marcar asistencia).
+                </div>
+            @endif
+        </div>
+
+        {{-- Ventana de confirmación para marcar asistencia --}}
+        <div x-show="confirmAsistencia"
+             x-cloak
+             class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4"
+             role="dialog"
+             aria-modal="true">
+            <div @click.away="confirmAsistencia = false"
+                 class="bg-white dark:bg-[#111f33] rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl max-w-md w-full p-6 space-y-5">
+                <div class="flex items-start gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-2xl">how_to_reg</span>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">Confirmar asistencia</h3>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                            ¿Confirmas que <strong>{{ $cita->usuario?->Nombre ?? 'el solicitante' }}</strong> se presentó a la cita <strong>#{{ $cita->ID_Citas }}</strong> ({{ $cita->Fecha ? \Carbon\Carbon::parse($cita->Fecha)->translatedFormat('d/m/Y') : '' }} a las {{ substr((string)$cita->Hora, 0, 5) }} hrs)?
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 pt-1">
+                    <button type="button"
+                            @click="confirmAsistencia = false"
+                            class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                        Cancelar
+                    </button>
+                    <form action="{{ route('portal.citas.estado', $cita->ID_Citas) }}" method="POST" class="flex-1">
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="estado_citas" value="Atendida">
+                        <button type="submit"
+                                class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer">
+                            Confirmar Asistencia
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @endif
+
     {{-- Notificación de éxito --}}
     <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-sm flex items-center justify-between gap-3 shadow-xs">
         <div class="flex items-center gap-2.5">
@@ -148,6 +245,7 @@
         </div>
     </div>
 </div>
+@endif
 
 <style>
     @media print {
