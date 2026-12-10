@@ -19,6 +19,16 @@
     {{-- Favicon --}}
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
+    {{-- Aplicar tema oscuro/claro antes del primer pintado para evitar destellos --}}
+    <script>
+        (function () {
+            var t = localStorage.getItem('theme');
+            if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     {{-- Alpine.js --}}
@@ -164,6 +174,7 @@
     @stack('head')
 </head>
 <body class="h-full h-[100dvh] flex overflow-hidden bg-slate-50 dark:bg-[#070e17] text-slate-900 dark:text-slate-100 antialiased">
+    @include('partials.preloader')
 
     {{-- Overlay móvil --}}
     <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>

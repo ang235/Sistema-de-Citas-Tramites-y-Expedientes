@@ -38,7 +38,7 @@
     </div>
 </div>
 @else
-<div class="max-w-3xl mx-auto px-6 lg:px-12 py-10 w-full space-y-8" x-data="{ confirmAsistencia: false }">
+<div class="max-w-3xl mx-auto px-3 sm:px-6 lg:px-12 py-4 sm:py-10 w-full space-y-4 sm:space-y-8 overflow-x-hidden" x-data="{ confirmAsistencia: false }">
     {{-- Acción móvil exclusiva para el Revisor Técnico asignado --}}
     @if(!empty($esRevisorAsignado))
         <div class="md:hidden p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/50 border-2 border-[#0051d5] dark:border-blue-700 shadow-sm space-y-3">
@@ -110,41 +110,43 @@
         </div>
     @endif
 
-    {{-- Notificación de éxito --}}
-    <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-sm flex items-center justify-between gap-3 shadow-xs">
-        <div class="flex items-center gap-2.5">
-            <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-xl">check_circle</span>
-            <span class="font-semibold">¡Cita confirmada exitosamente! Tu turno ha sido reservado.</span>
+    {{-- Notificación de éxito y acciones de descarga (solo para ciudadano/supervisión, oculta para el revisor en ventanilla) --}}
+    @if(empty($esRevisorAsignado))
+        <div class="p-3 sm:p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+            <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-xl shrink-0">check_circle</span>
+                <span class="font-semibold leading-snug">¡Cita confirmada exitosamente! Tu turno ha sido reservado.</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <a href="{{ route('citas.pase.pdf', $cita->ID_Citas) }}?descargar=1"
+                   class="px-3.5 py-1.5 bg-[#0051d5] hover:bg-[#1d4ed8] text-white rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs">
+                    <span class="material-symbols-outlined text-sm">download</span>
+                    <span>Descargar PDF</span>
+                </a>
+                <a href="{{ route('citas.pase.pdf', $cita->ID_Citas) }}"
+                   target="_blank"
+                   class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs">
+                    <span class="material-symbols-outlined text-sm">print</span>
+                    <span>Imprimir Pase</span>
+                </a>
+            </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-            <a href="{{ route('citas.pase.pdf', $cita->ID_Citas) }}?descargar=1"
-               class="px-3.5 py-1.5 bg-[#0051d5] hover:bg-[#1d4ed8] text-white rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs">
-                <span class="material-symbols-outlined text-sm">download</span>
-                <span>Descargar PDF</span>
-            </a>
-            <a href="{{ route('citas.pase.pdf', $cita->ID_Citas) }}"
-               target="_blank"
-               class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs">
-                <span class="material-symbols-outlined text-sm">print</span>
-                <span>Imprimir Pase</span>
-            </a>
-        </div>
-    </div>
+    @endif
 
     {{-- Ticket / Pase Digital --}}
     <div class="bg-white dark:bg-[#111f33] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-md overflow-hidden relative" id="pase-imprimible">
         {{-- Cabecera Institucional del Pase --}}
-        <div class="bg-[#001229] dark:bg-[#070e17] text-white p-6 sm:p-8 flex items-center justify-between gap-4 border-b border-slate-800">
-            <div class="flex items-center gap-3">
-                <img src="{{ asset('images/logo.png') }}" alt="Logo SETC" class="h-10 w-auto object-contain bg-white/10 rounded-xl p-1 shrink-0">
-                <div>
-                    <h1 class="text-xl font-bold tracking-tight" style="font-family: var(--font-display);">SETC • Pase Digital Oficial</h1>
-                    <span class="text-xs text-slate-300">Gobierno Digital e Innovación Telemática</span>
+        <div class="bg-[#001229] dark:bg-[#070e17] text-white p-4 sm:p-8 flex flex-wrap items-center justify-between gap-3 sm:gap-4 border-b border-slate-800">
+            <div class="flex items-center gap-3 min-w-0">
+                <img src="{{ asset('images/logo.png') }}" alt="Logo SETC" class="h-9 sm:h-10 w-auto object-contain bg-white/10 rounded-xl p-1 shrink-0">
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-xl font-bold tracking-tight truncate" style="font-family: var(--font-display);">SETC • Pase Digital Oficial</h1>
+                    <span class="text-[11px] sm:text-xs text-slate-300 block truncate">Gobierno Digital e Innovación Telemática</span>
                 </div>
             </div>
-            <div class="text-right">
-                <span class="block text-[11px] text-[#85f8c4] font-semibold uppercase tracking-wider">Estado</span>
-                <span class="inline-flex items-center gap-1 text-sm font-bold text-white">
+            <div class="text-left sm:text-right shrink-0">
+                <span class="block text-[10px] sm:text-[11px] text-[#85f8c4] font-semibold uppercase tracking-wider">Estado</span>
+                <span class="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-white">
                     <span class="w-2 h-2 rounded-full bg-[#10b981]"></span>
                     {{ $cita->Estado_Citas }}
                 </span>
@@ -152,31 +154,31 @@
         </div>
 
         {{-- Cuerpo del Pase --}}
-        <div class="p-8 space-y-8">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 items-center border-b border-slate-100 dark:border-slate-800 pb-8">
+        <div class="p-4 sm:p-8 space-y-5 sm:space-y-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-8 items-center border-b border-slate-100 dark:border-slate-800 pb-5 sm:pb-8">
                 {{-- QR --}}
-                <div class="flex flex-col items-center justify-center p-6 bg-[#eff4ff]/60 dark:bg-slate-800/60 border border-[#dce9ff] dark:border-slate-700 rounded-2xl text-center space-y-3">
-                    <div class="p-4 bg-white dark:bg-slate-900 rounded-xl shadow-xs border border-slate-200 dark:border-slate-700 inline-block">
-                        {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::size(160)->generate($qrUrl ?? route('citas.pase', ['idCita' => $cita->ID_Citas])) !!}
+                <div class="flex flex-col items-center justify-center p-4 sm:p-6 bg-[#eff4ff]/60 dark:bg-slate-800/60 border border-[#dce9ff] dark:border-slate-700 rounded-2xl text-center space-y-3">
+                    <div class="p-3 sm:p-4 bg-white dark:bg-slate-900 rounded-xl shadow-xs border border-slate-200 dark:border-slate-700 inline-block max-w-full [&_svg]:max-w-full [&_svg]:h-auto">
+                        {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::size(150)->generate($qrUrl ?? route('citas.pase', ['idCita' => $cita->ID_Citas])) !!}
                     </div>
                     <div class="space-y-0.5">
                         <span class="text-[11px] text-slate-400 font-mono block">CÓDIGO DE VALIDACIÓN</span>
-                        <span class="text-base font-bold font-mono text-[#001229] dark:text-white">TURNO-{{ str_pad((string)$cita->ID_Citas, 5, '0', STR_PAD_LEFT) }}</span>
+                        <span class="text-sm sm:text-base font-bold font-mono text-[#001229] dark:text-white">TURNO-{{ str_pad((string)$cita->ID_Citas, 5, '0', STR_PAD_LEFT) }}</span>
                     </div>
                 </div>
 
                 {{-- Datos Principales --}}
-                <div class="space-y-4 text-xs">
-                    <div>
+                <div class="space-y-3 sm:space-y-4 text-xs min-w-0">
+                    <div class="min-w-0">
                         <span class="text-slate-400 dark:text-slate-500 block text-[11px]">Ciudadano Solicitante</span>
-                        <span class="text-sm font-bold text-[#0b1c30] dark:text-white">{{ $cita->usuario?->Nombre ?? auth()->user()->Nombre }}</span>
-                        <span class="text-slate-500 dark:text-slate-400 block">{{ $cita->usuario?->Email ?? auth()->user()->Email }}</span>
+                        <span class="text-sm font-bold text-[#0b1c30] dark:text-white break-words block">{{ $cita->usuario?->Nombre ?? auth()->user()->Nombre }}</span>
+                        <span class="text-slate-500 dark:text-slate-400 block break-all">{{ $cita->usuario?->Email ?? auth()->user()->Email }}</span>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-4 pt-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 pt-1 sm:pt-2">
                         <div>
-                            <span class="text-slate-400 dark:text-slate-500 block text-[11px]">Fecha Programada (Español)</span>
-                            <span class="text-sm font-bold text-[#0051d5] dark:text-blue-400 capitalize">
+                            <span class="text-slate-400 dark:text-slate-500 block text-[11px]">Fecha Programada</span>
+                            <span class="text-sm font-bold text-[#0051d5] dark:text-blue-400 capitalize break-words">
                                 {{ $cita->Fecha ? \Carbon\Carbon::parse($cita->Fecha)->translatedFormat('l, d \d\e F \d\e Y') : '' }}
                             </span>
                         </div>
@@ -229,20 +231,27 @@
     </div>
 
     {{-- Botones de Navegación --}}
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <a href="{{ route('citas.index') }}" class="text-xs text-[#0051d5] dark:text-blue-400 font-semibold hover:underline flex items-center gap-1">
-            <span class="material-symbols-outlined text-sm">arrow_back</span>
-            <span>Volver a mis citas</span>
-        </a>
-        <div class="flex items-center gap-3">
-            <a href="{{ route('profile.show') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#eff4ff] dark:bg-blue-950/60 hover:bg-[#dce9ff] dark:hover:bg-blue-900/60 text-[#0051d5] dark:text-blue-300 text-xs font-semibold transition-colors">
-                <span class="material-symbols-outlined text-sm">person</span>
-                <span>Ver en Mi Perfil</span>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        @if(!empty($esRevisorAsignado))
+            <a href="{{ route('portal.citas') }}" class="text-xs text-[#0051d5] dark:text-blue-400 font-semibold hover:underline flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm">arrow_back</span>
+                <span>Volver a Mis Citas Asignadas</span>
             </a>
-            <a href="{{ route('expedientes.index') }}" class="text-xs text-slate-600 dark:text-slate-400 hover:text-[#001229] dark:hover:text-white font-medium">
-                Ir a mis expedientes
+        @else
+            <a href="{{ route('citas.index') }}" class="text-xs text-[#0051d5] dark:text-blue-400 font-semibold hover:underline flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm">arrow_back</span>
+                <span>Volver a mis citas</span>
             </a>
-        </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="{{ route('profile.show') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#eff4ff] dark:bg-blue-950/60 hover:bg-[#dce9ff] dark:hover:bg-blue-900/60 text-[#0051d5] dark:text-blue-300 text-xs font-semibold transition-colors">
+                    <span class="material-symbols-outlined text-sm">person</span>
+                    <span>Ver en Mi Perfil</span>
+                </a>
+                <a href="{{ route('expedientes.index') }}" class="text-xs text-slate-600 dark:text-slate-400 hover:text-[#001229] dark:hover:text-white font-medium">
+                    Ir a mis expedientes
+                </a>
+            </div>
+        @endif
     </div>
 </div>
 @endif

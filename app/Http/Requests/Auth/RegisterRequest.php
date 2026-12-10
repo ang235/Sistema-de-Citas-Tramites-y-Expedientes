@@ -23,7 +23,7 @@ class RegisterRequest extends FormRequest
         return [
             'nombres' => ['required', 'string', 'max:60', $soloLetras],
             'apellido_paterno' => ['required', 'string', 'max:45', $soloLetras],
-            'apellido_materno' => ['required', 'string', 'max:45', $soloLetras],
+            'apellido_materno' => ['nullable', 'string', 'max:45', $soloLetras],
             'email' => ['required', 'string', 'email', 'max:150', 'unique:usuarios,Email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ];
@@ -36,8 +36,8 @@ class RegisterRequest extends FormRequest
     {
         return [
             'nombres.regex' => 'El campo Nombre(s) solo puede contener letras y espacios (sin números ni símbolos).',
-            'apellido_paterno.regex' => 'El Apellido Paterno solo puede contener letras y espacios (sin números ni símbolos).',
-            'apellido_materno.regex' => 'El Apellido Materno solo puede contener letras y espacios (sin números ni símbolos).',
+            'apellido_paterno.regex' => 'El Primer Apellido solo puede contener letras y espacios (sin números ni símbolos).',
+            'apellido_materno.regex' => 'El Segundo Apellido solo puede contener letras y espacios (sin números ni símbolos).',
         ];
     }
 
@@ -48,8 +48,8 @@ class RegisterRequest extends FormRequest
     {
         return [
             'nombres' => 'Nombre(s)',
-            'apellido_paterno' => 'Apellido Paterno',
-            'apellido_materno' => 'Apellido Materno',
+            'apellido_paterno' => 'Primer Apellido',
+            'apellido_materno' => 'Segundo Apellido',
         ];
     }
 }

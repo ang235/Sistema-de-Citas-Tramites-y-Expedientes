@@ -49,9 +49,6 @@ class ResolucionController extends Controller
                 }
 
                 $tipoSolicitado = $request->validated('tipo_resolucion');
-                if ($solicitud->Estado_Solicitud === 'Aprobado' && $tipoSolicitado !== 'Favorable') {
-                    return 'Un expediente dictaminado como Aprobado únicamente puede formalizarse con resolución Favorable.';
-                }
                 if ($solicitud->Estado_Solicitud === 'Rechazado' && $tipoSolicitado === 'Favorable') {
                     return 'El supervisor no puede emitir una resolución Favorable sobre un expediente rechazado por el revisor.';
                 }

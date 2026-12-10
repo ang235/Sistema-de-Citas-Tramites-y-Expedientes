@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Bitacora;
 use App\Models\Solicitud;
 use App\Models\Usuario;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -94,6 +96,35 @@ class BitacoraController extends Controller
             'concluidos' => Solicitud::whereIn('Estado_Solicitud', ['Aprobado', 'Concluido'])->count(),
         ];
 
+        /** @var Usuario|null $currentUser */
+        $currentUser = Auth::user();
+        $esAdmin = $currentUser?->esAdministrador() ?? false;
+
+        $eventosBitacora = null;
+        if ($esAdmin) {
+            $idActor = $request->query('id_actor');
+            $accionEvento = $request->query('accion_evento');
+            $fechaEvento = $request->query('fecha_evento');
+
+            $eventosBitacora = Bitacora::with(['usuario.roles', 'solicitud.folio'])
+                ->when($idActor, fn ($q, $uid) => $q->where('ID_Usuarios', $uid))
+                ->when($accionEvento, function ($q, $term): void {
+                    $q->where(function ($sub) use ($term): void {
+                        $sub->where('Accion', 'like', "%{$term}%")
+                            ->orWhere('Descripcion', 'like', "%{$term}%");
+                    });
+                })
+                ->when($fechaEvento, fn ($q, $f) => $q->whereDate('Fecha_Creacion', $f))
+                ->orderBy('Fecha_Creacion', 'desc')
+                ->orderBy('ID_Bitacora', 'desc')
+                ->paginate(20, ['*'], 'eventos_page')
+                ->appends($request->query());
+        }
+
+        $todosUsuarios = $esAdmin
+            ? Usuario::select('ID_Usuarios', 'Nombre', 'Email')->orderBy('Nombre')->get()
+            : collect();
+
         return view('portal.auditoria', [
             'solicitudes' => $solicitudes,
             'ciudadanos' => $ciudadanos,
@@ -102,6 +133,12 @@ class BitacoraController extends Controller
             'fechaFiltro' => $fecha,
             'estadoFiltro' => $estadoFiltro,
             'kpis' => $kpis,
+            'esAdmin' => $esAdmin,
+            'eventosBitacora' => $eventosBitacora,
+            'todosUsuarios' => $todosUsuarios,
+            'idActorFiltro' => $request->query('id_actor'),
+            'accionEventoFiltro' => $request->query('accion_evento'),
+            'fechaEventoFiltro' => $request->query('fecha_evento'),
         ]);
     }
 }

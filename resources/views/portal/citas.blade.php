@@ -218,7 +218,7 @@
                         <th class="py-3 px-4">Revisor Especialista</th>
                         <th class="py-3 px-4 text-center">Estado del Turno</th>
                         @if(! (auth()->user()->esSupervisor() || auth()->user()->esAdministrador()))
-                            <th class="py-3 px-4 text-right">Acciones Operativas</th>
+                            <th class="hidden md:table-cell py-3 px-4 text-right">Acciones Operativas</th>
                         @endif
                     </tr>
                 </thead>
@@ -290,40 +290,13 @@
 
                             @php
                                 $esSoloLecturaCitas = auth()->user()->esSupervisor() || auth()->user()->esAdministrador();
-                                $esRevisorAsignado = $cita->ID_Revisor === auth()->id() || ($cita->ID_Revisor === null && $cita->solicitud?->asignaciones()->where('ID_Revisor', auth()->id())->exists());
-                                $puedeModificar = ! $esSoloLecturaCitas && (auth()->user()->esRevisor() && $esRevisorAsignado);
                             @endphp
                             @if(! $esSoloLecturaCitas)
-                                <td class="py-3.5 px-4 text-right">
+                                <td class="hidden md:table-cell py-3.5 px-4 text-right">
                                     <div class="inline-flex items-center gap-1.5">
-                                        @if($cita->Estado_Citas === 'Programada' && $puedeModificar)
-                                            <form action="{{ route('portal.citas.estado', $cita->ID_Citas) }}" method="POST" class="inline" data-confirm="¿Marcar como Atendida?">
-                                                @csrf
-                                                @method('PATCH')
-                                                <input type="hidden" name="estado_citas" value="Atendida">
-                                                <button type="submit" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition-colors cursor-pointer" title="Marcar Atendida">
-                                                    <span class="material-symbols-outlined text-sm align-middle">check</span>
-                                                </button>
-                                            </form>
-
-                                            <form action="{{ route('portal.citas.estado', $cita->ID_Citas) }}" method="POST" class="inline" data-confirm="¿Marcar como No Asistió?">
-                                                @csrf
-                                                @method('PATCH')
-                                                <input type="hidden" name="estado_citas" value="No asistió">
-                                                <button type="submit" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 transition-colors cursor-pointer" title="Marcar No Asistió">
-                                                    <span class="material-symbols-outlined text-sm align-middle">close</span>
-                                                </button>
-                                            </form>
-                                        @endif
-
                                         <a href="{{ route('citas.pase', $cita->ID_Citas) }}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#0051d5] dark:text-blue-300 bg-[#eff4ff] dark:bg-blue-950/60 hover:bg-[#dce9ff] dark:hover:bg-blue-900/60 transition-colors" title="Ver Pase Digital con código QR">
                                             <span class="material-symbols-outlined text-sm">qr_code_2</span>
                                             <span>Pase</span>
-                                        </a>
-
-                                        <a href="{{ route('citas.pase.pdf', $cita->ID_Citas) }}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition-colors" title="Descargar Pase en PDF oficial con QR">
-                                            <span class="material-symbols-outlined text-sm">picture_as_pdf</span>
-                                            <span>PDF</span>
                                         </a>
                                     </div>
                                 </td>
@@ -380,6 +353,15 @@
             const input = document.getElementById('qr-camera-input');
             if (!input) return;
 
+            const label = input.closest('label');
+            const labelText = label ? label.querySelector('span:not(.material-symbols-outlined)') : null;
+            const originalLabel = labelText ? labelText.textContent : 'Escanear QR';
+
+            const setBusy = (busy) => {
+                if (labelText) labelText.textContent = busy ? 'Leyendo QR...' : originalLabel;
+                if (label) label.classList.toggle('opacity-70', busy);
+            };
+
             const showError = (msg) => {
                 const modal = document.getElementById('qr-error-modal');
                 const text = document.getElementById('qr-error-text');
@@ -392,34 +374,101 @@
                 const s = document.createElement('script');
                 s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
                 s.onload = () => resolve(window.jsQR);
-                s.onerror = () => reject(new Error('No se pudo cargar el lector QR.'));
+                s.onerror = () => reject(new Error('Sin conexión para cargar el lector QR.'));
                 document.head.appendChild(s);
             });
 
-            const decodeFile = async (file) => {
-                const bitmap = await createImageBitmap(file);
+            const loadImageSource = (file) => new Promise((resolve, reject) => {
+                if ('createImageBitmap' in window) {
+                    createImageBitmap(file).then((bmp) => resolve({
+                        source: bmp,
+                        width: bmp.width,
+                        height: bmp.height,
+                        cleanup: () => bmp.close && bmp.close(),
+                    })).catch(() => fallbackImg());
+                    return;
+                }
+                fallbackImg();
 
-                if ('BarcodeDetector' in window) {
-                    try {
-                        const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
-                        const codes = await detector.detect(bitmap);
-                        if (codes && codes.length > 0 && codes[0].rawValue) {
-                            return codes[0].rawValue;
-                        }
-                    } catch (_) {}
+                function fallbackImg() {
+                    const url = URL.createObjectURL(file);
+                    const img = new Image();
+                    img.onload = () => resolve({
+                        source: img,
+                        width: img.naturalWidth || img.width,
+                        height: img.naturalHeight || img.height,
+                        cleanup: () => URL.revokeObjectURL(url),
+                    });
+                    img.onerror = () => {
+                        URL.revokeObjectURL(url);
+                        reject(new Error('No se pudo abrir la imagen capturada.'));
+                    };
+                    img.src = url;
+                }
+            });
+
+            const tryJsQrRegion = (jsQR, imgObj, sx, sy, sw, sh, maxDim, highContrast) => {
+                const scale = Math.min(1, maxDim / Math.max(sw, sh));
+                const w = Math.max(1, Math.round(sw * scale));
+                const h = Math.max(1, Math.round(sh * scale));
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.drawImage(imgObj.source, sx, sy, sw, sh, 0, 0, w, h);
+                const imageData = ctx.getImageData(0, 0, w, h);
+
+                if (highContrast) {
+                    const d = imageData.data;
+                    for (let i = 0; i < d.length; i += 4) {
+                        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                        const v = lum < 128 ? 0 : 255;
+                        d[i] = d[i + 1] = d[i + 2] = v;
+                    }
                 }
 
-                const jsQR = await loadJsQr();
-                const canvas = document.createElement('canvas');
-                const maxDim = 1200;
-                const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
-                canvas.width = Math.round(bitmap.width * scale);
-                canvas.height = Math.round(bitmap.height * scale);
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                const code = jsQR(imageData.data, imageData.width, imageData.height);
+                const code = jsQR(imageData.data, w, h, { inversionAttempts: 'attemptBoth' });
                 return code ? code.data : null;
+            };
+
+            const decodeFile = async (file) => {
+                const imgObj = await loadImageSource(file);
+                try {
+                    if ('BarcodeDetector' in window) {
+                        try {
+                            const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+                            const codes = await detector.detect(imgObj.source);
+                            if (codes && codes.length > 0 && codes[0].rawValue) {
+                                return codes[0].rawValue;
+                            }
+                        } catch (_) {}
+                    }
+
+                    const jsQR = await loadJsQr();
+                    const W = imgObj.width;
+                    const H = imgObj.height;
+
+                    // 1. Imagen completa a alta resolución
+                    let result = tryJsQrRegion(jsQR, imgObj, 0, 0, W, H, 1800, false);
+                    if (result) return result;
+
+                    // 2. Recorte central (65%) por si el QR estaba lejos en la foto
+                    const cw = Math.round(W * 0.65);
+                    const ch = Math.round(H * 0.65);
+                    const cx = Math.round((W - cw) / 2);
+                    const cy = Math.round((H - ch) / 2);
+                    result = tryJsQrRegion(jsQR, imgObj, cx, cy, cw, ch, 1200, false);
+                    if (result) return result;
+
+                    // 3. Alto contraste en el recorte central (útil si el QR está en pantalla con reflejo)
+                    result = tryJsQrRegion(jsQR, imgObj, cx, cy, cw, ch, 1200, true);
+                    if (result) return result;
+
+                    // 4. Alto contraste en imagen completa
+                    return tryJsQrRegion(jsQR, imgObj, 0, 0, W, H, 1400, true);
+                } finally {
+                    imgObj.cleanup();
+                }
             };
 
             input.addEventListener('change', async (e) => {
@@ -427,10 +476,11 @@
                 input.value = '';
                 if (!file) return;
 
+                setBusy(true);
                 try {
                     const raw = await decodeFile(file);
                     if (!raw) {
-                        showError('No se detectó ningún código QR en la imagen capturada.');
+                        showError('No se detectó ningún código QR en la imagen. Acerca un poco más la cámara al QR e intenta nuevamente.');
                         return;
                     }
                     const match = raw.match(/\/citas\/(\d+)\/pase/i);
@@ -440,7 +490,9 @@
                     }
                     window.location.href = '{{ url('/citas') }}/' + match[1] + '/pase';
                 } catch (err) {
-                    showError('Ocurrió un problema al procesar la fotografía del QR.');
+                    showError(err && err.message ? err.message : 'Ocurrió un problema al procesar la fotografía del QR.');
+                } finally {
+                    setBusy(false);
                 }
             });
         })();

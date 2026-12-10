@@ -264,7 +264,11 @@ test('el timeline avanza inmediatamente a Fase 4 completada y Fase 5 activa cuan
         'Fecha_Asignacion' => now(),
     ]);
 
-    // El revisor emite Dictamen Técnico Aprobado directamente
+    // El revisor califica el documento subsanado y emite Dictamen Técnico Aprobado
+    $this->actingAs($revisor)->post(route('portal.documentos.evaluar', $doc2->ID_Documento), [
+        'estado_doc' => 'Aprobado',
+    ])->assertSessionHasNoErrors();
+
     $response = $this->actingAs($revisor)->post(route('portal.revisiones.store', $asignacion->ID_Asignacion), [
         'resultado' => 'Aprobado',
         'observaciones' => [],

@@ -472,10 +472,22 @@
             @endif
 
             {{-- CONSOLA DE DICTAMEN / RESOLUCIÓN REAL --}}
+            @php
+                $docsMesaInit = $solicitudSeleccionada->documentos;
+                $totalMesaInit = $docsMesaInit->count();
+                $sinCalificarMesaInit = $docsMesaInit->whereIn('Estado_Doc', ['Pendiente', 'Cargado', 'Subsanado'])->count();
+                $observadosMesaInit = $docsMesaInit->where('Estado_Doc', 'Observado')->count();
+                $rechazadosMesaInit = $docsMesaInit->where('Estado_Doc', 'Rechazado')->count();
+                $todosCalificadosMesaInit = $totalMesaInit > 0 && $sinCalificarMesaInit === 0;
+                $permitirAprobadoMesa = $todosCalificadosMesaInit && $observadosMesaInit === 0 && $rechazadosMesaInit === 0;
+                $permitirObservadoMesa = $todosCalificadosMesaInit && $observadosMesaInit > 0 && ! $solicitudSeleccionada->haAlcanzadoLimiteSubsanaciones();
+                $permitirRechazadoMesa = $todosCalificadosMesaInit && ($observadosMesaInit > 0 || $rechazadosMesaInit > 0);
+                $decisionInicialMesa = $permitirAprobadoMesa ? 'Aprobado' : ($permitirObservadoMesa ? 'Observado' : ($permitirRechazadoMesa ? 'Rechazado' : ''));
+            @endphp
             <div class="p-6 bg-white dark:bg-[#111f33] rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col gap-4"
                  x-data="{
                      activeMesaTab: '{{ in_array($solicitudSeleccionada->Estado_Solicitud, ['En_Revision', 'Observado']) || $solicitudSeleccionada->documentos->where('Estado_Doc', 'Subsanado')->isNotEmpty() || !($asignacionActiva && $asignacionActiva->revisiones->where('Resultado', 'Aprobado')->isNotEmpty()) ? 'dictamen' : 'resolucion' }}',
-                     decision: 'Aprobado'
+                     decision: '{{ $decisionInicialMesa }}'
                  }">
                 <div class="border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center justify-between">
                     <div>
@@ -612,10 +624,18 @@
                                         @endif
                                     </div>
 
+                                    @if(!$todosCalificadosMesaInit)
+                                        <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-[11px] font-medium flex items-center gap-2">
+                                            <span class="material-symbols-outlined text-base shrink-0">info</span>
+                                            <span>Califica todos los documentos ({{ $sinCalificarMesaInit }} pendiente(s)) para habilitar el dictamen final.</span>
+                                        </div>
+                                    @endif
+
                                     <div class="grid grid-cols-1 {{ $limiteAlcanzadoMesa ? 'sm:grid-cols-2' : 'sm:grid-cols-3' }} gap-3">
-                                        <button type="button" @click="decision = 'Aprobado'"
+                                        <button type="button" @click="{{ $permitirAprobadoMesa ? "decision = 'Aprobado'" : '' }}"
+                                                @disabled(!$permitirAprobadoMesa)
                                                 :class="decision === 'Aprobado' ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300'"
-                                                class="p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all cursor-pointer">
+                                                class="p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all {{ $permitirAprobadoMesa ? 'cursor-pointer' : 'opacity-40 cursor-not-allowed pointer-events-none' }}">
                                             <span class="material-symbols-outlined text-emerald-600 text-lg mt-0.5">check_circle</span>
                                             <div>
                                                 <span class="text-xs font-bold block">Dictamen Favorable</span>
@@ -624,9 +644,10 @@
                                         </button>
 
                                         @if(!$limiteAlcanzadoMesa)
-                                            <button type="button" @click="decision = 'Observado'"
+                                            <button type="button" @click="{{ $permitirObservadoMesa ? "decision = 'Observado'" : '' }}"
+                                                    @disabled(!$permitirObservadoMesa)
                                                     :class="decision === 'Observado' ? 'border-amber-600 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300'"
-                                                    class="p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all cursor-pointer">
+                                                    class="p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all {{ $permitirObservadoMesa ? 'cursor-pointer' : 'opacity-40 cursor-not-allowed pointer-events-none' }}">
                                                 <span class="material-symbols-outlined text-amber-600 text-lg mt-0.5">rule</span>
                                                 <div>
                                                     <span class="text-xs font-bold block">Solicitar Subsanación</span>
@@ -635,9 +656,10 @@
                                             </button>
                                         @endif
 
-                                        <button type="button" @click="decision = 'Rechazado'"
+                                        <button type="button" @click="{{ $permitirRechazadoMesa ? "decision = 'Rechazado'" : '' }}"
+                                                @disabled(!$permitirRechazadoMesa)
                                                 :class="decision === 'Rechazado' ? 'border-rose-600 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300'"
-                                                class="p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all cursor-pointer">
+                                                class="p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all {{ $permitirRechazadoMesa ? 'cursor-pointer' : 'opacity-40 cursor-not-allowed pointer-events-none' }}">
                                             <span class="material-symbols-outlined text-rose-600 text-lg mt-0.5">cancel</span>
                                             <div>
                                                 <span class="text-xs font-bold block">Dictamen Rechazado</span>
@@ -662,7 +684,7 @@
                                             <span class="material-symbols-outlined text-sm text-emerald-500">lock</span>
                                             Firma Digital del Revisor Habilitada
                                         </span>
-                                        <button type="submit" :disabled="enviandoDictamen" class="px-5 py-2.5 rounded-xl bg-[#001229] hover:bg-[#0f2744] disabled:opacity-50 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-2 cursor-pointer">
+                                        <button type="submit" :disabled="enviandoDictamen || !decision" class="px-5 py-2.5 rounded-xl bg-[#001229] hover:bg-[#0f2744] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold transition-all shadow-sm flex items-center gap-2 cursor-pointer">
                                             <span class="material-symbols-outlined text-base">verified</span>
                                             <span x-text="enviandoDictamen ? 'Emitiendo dictamen...' : 'Emitir Dictamen Oficial'">Emitir Dictamen Oficial</span>
                                         </button>

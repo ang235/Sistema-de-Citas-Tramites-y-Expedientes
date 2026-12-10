@@ -25,7 +25,7 @@
     minFechaPorSolicitud: {{ json_encode($minFechaPorSolicitud ?? []) }},
     maxFechaPorSolicitud: {{ json_encode($maxFechaPorSolicitud ?? []) }},
     citasOcupadasPorRevisor: {{ json_encode($citasOcupadasPorRevisor ?? []) }},
-    slots: ['08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30'],
+    slots: ['08:30', '08:45', '09:00', '09:15', '09:30', '09:45', '10:00', '10:15', '10:30', '10:45', '11:00', '14:00', '14:15', '14:30', '14:45', '15:00', '15:15', '15:30', '15:45', '16:00', '16:15', '16:30'],
     getMinFecha() {
         return this.minFechaPorSolicitud[this.solicitudId] || this.minFechaDefault;
     },

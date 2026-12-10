@@ -65,8 +65,8 @@ test('register page loads successfully', function () {
     $response->assertStatus(200);
     $response->assertSee('Crear Cuenta Ciudadana');
     $response->assertSee('Nombre(s)');
-    $response->assertSee('Apellido Paterno');
-    $response->assertSee('Apellido Materno');
+    $response->assertSee('Primer Apellido');
+    $response->assertSee('Segundo Apellido');
 });
 
 test('register rejects numbers and symbols in name fields', function () {

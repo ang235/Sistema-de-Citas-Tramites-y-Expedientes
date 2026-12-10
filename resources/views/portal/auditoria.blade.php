@@ -639,5 +639,102 @@
         @endif
     </div>
 
+    {{-- ══ ACTIVIDAD DE USUARIOS Y SISTEMA (EXCLUSIVO ADMINISTRADOR) ══ --}}
+    @if(!empty($esAdmin) && $eventosBitacora)
+        <div class="bg-white dark:bg-[#111f33] rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden">
+            <div class="p-3.5 sm:p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-base text-[#0051d5] dark:text-blue-400">manage_accounts</span>
+                    <div>
+                        <span class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white block">Actividad de Usuarios y Eventos del Sistema</span>
+                        <span class="text-[11px] text-slate-500 dark:text-slate-400">Inicios de sesión, cierres, cambios de datos, dictámenes y movimientos registrados</span>
+                    </div>
+                </div>
+                <span class="text-[11px] sm:text-xs font-mono text-slate-400 dark:text-slate-500 shrink-0">
+                    {{ $eventosBitacora->total() }} eventos
+                </span>
+            </div>
+
+            <div class="p-3.5 sm:p-4 border-b border-slate-100 dark:border-slate-800/80">
+                <form action="{{ route('portal.auditoria') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                    <div class="space-y-1">
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Usuario</label>
+                        <select name="id_actor" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-xs text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+                            <option value="">Todos los usuarios</option>
+                            @foreach($todosUsuarios as $u)
+                                <option value="{{ $u->ID_Usuarios }}" @selected((string) ($idActorFiltro ?? '') === (string) $u->ID_Usuarios)>
+                                    {{ $u->Nombre }} ({{ $u->Email }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Acción o detalle</label>
+                        <input type="text" name="accion_evento" value="{{ $accionEventoFiltro ?? '' }}" placeholder="Ej. Inicio de sesión, perfil..."
+                               class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-xs text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Fecha</label>
+                        <input type="date" name="fecha_evento" value="{{ $fechaEventoFiltro ?? '' }}"
+                               class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-xs text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+                    </div>
+                    <button type="submit" class="w-full py-2 px-4 rounded-lg bg-[#001229] hover:bg-[#0f2744] dark:bg-blue-600 dark:hover:bg-blue-700 text-white text-xs font-semibold transition-colors cursor-pointer">
+                        Filtrar Eventos
+                    </button>
+                </form>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-700 dark:text-slate-300">
+                    <thead class="bg-slate-50 dark:bg-slate-800/80 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
+                        <tr>
+                            <th class="py-3 px-4">Fecha y Hora</th>
+                            <th class="py-3 px-4">Usuario / Rol</th>
+                            <th class="py-3 px-4">Acción</th>
+                            <th class="py-3 px-4">Descripción</th>
+                            <th class="py-3 px-4">Expediente</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                        @forelse($eventosBitacora as $ev)
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                                <td class="py-3 px-4 whitespace-nowrap font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                                    {{ $ev->Fecha_Creacion ? \Carbon\Carbon::parse($ev->Fecha_Creacion)->format('d/m/Y H:i:s') : 'N/D' }}
+                                </td>
+                                <td class="py-3 px-4">
+                                    <div class="font-semibold text-slate-900 dark:text-white">{{ $ev->usuario?->Nombre ?? 'Sistema' }}</div>
+                                    <div class="text-[10px] text-slate-400">{{ $ev->usuario?->roles?->pluck('Nombre')->implode(', ') ?: 'N/D' }}</div>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 dark:bg-blue-950/60 text-[#0051d5] dark:text-blue-300 border border-blue-200/70 dark:border-blue-800">
+                                        {{ $ev->Accion }}
+                                    </span>
+                                </td>
+                                <td class="py-3 px-4 max-w-md text-slate-600 dark:text-slate-300">
+                                    {{ $ev->Descripcion }}
+                                </td>
+                                <td class="py-3 px-4 whitespace-nowrap font-mono text-[11px] text-[#0051d5] dark:text-blue-400">
+                                    {{ $ev->solicitud?->folio?->Codigo_Folio ?? ($ev->ID_Solicitud ? '#EXP-'.$ev->ID_Solicitud : 'General') }}
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="py-10 text-center text-slate-400 dark:text-slate-500">
+                                    No hay eventos de actividad registrados con los filtros aplicados.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if($eventosBitacora->hasPages())
+                <div class="p-3.5 sm:p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40">
+                    {{ $eventosBitacora->links() }}
+                </div>
+            @endif
+        </div>
+    @endif
+
 </div>
 @endsection

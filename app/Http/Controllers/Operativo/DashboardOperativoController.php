@@ -109,10 +109,13 @@ class DashboardOperativoController extends Controller
             ->take(10)
             ->get();
 
-        // Carga operativa actual de los revisores técnicos
+        // Carga operativa actual de los revisores técnicos (se descuenta en cuanto el revisor concluye su dictamen)
         $revisores = Usuario::whereHas('roles', fn ($q) => $q->where('Nombre', 'like', '%Revisor%'))
             ->withCount(['asignacionesComoRevisor as asignados_activos' => function ($q): void {
-                $q->where('Estado_Asignacion', 'Activo');
+                $q->where(fn ($sub) => $sub->where('Estado_Asignacion', 'Activo')->orWhereNull('Estado_Asignacion'))
+                    ->whereHas('solicitud', function ($sol): void {
+                        $sol->whereNotIn('Estado_Solicitud', ['Aprobado', 'Rechazado', 'Concluido']);
+                    });
             }])
             ->get();
 

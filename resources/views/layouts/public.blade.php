@@ -24,6 +24,16 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Plus+Jakarta+Sans:wght@100..900&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 
+    {{-- Aplicar tema oscuro/claro antes del primer pintado para evitar destellos --}}
+    <script>
+        (function () {
+            var t = localStorage.getItem('theme');
+            if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+
     {{-- Vite assets --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -35,6 +45,7 @@
     @stack('head')
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 dark:bg-[#070e17] text-slate-900 dark:text-slate-100 transition-colors">
+    @include('partials.preloader')
 
     {{-- ═══════════════════════════════════════════════════════ HEADER PÚBLICO ══ --}}
     <header id="main-header" class="fixed top-0 left-0 right-0 z-50 bg-white/95 dark:bg-[#0a1626]/95 border-b border-slate-200/80 dark:border-slate-800 transition-colors"

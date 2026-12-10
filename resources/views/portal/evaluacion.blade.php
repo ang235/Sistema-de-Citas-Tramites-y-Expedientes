@@ -524,11 +524,22 @@
                 $tabInicialEval = $soloFormalizacionSupervisor
                     ? 'resolucion'
                     : (in_array($solicitud->Estado_Solicitud, ['En_Revision', 'Observado']) || $solicitud->documentos->where('Estado_Doc', 'Subsanado')->isNotEmpty() || !($asignacionActiva && $asignacionActiva->revisiones->where('Resultado', 'Aprobado')->isNotEmpty()) ? 'dictamen' : 'resolucion');
+
+                $docsEvalInit = $solicitud->documentos;
+                $totalEvalInit = $docsEvalInit->count();
+                $sinCalificarEvalInit = $docsEvalInit->whereIn('Estado_Doc', ['Pendiente', 'Cargado', 'Subsanado'])->count();
+                $observadosEvalInit = $docsEvalInit->where('Estado_Doc', 'Observado')->count();
+                $rechazadosEvalInit = $docsEvalInit->where('Estado_Doc', 'Rechazado')->count();
+                $todosCalificadosEvalInit = $totalEvalInit > 0 && $sinCalificarEvalInit === 0;
+                $permitirAprobadoEval = $todosCalificadosEvalInit && $observadosEvalInit === 0 && $rechazadosEvalInit === 0;
+                $permitirObservadoEval = $todosCalificadosEvalInit && $observadosEvalInit > 0 && ! $solicitud->haAlcanzadoLimiteSubsanaciones();
+                $permitirRechazadoEval = $todosCalificadosEvalInit && ($observadosEvalInit > 0 || $rechazadosEvalInit > 0);
+                $decisionInicialEval = $permitirAprobadoEval ? 'Aprobado' : ($permitirObservadoEval ? 'Observado' : ($permitirRechazadoEval ? 'Rechazado' : ''));
             @endphp
             <div class="bg-white dark:bg-[#111f33] p-5 lg:p-6 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col gap-5"
                  x-data="{
                      activeTab: '{{ $tabInicialEval }}',
-                     decision: 'Aprobado'
+                     decision: '{{ $decisionInicialEval }}'
                  }">
                 <div class="border-b border-slate-100 dark:border-slate-800 pb-3">
                     <h2 class="text-base font-bold text-[#001229] dark:text-white">
@@ -661,7 +672,10 @@
                                     </p>
                                 </div>
                             @else
-                                <form action="{{ route('portal.resoluciones.store', $solicitud->ID_Solicitud) }}" method="POST" class="space-y-4">
+                                <form action="{{ route('portal.resoluciones.store', $solicitud->ID_Solicitud) }}"
+                                      method="POST"
+                                      class="space-y-4"
+                                      x-data="{ sentido: '{{ $solicitud->Estado_Solicitud === 'Rechazado' ? 'Desfavorable' : 'Favorable' }}' }">
                                     @csrf
                                     <div class="p-3 bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-xl space-y-1">
                                         <span class="font-bold text-xs text-[#001229] dark:text-white flex items-center gap-1.5">
@@ -677,35 +691,23 @@
                                         <label for="tipo_resolucion" class="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">
                                             Sentido de la Resolución <span class="text-rose-500">*</span>
                                         </label>
-                                        @if($soloFormalizacionSupervisor && $solicitud->Estado_Solicitud === 'Aprobado')
-                                            <input type="hidden" name="tipo_resolucion" value="Favorable">
-                                            <div class="px-3.5 py-2.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-900 text-xs font-semibold">
-                                                Favorable (Formalización del dictamen técnico aprobado)
-                                            </div>
-                                        @elseif($soloFormalizacionSupervisor && $solicitud->Estado_Solicitud === 'Rechazado')
-                                            <select name="tipo_resolucion" id="tipo_resolucion" required
-                                                    class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#0051d5]">
-                                                <option value="Desfavorable">Desfavorable (Formalización de rechazo)</option>
-                                                <option value="Inadmisible">Inadmisible / Archivo</option>
-                                                <option value="Cancelada">Cancelada por el Administrado</option>
-                                            </select>
-                                        @else
-                                            <select name="tipo_resolucion" id="tipo_resolucion" required
-                                                    class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#0051d5]">
-                                                <option value="Favorable">Favorable (Aprobación Definitiva del Trámite)</option>
-                                                <option value="Desfavorable">Desfavorable (Denegatoria)</option>
-                                                <option value="Inadmisible">Inadmisible / Archivo</option>
-                                                <option value="Cancelada">Cancelada por el Administrado</option>
-                                            </select>
-                                        @endif
+                                        <select name="tipo_resolucion" id="tipo_resolucion" x-model="sentido" required
+                                                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#0051d5]">
+                                            @if($solicitud->Estado_Solicitud !== 'Rechazado')
+                                                <option value="Favorable">Aceptado — Favorable (Aprobación Definitiva del Trámite)</option>
+                                            @endif
+                                            <option value="Desfavorable">Rechazado — Desfavorable (Denegatoria)</option>
+                                        </select>
                                     </div>
 
-                                    <div>
+                                    <div x-show="sentido === 'Desfavorable'" x-cloak>
                                         <label for="comentarios" class="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">
-                                            Fundamentación y Motivación Jurídica
+                                            Razón del Rechazo <span class="text-rose-500">*</span>
                                         </label>
                                         <textarea name="comentarios" id="comentarios" rows="3"
-                                                  placeholder="Indique los antecedentes técnicos de la revisión y la motivación jurídica de la resolución..."
+                                                  :required="sentido === 'Desfavorable'"
+                                                  :disabled="sentido !== 'Desfavorable'"
+                                                  placeholder="Indique la razón del rechazo, antecedentes técnicos de la revisión y motivación jurídica..."
                                                   class="w-full p-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#0051d5]"></textarea>
                                     </div>
 
@@ -744,11 +746,19 @@
                                         <label class="block text-xs font-semibold text-slate-800 dark:text-slate-200">Resultado Oficial</label>
                                         <input type="hidden" name="resultado" :value="decision">
 
+                                        @if(!$todosCalificadosEvalInit)
+                                            <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-[11px] font-medium flex items-center gap-2">
+                                                <span class="material-symbols-outlined text-base shrink-0">info</span>
+                                                <span>Califica todos los documentos ({{ $sinCalificarEvalInit }} pendiente(s)) para habilitar el dictamen final.</span>
+                                            </div>
+                                        @endif
+
                                         <div class="grid grid-cols-1 gap-2.5">
                                             <button type="button"
-                                                    @click="decision = 'Aprobado'"
+                                                    @click="{{ $permitirAprobadoEval ? "decision = 'Aprobado'" : '' }}"
+                                                    @disabled(!$permitirAprobadoEval)
                                                     :class="decision === 'Aprobado' ? 'bg-emerald-50 border-2 border-emerald-600 shadow-xs' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'"
-                                                    class="p-3 rounded-xl text-left flex items-start gap-3 transition-all">
+                                                    class="p-3 rounded-xl text-left flex items-start gap-3 transition-all {{ $permitirAprobadoEval ? 'cursor-pointer' : 'opacity-40 cursor-not-allowed pointer-events-none' }}">
                                                 <span class="material-symbols-outlined text-emerald-600 text-xl mt-0.5">check_circle</span>
                                                 <div>
                                                     <span class="text-xs font-bold text-slate-900 dark:text-white block">Dictamen Favorable (Aprobado)</span>
@@ -758,9 +768,10 @@
 
                                             @if(!$limiteAlcanzadoEval)
                                                 <button type="button"
-                                                        @click="decision = 'Observado'"
+                                                        @click="{{ $permitirObservadoEval ? "decision = 'Observado'" : '' }}"
+                                                        @disabled(!$permitirObservadoEval)
                                                         :class="decision === 'Observado' ? 'bg-amber-50 border-2 border-amber-500 shadow-xs' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'"
-                                                        class="p-3 rounded-xl text-left flex items-start gap-3 transition-all">
+                                                        class="p-3 rounded-xl text-left flex items-start gap-3 transition-all {{ $permitirObservadoEval ? 'cursor-pointer' : 'opacity-40 cursor-not-allowed pointer-events-none' }}">
                                                     <span class="material-symbols-outlined text-amber-600 text-xl mt-0.5">rule</span>
                                                     <div>
                                                         <span class="text-xs font-bold text-slate-900 dark:text-white block">Observar y Requerir Subsanacion</span>
@@ -770,9 +781,10 @@
                                             @endif
 
                                             <button type="button"
-                                                    @click="decision = 'Rechazado'"
+                                                    @click="{{ $permitirRechazadoEval ? "decision = 'Rechazado'" : '' }}"
+                                                    @disabled(!$permitirRechazadoEval)
                                                     :class="decision === 'Rechazado' ? 'bg-rose-50 border-2 border-rose-600 shadow-xs' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'"
-                                                    class="p-3 rounded-xl text-left flex items-start gap-3 transition-all">
+                                                    class="p-3 rounded-xl text-left flex items-start gap-3 transition-all {{ $permitirRechazadoEval ? 'cursor-pointer' : 'opacity-40 cursor-not-allowed pointer-events-none' }}">
                                                 <span class="material-symbols-outlined text-rose-600 text-xl mt-0.5">cancel</span>
                                                 <div>
                                                     <span class="text-xs font-bold text-slate-900 dark:text-white block">Dictamen Desfavorable (Rechazado)</span>
@@ -802,7 +814,7 @@
                                         <span class="font-mono text-emerald-700 font-semibold">Certificado #8941-OK</span>
                                     </div>
 
-                                    <button type="submit" :disabled="enviandoEval" class="w-full h-11 bg-primary-container hover:bg-[#1a3860] disabled:opacity-50 text-white rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer">
+                                    <button type="submit" :disabled="enviandoEval || !decision" class="w-full h-11 bg-primary-container hover:bg-[#1a3860] disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer">
                                         <span class="material-symbols-outlined text-base">gavel</span>
                                         <span x-text="enviandoEval ? 'Emitiendo dictamen...' : 'Emitir Dictamen y Sellar Expediente'">Emitir Dictamen y Sellar Expediente</span>
                                     </button>

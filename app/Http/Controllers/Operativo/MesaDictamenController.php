@@ -328,8 +328,27 @@ class MesaDictamenController extends Controller
                 return 'Se ha alcanzado el límite máximo de '.Solicitud::MAX_SUBSANACIONES.' subsanaciones para este expediente. Debe emitir un dictamen definitivo (Aprobado o Rechazado).';
             }
 
-            if ($resultado === 'Aprobado' && $solicitud->documentos()->where('Estado_Doc', 'Rechazado')->exists()) {
-                return 'No puede emitir un dictamen Aprobado mientras existan documentos calificados como Rechazado en el expediente.';
+            $docs = $solicitud->documentos()->get();
+            if ($docs->isNotEmpty()) {
+                $sinCalificar = $docs->whereIn('Estado_Doc', ['Pendiente', 'Cargado', 'Subsanado'])->count();
+                if ($sinCalificar > 0) {
+                    return 'Debe calificar todos los documentos del expediente antes de emitir un dictamen final.';
+                }
+
+                $observados = $docs->where('Estado_Doc', 'Observado')->count();
+                $rechazados = $docs->where('Estado_Doc', 'Rechazado')->count();
+
+                if ($observados === 0 && $rechazados === 0 && $resultado !== 'Aprobado') {
+                    return 'Todos los documentos están aprobados; únicamente corresponde emitir un dictamen favorable (Aprobado).';
+                }
+
+                if ($observados > 0 && $resultado === 'Aprobado') {
+                    return 'No puede emitir un dictamen Aprobado mientras existan documentos observados.';
+                }
+
+                if ($observados === 0 && $rechazados > 0 && $resultado !== 'Rechazado') {
+                    return 'Existen documentos rechazados sin observaciones; únicamente corresponde emitir un dictamen desfavorable (Rechazado).';
+                }
             }
 
             $revision = Revision::create([

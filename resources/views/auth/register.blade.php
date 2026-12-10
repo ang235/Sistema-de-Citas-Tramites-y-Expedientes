@@ -75,7 +75,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div class="space-y-1.5">
                             <label for="apellido_paterno" class="block text-sm font-semibold text-[#0b1c30] dark:text-slate-200">
-                                Apellido Paterno
+                                Primer Apellido
                             </label>
                             <div class="relative">
                                 <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-lg pointer-events-none">person</span>
@@ -98,7 +98,7 @@
 
                         <div class="space-y-1.5">
                             <label for="apellido_materno" class="block text-sm font-semibold text-[#0b1c30] dark:text-slate-200">
-                                Apellido Materno
+                                Segundo Apellido <span class="text-xs font-normal text-slate-400">(Opcional)</span>
                             </label>
                             <div class="relative">
                                 <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-lg pointer-events-none">person</span>
@@ -106,7 +106,6 @@
                                        id="apellido_materno"
                                        name="apellido_materno"
                                        value="{{ old('apellido_materno') }}"
-                                       required
                                        maxlength="45"
                                        pattern="[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]+"
                                        title="Solo se permiten letras y espacios, sin números ni símbolos"

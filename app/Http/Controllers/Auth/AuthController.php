@@ -46,6 +46,13 @@ class AuthController extends Controller
             // Asegurar carga fresca de roles asignados
             $usuario->load('roles');
 
+            Bitacora::create([
+                'ID_Usuarios' => (int) $usuario->ID_Usuarios,
+                'Accion' => 'Inicio de sesión',
+                'Descripcion' => "Inicio de sesión exitoso de {$usuario->Nombre} ({$usuario->Email}).",
+                'Fecha_Creacion' => now(),
+            ]);
+
             // Redirección inteligente según rol institucional
             if ($usuario->esAdministrador()) {
                 return redirect()->route('portal.dashboard');
@@ -114,6 +121,17 @@ class AuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
+        /** @var Usuario|null $usuario */
+        $usuario = Auth::user();
+        if ($usuario !== null) {
+            Bitacora::create([
+                'ID_Usuarios' => (int) $usuario->ID_Usuarios,
+                'Accion' => 'Cierre de sesión',
+                'Descripcion' => "Cierre de sesión de {$usuario->Nombre} ({$usuario->Email}).",
+                'Fecha_Creacion' => now(),
+            ]);
+        }
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

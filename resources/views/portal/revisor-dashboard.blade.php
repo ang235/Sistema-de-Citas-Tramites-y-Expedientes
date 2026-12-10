@@ -255,38 +255,11 @@
                             </td>
                             <td class="py-3.5 px-4 text-right">
                                 <div class="inline-flex items-center gap-1.5">
-                                    <button type="button"
-                                            @click="verCita(@js($citaJson))"
-                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-teal-700 dark:text-teal-300 border border-teal-200/80 dark:border-teal-800 text-xs font-semibold transition-colors cursor-pointer"
-                                            title="Ver detalles completos de la cita y del ciudadano">
-                                        <span class="material-symbols-outlined text-sm">visibility</span>
-                                        <span>Detalles</span>
-                                    </button>
-
-                                    <form action="{{ route('portal.citas.estado', $cita->ID_Citas) }}" method="POST" class="inline" data-confirm="¿Confirmar que la cita ha sido Atendida?">
-                                        @csrf
-                                        @method('PATCH')
-                                        <input type="hidden" name="estado_citas" value="Atendida">
-                                        <button type="submit"
-                                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
-                                                title="Marcar comparecencia como Atendida">
-                                            <span class="material-symbols-outlined text-sm">check</span>
-                                            <span>Atendida</span>
-                                        </button>
-                                    </form>
-
                                     <a href="{{ route('citas.pase', $cita->ID_Citas) }}"
                                        target="_blank"
                                        class="inline-flex items-center justify-center p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-600 dark:text-slate-300 transition-colors"
                                        title="Ver Pase Digital con QR">
                                         <span class="material-symbols-outlined text-sm">qr_code_2</span>
-                                    </a>
-
-                                    <a href="{{ route('citas.pase.pdf', $cita->ID_Citas) }}"
-                                       target="_blank"
-                                       class="inline-flex items-center justify-center p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 text-rose-600 dark:text-rose-400 transition-colors"
-                                       title="Descargar Pase en PDF oficial Spatie">
-                                        <span class="material-symbols-outlined text-sm">picture_as_pdf</span>
                                     </a>
                                 </div>
                             </td>
@@ -500,15 +473,21 @@
                             <td class="py-3.5 px-4 text-right">
                                 @php
                                     $docSubsanado = $sol->documentos->firstWhere('Estado_Doc', 'Subsanado');
+                                    $docsSinCalificarRow = $sol->documentos->whereIn('Estado_Doc', ['Pendiente', 'Cargado', 'Subsanado'])->count();
+                                    $todosCalificadosRow = $docsTotal > 0 && $docsSinCalificarRow === 0;
                                     $linkRevision = $docSubsanado
                                         ? route('portal.mesa-dictamen', ['expediente' => $sol->ID_Solicitud, 'documento' => $docSubsanado->ID_Documento]) . '#visor-recaudos'
                                         : route('portal.mesa-dictamen', ['expediente' => $sol->ID_Solicitud]);
                                 @endphp
-                                <a href="{{ $linkRevision }}"
-                                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg {{ $docSubsanado ? 'bg-[#0051d5] hover:bg-[#0041ab]' : 'bg-[#001229] hover:bg-[#0f2744] dark:bg-blue-600 dark:hover:bg-blue-700' }} text-white text-xs font-semibold shadow-xs transition-colors">
-                                    <span class="material-symbols-outlined text-sm">{{ $docSubsanado ? 'published_with_changes' : 'fact_check' }}</span>
-                                    <span>{{ $docSubsanado ? 'Revisar Subsanación' : 'Calificar Recaudos' }}</span>
-                                </a>
+                                @if(!$todosCalificadosRow)
+                                    <a href="{{ $linkRevision }}"
+                                       class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg {{ $docSubsanado ? 'bg-[#0051d5] hover:bg-[#0041ab]' : 'bg-[#001229] hover:bg-[#0f2744] dark:bg-blue-600 dark:hover:bg-blue-700' }} text-white text-xs font-semibold shadow-xs transition-colors">
+                                        <span class="material-symbols-outlined text-sm">{{ $docSubsanado ? 'published_with_changes' : 'fact_check' }}</span>
+                                        <span>{{ $docSubsanado ? 'Revisar Subsanación' : 'Calificar Recaudos' }}</span>
+                                    </a>
+                                @else
+                                    <span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">Calificado</span>
+                                @endif
                             </td>
                         </tr>
                     @empty
